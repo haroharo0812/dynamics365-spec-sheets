@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamics 365 パラメータシート</title>
+<style>
+:root{--ink:#1b1f23;--sub:#5a6672;--line:#d8dee4;--bg:#f6f8fa;--accent:#5b2d8e;--warn:#8a5a00;}
+*{box-sizing:border-box;}
+body{margin:0;font-family:"Segoe UI","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;font-size:14px;}
+header{background:linear-gradient(135deg,#3b1a63,#5b2d8e);color:#fff;padding:32px 24px;}
+header h1{margin:0 0 6px;font-size:24px;}
+header p{margin:0;font-size:13px;opacity:.9;}
+main{max-width:1400px;margin:0 auto;padding:20px 20px 80px;}
+.toolbar{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:18px;position:sticky;top:0;z-index:10;}
+.toolbar input{width:340px;padding:7px 10px;border:1px solid var(--line);border-radius:5px;font-size:14px;}
+.toolbar .count{margin-left:14px;color:var(--sub);font-size:13px;}
+.toolbar .navlinks{margin-top:10px;font-size:12.5px;}
+.toolbar .navlinks a{display:inline-block;margin:2px 8px 2px 0;color:var(--accent);text-decoration:none;}
+.toolbar .navlinks a:hover{text-decoration:underline;}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:18px;}
+h2{margin:0 0 10px;font-size:18px;color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:6px;}
+table{border-collapse:collapse;width:100%;font-size:12.8px;}
+th,td{border:1px solid var(--line);padding:5px 8px;vertical-align:top;text-align:left;}
+th{background:#f1ecf7;}
+tbody tr:nth-child(even){background:#fbfcfd;}
+td.no{width:52px;color:var(--sub);text-align:right;}
+td.item{width:20%;font-weight:600;}
+td.val{width:29%;}
+td.note{width:34%;color:#333;}
+td.src{width:8%;color:var(--sub);font-size:11.5px;}
+code{background:#eef1f4;padding:1px 4px;border-radius:3px;font-size:11.8px;font-family:Consolas,monospace;}
+.unconfirmed{color:#a3282f;font-weight:600;}
+.lead{background:#f2eefa;border-left:4px solid var(--accent);padding:12px 16px;border-radius:0 6px 6px 0;margin:0 0 16px;font-size:13px;}
+footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
+</style>
+</head>
+<body>
+<header>
+<h1>Dynamics 365 パラメータシート</h1>
+<p>18区分 ／ 調査基準日 2026年9月20日 ／ 出典番号は別冊「Dynamics 365 仕様調査 出典一覧表」に対応</p>
+</header>
+<main>
+
+<div class="toolbar">
+<input type="text" id="q" placeholder="キーワードで絞り込み（例：AOS、PPR、容量、上限、Team Members）" oninput="flt()">
+<span class="count" id="cnt"></span>
+<div class="navlinks">
+<a href="#A">A ライセンス体系</a><a href="#B">B 追加ライセンス</a><a href="#C">C Dataverse容量</a><a href="#D">D Operations容量・環境</a>
+<a href="#E">E Business Central容量</a><a href="#F">F PPR（リクエスト）</a><a href="#G">G サービス保護制限</a><a href="#H">H 環境</a>
+<a href="#I">I 更新・版数</a><a href="#J">J LCS→PPAC移行</a><a href="#K">K エラスティックコンピュート</a><a href="#L">L セキュリティ</a>
+<a href="#M">M 制限テーブル</a><a href="#N">N データ連携</a><a href="#O">O Customer Service</a><a href="#P">P Business Central操作</a>
+<a href="#Q">Q 個別アプリ</a><a href="#R">R Copilot・所在地・日付</a>
+</div>
+</div>
+
+<div class="lead">
+値の記載がない項目は「<span class="unconfirmed">未確認</span>」と明示しています。価格はすべて USD（ライセンスガイド記載値）で、変更される可能性があります。容量・上限値は Microsoft が随時変更しうるため、見積りに使用する際は実施時点の公式ドキュメントで再確認してください。公式ドキュメント間で値が食い違う項目は備考欄に明記しています。
+</div>
+
+<section id="A">
+<h2>A. ライセンス体系（36項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">A-1</td><td class="item">ライセンス単位</td><td class="val">ユーザー／デバイス／テナントの 3 種類</td><td class="note">1 組織内で混在可能</td><td class="src">2</td></tr>
+<tr><td class="no">A-2</td><td class="item">Base ライセンスの定義</td><td class="val">1 ユーザーに複数アプリを割り当てる際の最初の 1 本（最も価格の高いライセンス）</td><td class="note">フルアクセスユーザーは必ず Base を持つ</td><td class="src">2</td></tr>
+<tr><td class="no">A-3</td><td class="item">Attach ライセンスの条件</td><td class="val">適格な Base ライセンス保有者にのみ割当可能</td><td class="note">1 人が複数の Attach を持つことは可能</td><td class="src">2</td></tr>
+<tr><td class="no">A-4</td><td class="item">Attach の機能差</td><td class="val">中核機能は Base と同一。価格のみ異なる</td><td class="note">追加のプラットフォーム特典（容量・PPR）は含まない</td><td class="src">2</td></tr>
+<tr><td class="no">A-5</td><td class="item">Attach の容量特典の例外</td><td class="val">Customer Insights のみ Base と同じ既定容量特典を含む</td><td class="note">テナントあたり最初の 1 本のみ</td><td class="src">2</td></tr>
+<tr><td class="no">A-6</td><td class="item">Attach 割当の強制</td><td class="val">必要な Base を持たないユーザーには割り当てられない</td><td class="note">システム管理者側でブロックされる</td><td class="src">2</td></tr>
+<tr><td class="no">A-7</td><td class="item">Business Central Premium の例外</td><td class="val">Base が BC Premium（100 USD／月・年間請求）なら、Customer Service Enterprise／Field Service／Sales Enterprise を 20 USD／月の Attach 価格で追加可</td><td class="note">Base+Attach の一般則の例外</td><td class="src">2</td></tr>
+<tr><td class="no">A-8</td><td class="item">Enterprise と Professional の同居</td><td class="val">同一環境に配置不可。別環境にインストールが必要</td><td class="note">Professional ユーザーは同一ワークロードの Enterprise 環境へ直接・間接ともアクセス不可</td><td class="src">2</td></tr>
+<tr><td class="no">A-9</td><td class="item">Enterprise ユーザーの Professional 環境アクセス</td><td class="val">可能。ただし利用できる機能は Professional 機能に限定</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">A-10</td><td class="item">管理者ロールのライセンス要否</td><td class="val">Entra の Power Platform 管理者／Dynamics 365 管理者は不要</td><td class="note">Dataverse／finance and operations のシステム管理者ロールも構成・管理の範囲では不要</td><td class="src">2</td></tr>
+<tr><td class="no">A-11</td><td class="item">共有ログインが有効なデバイスライセンス</td><td class="val">Sales Device／Customer Service Device／Field Service Device／Operations – Device／Business Central Device</td><td class="note">共有ログイン時は個人単位の利用実績を追跡できない</td><td class="src">2</td></tr>
+<tr><td class="no">A-12</td><td class="item">個別ログインが有効なデバイスライセンス</td><td class="val">Business Central Device、Operations – Device</td><td class="note">別途ユーザーライセンス不要</td><td class="src">2</td></tr>
+<tr><td class="no">A-13</td><td class="item">テナントライセンスの例</td><td class="val">Customer Insights、Electronic Invoicing、Operations – Order Lines</td><td class="note">ユーザー／デバイスに紐づかない</td><td class="src">2</td></tr>
+<tr><td class="no">A-14</td><td class="item">二重使用権（Dual use rights）</td><td class="val">クラウドライセンス保有者は同等のオンプレミスワークロードへの CAL 相当の使用権を持つ</td><td class="note">必要なサーバーライセンスも含まれる</td><td class="src">2</td></tr>
+<tr><td class="no">A-15</td><td class="item">二重使用権の有効期間</td><td class="val">非永続。クラウドサブスクリプション終了とともに失効</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">A-16</td><td class="item">ダウングレード権（Operations）</td><td class="val">Dynamics AX 2012 R3（Dynamics 365 for Operations on-premises サーバー以降）</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">A-17</td><td class="item">ダウングレード権（CE）</td><td class="val">Dynamics CRM 2016（Dynamics 365 (On-Premises) Server 以降）</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">A-18</td><td class="item">ダウングレード権（BC）</td><td class="val">現行リリースから 2 バージョン前まで</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">A-19</td><td class="item">オンプレミス展開のサポート</td><td class="val">Microsoft の技術サポートに含まれない</td><td class="note">パートナー支援、プロフェッショナルサポートインシデント、SA のサポートインシデント、Premier／Unified Support のいずれかを利用</td><td class="src">2</td></tr>
+<tr><td class="no">A-20</td><td class="item">外部ユーザーのライセンス要否</td><td class="val">不要</td><td class="note">ただし Business Central／Sales／Customer Service／Field Service／Project Operations の GUI にはアクセス不可</td><td class="src">2</td></tr>
+<tr><td class="no">A-21</td><td class="item">外部ユーザーの定義（契約社員）</td><td class="val">通常週平均 30 時間超稼働する契約社員・代理人は外部ユーザーではない</td><td class="note">各就業日にオンサイト稼働する契約社員・代理人も内部ユーザー</td><td class="src">2</td></tr>
+<tr><td class="no">A-22</td><td class="item">外部ユーザー向け公開手段</td><td class="val">Power Pages をライセンスする</td><td class="note">Power Apps 使用権は Power Platform ライセンスガイドで規定</td><td class="src">2, 40</td></tr>
+<tr><td class="no">A-23</td><td class="item">アウトソーシング業務サービス</td><td class="val">Dynamics 365 環境を用いた提供は不可</td><td class="note">第三者の受注・請求・購買・支払・給与・人事・テレマーケティング・データ記録・SNS マーケティング等の日常運営</td><td class="src">2</td></tr>
+<tr><td class="no">A-24</td><td class="item">自社顧客向け財務諸表作成</td><td class="val">アウトソーシング業務サービスに該当しない</td><td class="note">内部ユーザーによる定期的な財務諸表の作成は可</td><td class="src">2</td></tr>
+<tr><td class="no">A-25</td><td class="item">マルチプレキシングの扱い</td><td class="val">必要ライセンス数を減らさない</td><td class="note">Dynamics 365 と最終利用者の間のハードウェア／ソフトウェアの階層数は必要ライセンス数に影響しない</td><td class="src">2</td></tr>
+<tr><td class="no">A-26</td><td class="item">プーリング接続の実装</td><td class="val">非対話型 Dynamics 365 ユーザーアカウント（BC ではアプリケーションアクセス）を使い Web サービス層のみでアクセス</td><td class="note">背後の利用者にはライセンスが必要</td><td class="src">2</td></tr>
+<tr><td class="no">A-27</td><td class="item">手入力のマルチプレキシング該当性</td><td class="val">該当しない</td><td class="note">ライセンス保有者が非ライセンスユーザーから受け取った情報を手作業で入力する行為</td><td class="src">2</td></tr>
+<tr><td class="no">A-28</td><td class="item">Power Apps ユーザーの非制限テーブル操作</td><td class="val">Power Apps ライセンスで CRUD 可能</td><td class="note">制限テーブルの作成・更新・削除には Dynamics 365 ライセンスが必要</td><td class="src">2, 27</td></tr>
+<tr><td class="no">A-29</td><td class="item">dual-write のライセンス要否</td><td class="val">有効化自体にライセンス不要。非制限テーブルへの構成も追加ライセンス不要</td><td class="note">制限テーブルに構成した場合、更新を引き起こすユーザーは適切なライセンスが必要</td><td class="src">2</td></tr>
+<tr><td class="no">A-30</td><td class="item">Power BI 埋め込みコンテンツ</td><td class="val">Dynamics 365 の UI に埋め込まれた Power BI コンテンツの閲覧に Power BI ライセンスは不要</td><td class="note">カスタマイズには Power BI Pro または Premium per user が必要。Dynamics 365 ユーザーに汎用の Power BI 使用権は付与されない</td><td class="src">2</td></tr>
+<tr><td class="no">A-31</td><td class="item">Visual Studio（開発）</td><td class="val">標準の開発・カスタマイズ・拡張には Visual Studio Professional</td><td class="note">Commerce／Finance／Finance Premium／SCM／SCM Premium が対象</td><td class="src">2</td></tr>
+<tr><td class="no">A-32</td><td class="item">Visual Studio（性能・負荷テスト）</td><td class="val">Visual Studio Enterprise が必要</td><td class="note">Dynamics 365 ライセンスには含まれず別途取得</td><td class="src">2</td></tr>
+<tr><td class="no">A-33</td><td class="item">最低購入数量</td><td class="val">製品により最低数量あり。Product Terms を参照</td><td class="note">価格変動製品は 10 席の最低購入要件が示されている</td><td class="src">2</td></tr>
+<tr><td class="no">A-34</td><td class="item">試用版</td><td class="val">30 日間</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">A-35</td><td class="item">サポート種別</td><td class="val">Standard（全購入に含まれる）／Professional Direct／Unified Support</td><td class="note"><strong>Professional Direct は Business Central を対象外</strong>。BC は再販パートナーに問い合わせる</td><td class="src">2</td></tr>
+<tr><td class="no">A-36</td><td class="item">日本円価格</td><td class="val"><span class="unconfirmed">未確認</span></td><td class="note">ライセンスガイドの価格はすべて USD。円価格は Microsoft 価格ページまたは販売パートナーで要確認</td><td class="src">2</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="B">
+<h2>B. 追加ユーザー／デバイス／テナントライセンス（30項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">B-1</td><td class="item">Team Members の読み取り範囲</td><td class="val">Dynamics 365 全データの読み取り</td><td class="note">Appendix D「full read across」</td><td class="src">2</td></tr>
+<tr><td class="no">B-2</td><td class="item">Team Members の代理操作</td><td class="val">不可（本人の用途に限る）</td><td class="note">管理者が直属部下のために同じ操作を行う権利は付与されない</td><td class="src">2</td></tr>
+<tr><td class="no">B-3</td><td class="item">Team Members のカスタムテーブル上限</td><td class="val"><strong>アプリモジュールあたり 15 テーブル</strong></td><td class="note">カスタムテーブルまたは標準 Dataverse テーブル。16 件以上の参照はダッシュボードとサブグリッドで代替</td><td class="src">2</td></tr>
+<tr><td class="no">B-4</td><td class="item">Team Members の対象アプリモジュール</td><td class="val">Customer Service Team Members／Sales Team Members／Project Operations Team Members</td><td class="note">Finance／SCM／Commerce／HR／Project Operations にも別体系の使用権</td><td class="src">2</td></tr>
+<tr><td class="no">B-5</td><td class="item">Team Members の Power Pages 使用権</td><td class="val"><strong>なし</strong></td><td class="note">Power Apps 使用権もなし。Power Automate の限定使用権のみ</td><td class="src">40</td></tr>
+<tr><td class="no">B-6</td><td class="item">Team Members の PPR</td><td class="val">6,000 件／24 時間</td><td class="note">他の Dynamics 365 ライセンス（40,000 件）より低い</td><td class="src">3</td></tr>
+<tr><td class="no">B-7</td><td class="item">Business Central Team Members のカスタムテーブル上限</td><td class="val">15 テーブル</td><td class="note">Dynamics 365 Team Members とは別ライセンス</td><td class="src">2</td></tr>
+<tr><td class="no">B-8</td><td class="item">Business Central Team Members の主な権利</td><td class="val">読み取り、既存データ・記入項目の更新、ワークフローの承認／却下、販売・購買見積の作成／編集／削除、個人情報の管理、承認用ジョブタイムシートの編集</td><td class="note">承認・却下の更新対象はアクセス可能なレコードに限定</td><td class="src">2</td></tr>
+<tr><td class="no">B-9</td><td class="item">Operations – Activity の包含関係</td><td class="val">Team Members の全使用権を包含</td><td class="note">承認権限は Appendix G で Duty／Privilege 単位に規定</td><td class="src">2</td></tr>
+<tr><td class="no">B-10</td><td class="item">Operations – Activity のカスタムテーブル上限</td><td class="val">アプリケーションあたり 15 テーブル</td><td class="note">Sales Professional／Customer Service Professional と同条件。読み取り権に制限なし</td><td class="src">2</td></tr>
+<tr><td class="no">B-11</td><td class="item">Operations – Activity のデバイス操作</td><td class="val">POS／店舗マネージャー／製造現場／倉庫の各デバイスを操作可能</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">B-12</td><td class="item">Activity 分類の承認特権（例）</td><td class="val">予算登録エントリのワークフロー承認、購買契約のワークフロー承認、発注書の保守、支払スケジュール仕訳帳のワークフロー承認、仕入先カタログのレビューと承認、銀行照合のレビューと承認、小売カタログ承認ワークフロー</td><td class="note">Appendix G の代表例</td><td class="src">2</td></tr>
+<tr><td class="no">B-13</td><td class="item">Enterprise 分類の承認特権（例）</td><td class="val">固定資産仕訳帳の承認、総勘定元帳仕訳帳の承認、仕入先支払仕訳帳の承認、フリーテキスト請求書の承認、顧客支払仕訳帳の承認、BOM／ルートの承認、計画オーダーの承認、銀行口座照合の承認</td><td class="note">フルユーザーライセンスが必要</td><td class="src">2</td></tr>
+<tr><td class="no">B-14</td><td class="item">Operations – Device の対象デバイス</td><td class="val">POS／Store Manager／Production Floor／Warehouse Device の 4 種を任意に組み合わせ可</td><td class="note">1 台のデバイスで複数機能を提供できる</td><td class="src">2</td></tr>
+<tr><td class="no">B-15</td><td class="item">Operations – Device と Activity の関係</td><td class="val">Device の使用権は Activity ユーザーも利用可。逆は不可</td><td class="note">Device は Activity の全機能を含まない</td><td class="src">2</td></tr>
+<tr><td class="no">B-16</td><td class="item">Operations – Order Lines の課金単位</td><td class="val">テナント単位・月次課金・年間コミット</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">B-17</td><td class="item">Operations – Order Lines の容量</td><td class="val"><strong>月間 100,000 トランザクション（年間 1,200,000 件として年次執行）</strong></td><td class="note">季節性のある業態は年内で偏らせて消費できる</td><td class="src">2</td></tr>
+<tr><td class="no">B-18</td><td class="item">Order Lines のカウント対象</td><td class="val">新規オーダーラインの作成と既存オーダーラインの更新</td><td class="note"><strong>削除はカウントされない</strong></td><td class="src">2</td></tr>
+<tr><td class="no">B-19</td><td class="item">Order Lines の上限到達時</td><td class="val">オーダーはブロックされず警告が表示される</td><td class="note">サブスクリプション更新日に追加容量を購入して精算</td><td class="src">2</td></tr>
+<tr><td class="no">B-20</td><td class="item">Order Lines の適格条件</td><td class="val">間接アクセスであること、かつ更新先が指定テーブルに限られること</td><td class="note">アプリケーションの直接利用は対象外</td><td class="src">2</td></tr>
+<tr><td class="no">B-21</td><td class="item">Order Lines 対象テーブル（販売）</td><td class="val"><code>SALESLINE</code></td><td class="note">Sales Order Lines</td><td class="src">2</td></tr>
+<tr><td class="no">B-22</td><td class="item">Order Lines 対象テーブル（請求）</td><td class="val"><code>CUSTINVOICELINE</code>（フリーテキスト請求書）、<code>VENDINVOICEINFOLINE</code>（仕入先請求書）</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">B-23</td><td class="item">Order Lines 対象テーブル（購買・会計）</td><td class="val"><code>PURCHLINE</code>、<code>LEDGERJOURNALTRANS</code>、<code>camdatacostobjectcostentry</code></td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">B-24</td><td class="item">Order Lines 対象テーブル（WMS／TMS）</td><td class="val"><code>WHSINBOUNDSHIPMENTORDERLINE</code>、<code>WHSOUTBOUNDSHIPMENTORDERLINE</code></td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">B-25</td><td class="item">Order Lines 対象テーブル（製造）</td><td class="val"><code>PRODJOURNALTRANSBOM</code>／<code>PRODJOURNALTRANSROUTE</code>／<code>PRODJOURNALTRANSJOB</code>／<code>PRODJOURNALTRANSPROD</code></td><td class="note">原材料消費／工程時間／ジョブ時間／完成品</td><td class="src">2</td></tr>
+<tr><td class="no">B-26</td><td class="item">Order Lines 対象テーブル（IoT／保全）</td><td class="val"><code>IOTINTCORENOTIFICATION</code>、<code>ENTASSETWORKORDERLINE</code></td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">B-27</td><td class="item">Order Lines の付随レコード</td><td class="val">対象種別でなければ追加カウントされない</td><td class="note">オーダーラインを支えるために直接参照される付随レコード</td><td class="src">2</td></tr>
+<tr><td class="no">B-28</td><td class="item">HR Self Service の包含</td><td class="val">Team Members と全フルユーザーライセンスに包含</td><td class="note">Commerce／Customer Service／Field Service／Finance／Finance Premium／HR／SCM／SCM Premium／Sales に適用</td><td class="src">2</td></tr>
+<tr><td class="no">B-29</td><td class="item">securable object の総数</td><td class="val"><strong>10,000 超</strong></td><td class="note">Commerce／Finance／Finance Premium／HR／Project Operations／SCM／SCM Premium が対象</td><td class="src">2</td></tr>
+<tr><td class="no">B-30</td><td class="item">必要ライセンスの決定則</td><td class="val">アクセスする securable object のうち<strong>最上位の分類</strong>で決まる</td><td class="note">複数ロール割当時も 1 本の上位ライセンスで足りる</td><td class="src">2</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="C">
+<h2>C. Dataverse 容量（30項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">C-1</td><td class="item">既定容量の付与</td><td class="val">テナント単位で 1 回のみ</td><td class="note">最初の Base ライセンスが確定させる。以降のライセンス追加では増えない</td><td class="src">2</td></tr>
+<tr><td class="no">C-2</td><td class="item">累積容量の付与</td><td class="val">Enterprise Base ライセンス 1 本ごとに加算</td><td class="note">テナント全体でプールされる</td><td class="src">2</td></tr>
+<tr><td class="no">C-3</td><td class="item">Dataverse 容量の共有範囲</td><td class="val">Sales／Customer Service／Field Service／Finance／SCM／Commerce／HR／Project Operations／BC Essentials／BC Premium</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">C-4</td><td class="item">追加容量の購入単位</td><td class="val">Dataverse Database／File／Log とも 1 GB 単位</td><td class="note">テナントレベルでプールされ全環境に対して追跡される</td><td class="src">2</td></tr>
+<tr><td class="no">C-5</td><td class="item">Customer Service Enterprise／Field Service／Sales Enterprise</td><td class="val">DB 既定 30 GB／USL 250 MB、File 既定 40 GB／USL 2 GB、Log 既定 2 GB</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">C-6</td><td class="item">Contact Center／Contact Center Voice／Customer Service Premium／Contact Center Digital</td><td class="val">DB 既定 30 GB／USL 250 MB、File 既定 40 GB／<strong>USL 35 GB</strong>、Log 既定 2 GB</td><td class="note">File の USL 35 GB は Voice Channel アドオン 1 ユーザーあたりの追加ファイルストレージ</td><td class="src">2, 18</td></tr>
+<tr><td class="no">C-7</td><td class="item">Sales Premium</td><td class="val">DB 既定 45 GB／USL 500 MB、File 既定 <strong>60 MB（原文ママ）</strong>／USL 2 GB、Log 既定 2 GB</td><td class="note">File 既定は 60 GB の誤記の可能性。<span class="unconfirmed">要再確認</span>。2026年3月版で Sales Premium の容量増が変更履歴に明記</td><td class="src">2</td></tr>
+<tr><td class="no">C-8</td><td class="item">Customer Service Professional／Sales Professional</td><td class="val">DB 既定 30 GB、File 既定 40 GB、Log 既定 2 GB。USL 累積なし</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">C-9</td><td class="item">Intelligent Order Management</td><td class="val">DB 既定 30 GB、File 既定 40 GB、Log 既定 2 GB。USL 累積なし</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">C-10</td><td class="item">Customer Insights</td><td class="val">DB 既定 45 GB、File 既定 60 GB、Log 既定 4 GB。USL 累積なし</td><td class="note">テナントあたり最初の Base または Attach 1 本のみ付与</td><td class="src">2</td></tr>
+<tr><td class="no">C-11</td><td class="item">CI – Interacted People アドオン</td><td class="val">DB 累積 1 GB、File 累積 2 GB</td><td class="note">Interacted People 50K 追加パックあたり</td><td class="src">2</td></tr>
+<tr><td class="no">C-12</td><td class="item">CI – Unified People アドオン</td><td class="val">DB 累積 15 GB、File 累積 20 GB</td><td class="note">Unified People 100K 追加パックあたり</td><td class="src">2</td></tr>
+<tr><td class="no">C-13</td><td class="item">Customer Insights の 0 USD ユーザーライセンス</td><td class="val">追加の Dataverse 特典を累積しない</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">C-14</td><td class="item">Field Service Contractor</td><td class="val"><strong>Dataverse 容量特典なし</strong></td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">C-15</td><td class="item">Commerce／Finance／Project Operations／SCM の Dataverse Log</td><td class="val">既定 2 GB</td><td class="note">Dataverse DB／File の既定・累積は設定されない（Operations 側で持つ）</td><td class="src">2</td></tr>
+<tr><td class="no">C-16</td><td class="item">Finance Premium／SCM Premium の Dataverse Log</td><td class="val">既定 3 GB</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">C-17</td><td class="item">Human Resources の Dataverse Log</td><td class="val">既定 2 GB</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">C-18</td><td class="item">既定環境の含有容量</td><td class="val">Dataverse DB 3 GB、File 3 GB、Log 1 GB</td><td class="note">2021年9月から提供。新規環境作成時の容量チェックでは除外される</td><td class="src">5, 6, 29</td></tr>
+<tr><td class="no">C-19</td><td class="item">既定環境の保存容量上限</td><td class="val">1 TB</td><td class="note">超える場合は本番環境を作成する</td><td class="src">29</td></tr>
+<tr><td class="no">C-20</td><td class="item">容量にカウントされる環境</td><td class="val">Default／Production／Sandbox</td><td class="note">Teams／Trial／Preview／Support／Developer はカウントされず 0 GB 表示</td><td class="src">5</td></tr>
+<tr><td class="no">C-21</td><td class="item">環境あたりの最低消費</td><td class="val">データベースの有無にかかわらず 1 GB</td><td class="note">公式 FAQ の記載</td><td class="src">5</td></tr>
+<tr><td class="no">C-22</td><td class="item">File と DB の両方に計上されるテーブル</td><td class="val">Attachment、AnnotationBase、file／image（フルサイズ）列を持つテーブル、"- Analytics" で終わる Insights テーブル、WebResourceBase、RibbonClientMetadataBase</td><td class="note">—</td><td class="src">5</td></tr>
+<tr><td class="no">C-23</td><td class="item">Log に計上されるテーブル</td><td class="val">AuditBase、PlugInTraceLogBase、エラスティックテーブル</td><td class="note">—</td><td class="src">5</td></tr>
+<tr><td class="no">C-24</td><td class="item">Dataverse 検索のインデックス</td><td class="val"><strong>DataverseSearch</strong> テーブル（旧 RelevanceSearch）として環境レベルで計上</td><td class="note">Dataverse データベース容量レートで課金</td><td class="src">5</td></tr>
+<tr><td class="no">C-25</td><td class="item">Dataverse 検索をオフにした場合</td><td class="val">12 時間以内なら再有効化でインデックスを保持。12 時間経過後は完全削除</td><td class="note">再有効化時はフル同期が必要（平均規模で 1 時間以上、大規模で数日）。インデックス削除の反映は 10 GB で 1 日、500 GB で数日</td><td class="src">5</td></tr>
+<tr><td class="no">C-26</td><td class="item">Dataverse 検索の既定状態</td><td class="val">新規の Production／Sandbox／Default 環境は <strong>On</strong>。それ以外の新規環境は <strong>Default</strong></td><td class="note">環境内の全アプリに一律で適用され、アプリ別に On／Off を分けられない</td><td class="src">5</td></tr>
+<tr><td class="no">C-27</td><td class="item">Dataverse 環境のサイズ上限</td><td class="val"><strong>技術的な上限はない</strong></td><td class="note">記載されている上限はライセンスに基づく特典（entitlement）上限</td><td class="src">5</td></tr>
+<tr><td class="no">C-28</td><td class="item">Power Apps Premium の Dataverse 容量</td><td class="val">DB 既定 20 GB／累積 250 MB、File 既定 20 GB／累積 2 GB、Log 既定 2 GB</td><td class="note">Power Platform ライセンスガイドの表。同ガイド本文の計算例は「10 GB」と記載しており不一致</td><td class="src">40</td></tr>
+<tr><td class="no">C-29</td><td class="item">Power Apps per app の Dataverse 累積</td><td class="val">DB +50 MB、File +400 MB、Log +0</td><td class="note">—</td><td class="src">41</td></tr>
+<tr><td class="no">C-30</td><td class="item">Copilot Studio の Dataverse 既定容量</td><td class="val">DB 5 GB、File 20 GB、Log 2 GB</td><td class="note">—</td><td class="src">41</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="D">
+<h2>D. Operations 容量・環境・容量超過（28項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">D-1</td><td class="item">Operations 容量の共有範囲</td><td class="val">Finance／SCM／Commerce／Human Resources／Project Operations のみ</td><td class="note">Dataverse 容量とは別枠</td><td class="src">2</td></tr>
+<tr><td class="no">D-2</td><td class="item">Commerce／Finance／Project Operations／SCM</td><td class="val">Operations DB 既定 90 GB／USL 5 GB、Operations File 既定 80 GB／USL 5 GB</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">D-3</td><td class="item">Finance Premium／SCM Premium</td><td class="val">Operations DB 既定 125 GB／USL 10 GB、Operations File 既定 110 GB／USL 10 GB</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">D-4</td><td class="item">Human Resources</td><td class="val">Operations DB 既定 90 GB／<strong>USL 1 GB</strong>、Operations File 既定 80 GB／<strong>USL 2 GB</strong></td><td class="note">Finance／SCM より USL 累積が小さい</td><td class="src">2</td></tr>
+<tr><td class="no">D-5</td><td class="item">Operations – Activity の累積</td><td class="val">Operations DB 1 GB、Operations File 2 GB</td><td class="note">既定容量はなし</td><td class="src">2</td></tr>
+<tr><td class="no">D-6</td><td class="item">Operations – Device の累積</td><td class="val">Operations DB 2 GB、Operations File 3 GB</td><td class="note">既定容量はなし</td><td class="src">2</td></tr>
+<tr><td class="no">D-7</td><td class="item">Operations 容量の追加購入単位</td><td class="val">1 GB 単位</td><td class="note">Operations Database と Operations File の両方</td><td class="src">2</td></tr>
+<tr><td class="no">D-8</td><td class="item">Operations database 容量の対象範囲</td><td class="val">Production、Nonproduction、Reporting、Entity Store の全ストレージを含む</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">D-9</td><td class="item">Commerce／Finance／Project Operations／SCM の環境</td><td class="val">本番 1 AOS ＋ Sandbox Tier 2 が 1 個</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">D-10</td><td class="item">Finance Premium／HR／SCM Premium の環境</td><td class="val">本番 1 AOS ＋ Sandbox Tier 2 が 1 個</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">D-11</td><td class="item">Customer Insights の環境数</td><td class="val"><strong>無制限</strong></td><td class="note">Journeys と Data の両アプリを本番・サンドボックスとも無制限の環境にインストール可</td><td class="src">2</td></tr>
+<tr><td class="no">D-12</td><td class="item">Sandbox Tier 2 の含有 DB 容量</td><td class="val">10 GB／環境</td><td class="note">標準受入テスト・マルチボックス。顧客／負荷規模の制限なし</td><td class="src">2</td></tr>
+<tr><td class="no">D-13</td><td class="item">Sandbox Tier 3 の含有 DB 容量</td><td class="val">10 GB／環境</td><td class="note">プレミアム受入テスト。小規模／軽負荷向け</td><td class="src">2</td></tr>
+<tr><td class="no">D-14</td><td class="item">Sandbox Tier 4 の含有 DB 容量</td><td class="val">10 GB／環境 ＋ <strong>128 MB／USL</strong></td><td class="note">標準パフォーマンステスト。小〜中規模負荷向け</td><td class="src">2</td></tr>
+<tr><td class="no">D-15</td><td class="item">Sandbox Tier 5 の含有 DB 容量</td><td class="val">10 GB／環境 ＋ <strong>128 MB／USL</strong></td><td class="note">プレミアムパフォーマンステスト。大規模／高負荷向け</td><td class="src">2</td></tr>
+<tr><td class="no">D-16</td><td class="item">Tier 4／5 の USL 増分のレポート反映</td><td class="val"><strong>現時点で反映されていない</strong></td><td class="note">Dynamics AX (Online)、中国固有ライセンスも同様。アカウントチームに問い合わせて全体像を把握する必要がある</td><td class="src">13</td></tr>
+<tr><td class="no">D-17</td><td class="item">Operations DB 累積の変更履歴</td><td class="val">2023年12月に 1.5 GB → 4 GB へ増加</td><td class="note">2026年3月版ガイドでは 5 GB。増加が継続している</td><td class="src">13, 2</td></tr>
+<tr><td class="no">D-18</td><td class="item">クロス容量種別の借用方向</td><td class="val"><strong>Database → Log → File の一方向のみ</strong></td><td class="note">File の余剰で DB／Log の超過は相殺できない。DB の超過は相殺できない</td><td class="src">5</td></tr>
+<tr><td class="no">D-19</td><td class="item">容量通知の 1 段目</td><td class="val">いずれかの容量種別の残が 15% 未満</td><td class="note">借用適用後の実効容量で判定</td><td class="src">5</td></tr>
+<tr><td class="no">D-20</td><td class="item">容量通知の 2 段目</td><td class="val">残が 5% 未満（管理操作に影響する可能性の警告）</td><td class="note">—</td><td class="src">5</td></tr>
+<tr><td class="no">D-21</td><td class="item">容量通知の 3 段目</td><td class="val">割り当て容量を超過</td><td class="note">テナント管理者・Power Platform 管理者・Dynamics 365 管理者へ<strong>週次</strong>で送付。オプトアウト・委任不可</td><td class="src">5</td></tr>
+<tr><td class="no">D-22</td><td class="item">環境ライフサイクル操作に必要な空き容量</td><td class="val">最低 1 GB</td><td class="note">新規環境作成／コピー／復元／試用版から有償への変換／環境の回復</td><td class="src">5, 6</td></tr>
+<tr><td class="no">D-23</td><td class="item">容量拡張の申請条件</td><td class="val">全体消費 80% 超</td><td class="note">拡張枠は使用容量に対して 25% で計算され、各容量種別に適用</td><td class="src">6</td></tr>
+<tr><td class="no">D-24</td><td class="item">容量拡張の期間と回数</td><td class="val"><strong>45 日間</strong>、<strong>直近 365 日で最大 3 回</strong></td><td class="note">テナントレベル。レガシー／新モデル双方に適用</td><td class="src">6</td></tr>
+<tr><td class="no">D-25</td><td class="item">環境割当容量の超過執行</td><td class="val">メール通知によるソフト執行のみ</td><td class="note">割り当て容量の 85% 超過で Power Platform 管理者と環境管理者に通知</td><td class="src">5</td></tr>
+<tr><td class="no">D-26</td><td class="item">finance and operations 容量超過時の影響</td><td class="val">現時点でサービス可用性に影響しない。データも保持される</td><td class="note">ただしオンラインサービス統一ライセンス条項が適用され、超過が続けばサービス停止の可能性がある（事前通知あり）</td><td class="src">13</td></tr>
+<tr><td class="no">D-27</td><td class="item">容量バナー通知の再表示</td><td class="val">閉じても 7 日後に再表示</td><td class="note">モデル駆動型アプリでは画面更新のたびに再表示</td><td class="src">5</td></tr>
+<tr><td class="no">D-28</td><td class="item">長期保持の圧縮効果</td><td class="val">平均 50% 前後のデータベース容量削減</td><td class="note">ファイル・画像の添付は削減対象外。マネージド環境が必須。72〜96 時間＋24 時間で反映</td><td class="src">34</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="E">
+<h2>E. Business Central 容量・環境（16項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">E-1</td><td class="item">BC Essentials の DB 容量</td><td class="val">テナント既定 80 GB／USL 累積 3 GB</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">E-2</td><td class="item">BC Premium の DB 容量</td><td class="val">テナント既定 80 GB／USL 累積 5 GB</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">E-3</td><td class="item">BC Device の DB 容量</td><td class="val">1.5 GB／デバイス</td><td class="note">テナント既定はなし</td><td class="src">2</td></tr>
+<tr><td class="no">E-4</td><td class="item">含まれる環境数</td><td class="val">本番 1 個 ＋ サンドボックス 3 個</td><td class="note">Essentials／Premium とも追加費用なし</td><td class="src">2, 17</td></tr>
+<tr><td class="no">E-5</td><td class="item">追加本番環境の購入効果</td><td class="val">サンドボックス 3 個 ＋ テナント全体で 4 GB の BC DB 容量が追加</td><td class="note">CSP パートナー経由で購入</td><td class="src">17</td></tr>
+<tr><td class="no">E-6</td><td class="item">BC DB 容量アドオンの単位</td><td class="val">1 GB または 100 GB</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">E-7</td><td class="item">環境あたりの総データサイズ</td><td class="val"><strong>3 TB</strong></td><td class="note">キー／インデックスと BLOB を含む圧縮後データ</td><td class="src">16</td></tr>
+<tr><td class="no">E-8</td><td class="item">環境あたりの最大会社数</td><td class="val"><strong>300</strong></td><td class="note">2023 リリースウェーブ 1 で発効。超過すると一部の環境操作が不可になる</td><td class="src">16</td></tr>
+<tr><td class="no">E-9</td><td class="item">環境の国／地域</td><td class="val">Business Central が利用可能な任意の国／地域で作成可</td><td class="note">国の選択がローカライズと Azure リージョンの両方を決定する</td><td class="src">17</td></tr>
+<tr><td class="no">E-10</td><td class="item">既定の更新ウィンドウ</td><td class="val">環境の国／地域のローカル時刻で 20:00〜06:00 は更新が走らない</td><td class="note">作成後に変更可能</td><td class="src">17</td></tr>
+<tr><td class="no">E-11</td><td class="item">Power Platform 環境とのリンク</td><td class="val">同一 Azure Geo・同一種別で <strong>1 対 1（排他）</strong></td><td class="note">複数の BC 環境を 1 つの Power Platform 環境に同時リンクすることも、その逆も不可</td><td class="src">17</td></tr>
+<tr><td class="no">E-12</td><td class="item">リンク中の制約</td><td class="val">Power Platform 環境側の一部ライフサイクル操作がブロックされ、リンクされた BC 環境は削除できない</td><td class="note">コピー・復元で作成したターゲット環境はリンクされない</td><td class="src">17</td></tr>
+<tr><td class="no">E-13</td><td class="item">サンドボックスのエクスポート</td><td class="val"><strong>データベースをエクスポートできない</strong></td><td class="note">Excel／RapidStart を使うか、いったん本番環境にコピーする</td><td class="src">17</td></tr>
+<tr><td class="no">E-14</td><td class="item">サンドボックスの性能</td><td class="val">本番とは異なるパフォーマンスティアで動作</td><td class="note">パフォーマンステスト・ベンチマークには Production 種別の専用環境を使う</td><td class="src">17</td></tr>
+<tr><td class="no">E-15</td><td class="item">アウトバウンド HTTP 呼び出し</td><td class="val">既定でブロック</td><td class="note">拡張機能ごとに「Allow HttpClient Requests」を有効化。ライブラリアプリを含む全アプリで設定が必要</td><td class="src">17</td></tr>
+<tr><td class="no">E-16</td><td class="item">管理操作ログの保持期間</td><td class="val"><strong>180 日</strong></td><td class="note">経過後に削除される</td><td class="src">17</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="F">
+<h2>F. Power Platform リクエスト（PPR）（26項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">F-1</td><td class="item">Dynamics 365（Team Member を除く）の上限</td><td class="val"><strong>40,000 件／24 時間</strong></td><td class="note">Power Platform の有償ライセンス（per App／per flow／Copilot Studio を除く）も同じ</td><td class="src">3</td></tr>
+<tr><td class="no">F-2</td><td class="item">Dynamics 365 Team Member の上限</td><td class="val"><strong>6,000 件／24 時間</strong></td><td class="note">Power Apps per app、従量課金、Microsoft 365 ライセンスも同じ</td><td class="src">3</td></tr>
+<tr><td class="no">F-3</td><td class="item">Power Automate per flow／Copilot Studio の上限</td><td class="val">250,000 件／24 時間</td><td class="note">Copilot Studio の初期セッションパックと追加セッションパックは同じ上限</td><td class="src">3</td></tr>
+<tr><td class="no">F-4</td><td class="item">有償 Power Apps Portals ログインの上限</td><td class="val">200 件／24 時間</td><td class="note">—</td><td class="src">3</td></tr>
+<tr><td class="no">F-5</td><td class="item">複数ライセンス保有時</td><td class="val">合算される</td><td class="note">例：Customer Service Enterprise 40,000 ＋ Power Apps per user 40,000 ＝ 80,000</td><td class="src">3</td></tr>
+<tr><td class="no">F-6</td><td class="item">Attach ライセンスの PPR</td><td class="val"><strong>独自の上限を持たない</strong></td><td class="note">Base 側の上限のみが適用される</td><td class="src">3</td></tr>
+<tr><td class="no">F-7</td><td class="item">繰り越し</td><td class="val"><strong>なし</strong>（24 時間で消滅）</td><td class="note">月内の累積もしない</td><td class="src">3</td></tr>
+<tr><td class="no">F-8</td><td class="item">非ライセンスプール（Dynamics 365）</td><td class="val"><strong>基本 500,000 件 ＋ USL 1 本あたり 5,000 件（上限 10,000,000 件）</strong></td><td class="note">Enterprise／Professional アプリケーション。有償 Base ライセンスにのみ累積</td><td class="src">3</td></tr>
+<tr><td class="no">F-9</td><td class="item">非ライセンスプール（Power Apps）</td><td class="val">基本 25,000 件（ライセンス単位の累積なし）</td><td class="note">—</td><td class="src">3</td></tr>
+<tr><td class="no">F-10</td><td class="item">非ライセンスプール（Power Automate）</td><td class="val">基本 25,000 件（ライセンス単位の累積なし）</td><td class="note">—</td><td class="src">3</td></tr>
+<tr><td class="no">F-11</td><td class="item">非ライセンスプールの対象 ID</td><td class="val">アプリケーションユーザー／非対話型ユーザー／管理ユーザー／SYSTEM ユーザー</td><td class="note">テナント内の全 ID が 1 つのプールを共有。ID ごとの個別枠ではない</td><td class="src">3</td></tr>
+<tr><td class="no">F-12</td><td class="item">複数製品ラインがある場合のプール</td><td class="val">リクエスト数の大きい方の製品ラインが適用</td><td class="note">例：Customer Service Enterprise ＋ Power Apps per user → 500,000＋累積</td><td class="src">3</td></tr>
+<tr><td class="no">F-13</td><td class="item">Dataverse でカウントされる操作</td><td class="val">CRUD、assign、share。プラグイン／クラシックワークフロー／カスタムコントロールによる操作も含む</td><td class="note">SOAP・REST いずれのエンドポイントでも計上</td><td class="src">3</td></tr>
+<tr><td class="no">F-14</td><td class="item">カウントされない操作</td><td class="val">サインイン、サインアウト、システムメタデータ操作</td><td class="note">プラットフォーム内部の <code>sdkmessagerequest</code>、<code>solutioncomponentdefinition</code>、<code>ribbonclientmetadatareporting</code> も対象外</td><td class="src">3</td></tr>
+<tr><td class="no">F-15</td><td class="item">Power Automate でカウントされる操作</td><td class="val">コネクタへの全 API 要求、プロセスアドバイザー分析、HTTP アクション、変数初期化や Compose などの組み込みアクション</td><td class="note">成功・失敗とも計上。再試行とページングも計上</td><td class="src">3</td></tr>
+<tr><td class="no">F-16</td><td class="item">デスクトップフロー実行</td><td class="val">PPR を消費しない</td><td class="note">—</td><td class="src">3</td></tr>
+<tr><td class="no">F-17</td><td class="item">バックグラウンドプロセスの帰属</td><td class="val">プロセス所有者の上限を使用</td><td class="note">インスタントフロー（オンデマンド実行）は開始したアカウントの上限を使用</td><td class="src">3</td></tr>
+<tr><td class="no">F-18</td><td class="item">非 Microsoft データ統合ツール</td><td class="val">スケジュール／インスタント／自動フローと<strong>同じ上限</strong>が適用</td><td class="note">Power Automate から Dataverse への要求は二重計上されない</td><td class="src">3</td></tr>
+<tr><td class="no">F-19</td><td class="item">容量アドオンの効果</td><td class="val">1 パックあたり 24 時間の上限を <strong>50,000 件</strong>引き上げ</td><td class="note">複数割り当てて加算可能</td><td class="src">3</td></tr>
+<tr><td class="no">F-20</td><td class="item">容量アドオンの割り当て可否</td><td class="val"><strong>移行期間中はユーザー／フローに割り当てできない</strong></td><td class="note">割り当て可能になる時期は高使用量執行の開始時期と揃えられる</td><td class="src">3</td></tr>
+<tr><td class="no">F-21</td><td class="item">高使用量執行の開始</td><td class="val">PPR 使用状況レポートの一般提供から <strong>6 か月以降</strong></td><td class="note">GA の ETA は公開されていない</td><td class="src">3</td></tr>
+<tr><td class="no">F-22</td><td class="item">使用状況レポートの対象範囲</td><td class="val">現時点で <strong>Power Automate の API 要求のみ</strong></td><td class="note">Dataverse／Copilot Studio／Power Apps の要求は含まれない（プレビュー）</td><td class="src">3</td></tr>
+<tr><td class="no">F-23</td><td class="item">レポートの既知の問題（1）</td><td class="val">ライセンスユーザーレポートの特典が「ユーザー×日×環境」単位で表示される</td><td class="note">実際の上限は「ユーザー×日」単位</td><td class="src">3</td></tr>
+<tr><td class="no">F-24</td><td class="item">レポートの既知の問題（2）</td><td class="val">Power Apps per app／従量課金メーターのユーザーの特典が 0 と表示される</td><td class="note">正しくは 6,000 件</td><td class="src">3</td></tr>
+<tr><td class="no">F-25</td><td class="item">Power Automate の 5 分上限</td><td class="val"><strong>100,000 件</strong>（ライセンスに依存しない）</td><td class="note">Process ライセンスでも 5 分間で 100,000 件を超えられない</td><td class="src">3</td></tr>
+<tr><td class="no">F-26</td><td class="item">Process ライセンスのスタッキング</td><td class="val">1 クラウドフローに複数割り当て可。<strong>1 本ごとに 250,000 PPR／日を追加</strong></td><td class="note">フローはソリューション内にある必要がある。フローグループではスタッキング不可</td><td class="src">3, 39</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="G">
+<h2>G. サービス保護制限（Dataverse API）（18項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">G-1</td><td class="item">評価単位</td><td class="val">ユーザー単位 ×<strong> Web サーバー単位</strong></td><td class="note">各認証ユーザーが独立した上限を持つ</td><td class="src">4</td></tr>
+<tr><td class="no">G-2</td><td class="item">評価ウィンドウ</td><td class="val">5 分（300 秒）のスライディングウィンドウ</td><td class="note">リクエスト数と実行時間の 2 指標</td><td class="src">4</td></tr>
+<tr><td class="no">G-3</td><td class="item">リクエスト数の上限</td><td class="val"><strong>6,000 件／5 分（Web サーバーあたり）</strong></td><td class="note">1 分あたり 1,200 件に相当</td><td class="src">4</td></tr>
+<tr><td class="no">G-4</td><td class="item">実行時間の上限</td><td class="val"><strong>20 分（1,200 秒＝1,200,000 ミリ秒）／5 分</strong></td><td class="note">全要求の合計実行時間</td><td class="src">4</td></tr>
+<tr><td class="no">G-5</td><td class="item">同時要求数の上限</td><td class="val"><strong>52 以上</strong></td><td class="note">ケースにより 52 より高いことがある</td><td class="src">4</td></tr>
+<tr><td class="no">G-6</td><td class="item">超過時の応答（Web API）</td><td class="val">HTTP 429 Too Many Requests ＋ <code>Retry-After</code> ヘッダー（秒）</td><td class="note">—</td><td class="src">4</td></tr>
+<tr><td class="no">G-7</td><td class="item">超過時の応答（SDK for .NET）</td><td class="val"><code>OrganizationServiceFault.ErrorDetails</code> のキー <code>Retry-After</code> に <code>TimeSpan</code></td><td class="note">—</td><td class="src">4</td></tr>
+<tr><td class="no">G-8</td><td class="item">エラーコード（リクエスト数）</td><td class="val"><code>-2147015902</code> ／ <code>0x80072322</code></td><td class="note">—</td><td class="src">4</td></tr>
+<tr><td class="no">G-9</td><td class="item">エラーコード（実行時間）</td><td class="val"><code>-2147015903</code> ／ <code>0x80072321</code></td><td class="note">—</td><td class="src">4</td></tr>
+<tr><td class="no">G-10</td><td class="item">エラーコード（同時要求）</td><td class="val"><code>-2147015898</code> ／ <code>0x80072326</code></td><td class="note">—</td><td class="src">4</td></tr>
+<tr><td class="no">G-11</td><td class="item">超過の検知タイミング</td><td class="val">リクエスト数と実行時間は超過してから制限が効く。<strong>同時要求数の超過は即座にエラー</strong></td><td class="note">—</td><td class="src">4</td></tr>
+<tr><td class="no">G-12</td><td class="item">プラグイン／カスタムワークフローアクティビティ</td><td class="val"><strong>サービス保護制限は適用されない</strong></td><td class="note">ただし計算時間はトリガーとなった元の要求の実行時間に加算される</td><td class="src">4</td></tr>
+<tr><td class="no">G-13</td><td class="item">バッチの最大操作数</td><td class="val"><code>ExecuteMultipleRequest</code> で通常 1,000 操作</td><td class="note">大きいバッチは実行時間制限に当たりやすい。推奨は 10 から始めて並列度を上げる</td><td class="src">4</td></tr>
+<tr><td class="no">G-14</td><td class="item">バッチと特典上限</td><td class="val">バッチは<strong>特典上限の回避手段にならない</strong></td><td class="note">CRUD 操作はバッチに含まれていても累積する</td><td class="src">4</td></tr>
+<tr><td class="no">G-15</td><td class="item">残量確認ヘッダー</td><td class="val"><code>x-ms-ratelimit-burst-remaining-xrm-requests</code>、<code>x-ms-ratelimit-time-remaining-xrm-requests</code></td><td class="note">デバッグ用。アフィニティ Cookie を外すとリセットされるため制御に依存しない</td><td class="src">4</td></tr>
+<tr><td class="no">G-16</td><td class="item">Dataverse 検索の制限</td><td class="val"><strong>ユーザーあたり 1 秒 1 要求</strong></td><td class="note"><code>api/search</code> は <code>api/data</code> と別 API・別ルール</td><td class="src">4</td></tr>
+<tr><td class="no">G-17</td><td class="item">試用環境の Web サーバー</td><td class="val">1 台のみ</td><td class="note">本番環境は複数台。台数は購入ユーザーライセンス数等で決まる</td><td class="src">4</td></tr>
+<tr><td class="no">G-18</td><td class="item">非推奨クラス</td><td class="val"><code>OrganizationServiceProxy</code> は非推奨</td><td class="note"><code>ServiceClient</code> または <code>CrmServiceClient</code>（9.0.2.16／2019年5月より後）は Retry-After を自動処理</td><td class="src">4</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="H">
+<h2>H. 環境（Power Platform／統合環境）（26項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">H-1</td><td class="item">環境あたりの Dataverse データベース</td><td class="val">0 または 1</td><td class="note">—</td><td class="src">29</td></tr>
+<tr><td class="no">H-2</td><td class="item">Production 環境の作成条件</td><td class="val">管理者または Power Apps ライセンス保有者。<strong>1 GB 以上のデータベース容量が空いていること</strong></td><td class="note">—</td><td class="src">29</td></tr>
+<tr><td class="no">H-3</td><td class="item">Default 環境の性質</td><td class="val">テナントごとに 1 つ自動作成。削除不可、手動バックアップ不可</td><td class="note"><strong>バックアップの保証がなく本番ワークロードに使うべきではない</strong>。システムバックアップは継続的に実施</td><td class="src">29</td></tr>
+<tr><td class="no">H-4</td><td class="item">Default 環境の Maker ロール</td><td class="val">ライセンスを持つ全ユーザーが自動的に環境作成者ロールを持つ</td><td class="note">Power Apps／Power Automate／Microsoft 365／Dynamics 365、スタンドアロン、無償・試用ライセンスを含む</td><td class="src">29</td></tr>
+<tr><td class="no">H-5</td><td class="item">Default 環境の Admin ロール</td><td class="val">自動割り当てされるユーザーはいない</td><td class="note">Microsoft 365 の Power Platform 管理者も Dataverse システム管理者ロールを自動付与されなくなった</td><td class="src">29</td></tr>
+<tr><td class="no">H-6</td><td class="item">Trial 環境</td><td class="val"><strong>30 日で期限切れ、ユーザーあたり 1 つ</strong></td><td class="note">管理者による作成制限が可能</td><td class="src">29</td></tr>
+<tr><td class="no">H-7</td><td class="item">Developer 環境</td><td class="val">Developer Plan ライセンス保有者が作成。所有者専用</td><td class="note"><strong>セキュリティグループを割り当てられない</strong>。Power Apps Developer Plan を能動的に使用している間のみ利用可能</td><td class="src">29</td></tr>
+<tr><td class="no">H-8</td><td class="item">Sandbox → Production の変換</td><td class="val">本番環境の作成をブロックしても、Production → Sandbox への変換はブロックできない</td><td class="note">公式の注記</td><td class="src">29</td></tr>
+<tr><td class="no">H-9</td><td class="item">環境ロール</td><td class="val">Environment Admin と Environment Maker の 2 種類</td><td class="note">どちらもデータベースへのアクセス権は自動付与されない</td><td class="src">29</td></tr>
+<tr><td class="no">H-10</td><td class="item">環境間のデータソース接続</td><td class="val">同一環境に展開されたデータソースにのみ接続可能</td><td class="note">Test 環境のアプリは Dev 環境のデータベースに接続できない</td><td class="src">29</td></tr>
+<tr><td class="no">H-11</td><td class="item">環境履歴の保持</td><td class="val">環境を削除すると環境履歴も削除される</td><td class="note">ハード削除後に誰が削除したかを知ることができない場合がある</td><td class="src">29</td></tr>
+<tr><td class="no">H-12</td><td class="item">統合本番環境（UPE）</td><td class="val">Power Platform 環境種別 = Production、最大 80 AOS（対話型 40＋バッチ 40）</td><td class="note">サンドボックスからの変換でも作成可能</td><td class="src">11</td></tr>
+<tr><td class="no">H-13</td><td class="item">統合サンドボックス環境（USE）</td><td class="val">Power Platform 環境種別 = Sandbox、最大 80 AOS</td><td class="note">コピー、バックアップ／復元、transaction-less copy をサポート</td><td class="src">11</td></tr>
+<tr><td class="no">H-14</td><td class="item">統合開発者環境（UDE）</td><td class="val">Power Platform 環境種別 = Sandbox、<strong>1 AOS 固定</strong></td><td class="note">PowerShell の <code>DevToolsEnabled=true</code> でプロビジョニング。単独開発者用</td><td class="src">11, 12</td></tr>
+<tr><td class="no">H-15</td><td class="item">USE と UDE の相互変換</td><td class="val"><strong>不可</strong>（双方向とも）</td><td class="note">—</td><td class="src">11</td></tr>
+<tr><td class="no">H-16</td><td class="item">UDE と Power Platform Developer 環境</td><td class="val">別物。Developer 環境種別は Dynamics 365 ワークロードを一切サポートしない</td><td class="note">Developer 環境はローコードアーティファクト向けの限定的な Dataverse スキーマのみ</td><td class="src">11</td></tr>
+<tr><td class="no">H-17</td><td class="item">統合環境のランタイム URL</td><td class="val">2 つ（Environment URL と Finance and Operations URL）</td><td class="note">—</td><td class="src">10</td></tr>
+<tr><td class="no">H-18</td><td class="item">統合環境の環境名</td><td class="val"><strong>20 文字以内</strong></td><td class="note">finance and operations ランタイム側の制約</td><td class="src">10</td></tr>
+<tr><td class="no">H-19</td><td class="item">統合環境の数の上限</td><td class="val">厳密な上限なし</td><td class="note">Operations と Dataverse のデータベース容量が両方 1 GB 以上空いていれば追加可能</td><td class="src">10</td></tr>
+<tr><td class="no">H-20</td><td class="item">ERP テンプレート（Finance）</td><td class="val"><code>D365_FinOps_Finance</code></td><td class="note">Dynamics 365 Finance ライセンスが必要</td><td class="src">11</td></tr>
+<tr><td class="no">H-21</td><td class="item">ERP テンプレート（SCM）</td><td class="val"><code>D365_FinOps_SCM</code></td><td class="note">Finance テンプレートと同一のアプリ 12 件を導入</td><td class="src">11</td></tr>
+<tr><td class="no">H-22</td><td class="item">ERP テンプレート（Project Operations）</td><td class="val"><code>D365_FinOps_ProjOps</code></td><td class="note">Project Operations または Operations Application Partner Sandbox ライセンス。Finance テンプレート＋7 アプリ</td><td class="src">11</td></tr>
+<tr><td class="no">H-23</td><td class="item">ERP テンプレート（Commerce）</td><td class="val"><code>D365_FinOps_Commerce</code>（<strong>試用版のみ</strong>）</td><td class="note">ProjOps テンプレート＋Power Pages portal base／IOM／Commerce Scale Unit</td><td class="src">11</td></tr>
+<tr><td class="no">H-24</td><td class="item">日本リージョンの対応状況</td><td class="val">japaneast／japanwest とも <strong>UPE／USE／UDE／Trial のすべてに対応</strong></td><td class="note">—</td><td class="src">11</td></tr>
+<tr><td class="no">H-25</td><td class="item">UDE・Trial のみ対応のリージョン</td><td class="val">australiasoutheast、canadaeast、francesouth、southindia、norwaywest、southafricawest、switzerlandwest、ukwest</td><td class="note">UPE／USE には非対応</td><td class="src">11</td></tr>
+<tr><td class="no">H-26</td><td class="item">未対応リージョンへのインストール</td><td class="val">"The selected region does not support the FnO app deployment" エラー</td><td class="note">サポートチケットでの環境移動、またはサポート対象リージョンでの新規プロビジョニングで回避</td><td class="src">10</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="I">
+<h2>I. finance and operations の更新・版数（26項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">I-1</td><td class="item">年間のサービス更新回数</td><td class="val"><strong>4 回</strong>（従来 7 回から削減）</td><td class="note">10.0.39（2024年4月）から完全実施</td><td class="src">7, 8</td></tr>
+<tr><td class="no">I-2</td><td class="item">自動更新の月</td><td class="val"><strong>2 月・4 月・7 月・10 月</strong></td><td class="note">5 月・8 月・11 月のリリースは廃止</td><td class="src">7, 8</td></tr>
+<tr><td class="no">I-3</td><td class="item">年間の最低適用回数</td><td class="val"><strong>2 回</strong></td><td class="note">最大 4 回</td><td class="src">8</td></tr>
+<tr><td class="no">I-4</td><td class="item">一時停止できる連続更新数</td><td class="val"><strong>1 回のみ</strong>（従来 3 回）</td><td class="note">10.0.39 以降</td><td class="src">7, 8</td></tr>
+<tr><td class="no">I-5</td><td class="item">一時停止の手順上の注意</td><td class="val"><strong>2 つの自動更新ウィンドウの両方を明示的に一時停止する必要がある</strong></td><td class="note">第 1 ウィンドウの一時停止では第 2 ウィンドウは自動停止しない</td><td class="src">7</td></tr>
+<tr><td class="no">I-6</td><td class="item">1 リリースのライフサイクル</td><td class="val">404〜414 日</td><td class="note">—</td><td class="src">7</td></tr>
+<tr><td class="no">I-7</td><td class="item">サービス提供期間（servicing window）</td><td class="val">186〜214 日</td><td class="note">リリース間の重なりが改善された</td><td class="src">7</td></tr>
+<tr><td class="no">I-8</td><td class="item">自動更新ウィンドウの間隔</td><td class="val">約 4 週間</td><td class="note">10.0.39 以降、各サービス更新に 2 つのウィンドウ</td><td class="src">7</td></tr>
+<tr><td class="no">I-9</td><td class="item">サンドボックス更新のタイミング</td><td class="val">本番の <strong>7 日前</strong></td><td class="note">その他のサンドボックスは本番と同日</td><td class="src">7, 8</td></tr>
+<tr><td class="no">I-10</td><td class="item">検証期間</td><td class="val">7 暦日</td><td class="note">さらに時間が必要な場合は Action Center から展開可能パッケージを取得して自分で適用</td><td class="src">7</td></tr>
+<tr><td class="no">I-11</td><td class="item">更新の開始タイミング</td><td class="val">LCS の設定に基づき <strong>15 分以内</strong>に開始</td><td class="note">—</td><td class="src">7</td></tr>
+<tr><td class="no">I-12</td><td class="item">想定ダウンタイム</td><td class="val">成功時は<strong>約 15 分</strong>。ただし <strong>3 時間</strong>のダウンタイムを要求される</td><td class="note">—</td><td class="src">7</td></tr>
+<tr><td class="no">I-13</td><td class="item">ロールバック</td><td class="val"><strong>不可</strong></td><td class="note">展開失敗時のみ元の状態にロールバックされる</td><td class="src">7</td></tr>
+<tr><td class="no">I-14</td><td class="item">メジャー更新</td><td class="val">年 2 回（4 月・10 月）</td><td class="note">コード・データのアップグレードは不要</td><td class="src">7</td></tr>
+<tr><td class="no">I-15</td><td class="item">破壊的変更の事前通知</td><td class="val"><strong>12 か月前</strong></td><td class="note">メジャー更新でのみ導入される</td><td class="src">7</td></tr>
+<tr><td class="no">I-16</td><td class="item">新機能のオプトイン期間</td><td class="val">12 か月</td><td class="note">有効化するまで変更管理は不要</td><td class="src">7</td></tr>
+<tr><td class="no">I-17</td><td class="item">後方互換性の範囲外</td><td class="val">X++／メタデータ以外の API</td><td class="note">Microsoft は依存ライブラリのバージョン更新・削除を事前警告なしに行う権利を留保</td><td class="src">7</td></tr>
+<tr><td class="no">I-18</td><td class="item">プラットフォーム／アプリの個別更新</td><td class="val"><strong>不可</strong>（結合パッケージのみ）</td><td class="note">サービス更新・品質更新とも</td><td class="src">7</td></tr>
+<tr><td class="no">I-19</td><td class="item">個別ホットフィックス</td><td class="val">8.1 以降<strong>サポートされない</strong></td><td class="note">累積更新のみ。重大な修正も累積更新経由</td><td class="src">7</td></tr>
+<tr><td class="no">I-20</td><td class="item">10.0.45（CY25Q4）のサービス終了</td><td class="val"><strong>2026年5月22日（終了済み）</strong></td><td class="note">メジャーリリース</td><td class="src">8</td></tr>
+<tr><td class="no">I-21</td><td class="item">10.0.46（CY26Q1）のサービス終了</td><td class="val"><strong>2026年8月21日（終了済み）</strong></td><td class="note">—</td><td class="src">8</td></tr>
+<tr><td class="no">I-22</td><td class="item">10.0.47（CY26Q2）のサービス終了</td><td class="val">2026年11月20日</td><td class="note">メジャーリリース。GA（セルフ更新）2026年3月13日</td><td class="src">8</td></tr>
+<tr><td class="no">I-23</td><td class="item">10.0.48（CY26Q3）のサービス終了</td><td class="val">2027年2月16日</td><td class="note">GA 2026年6月5日、自動更新 2026年7月3日／7月31日</td><td class="src">8</td></tr>
+<tr><td class="no">I-24</td><td class="item">10.0.49（CY26Q4）</td><td class="val">GA 2026年9月11日、自動更新 2026年10月2日／11月1日、EOS 2027年5月21日</td><td class="note">メジャーリリース</td><td class="src">8</td></tr>
+<tr><td class="no">I-25</td><td class="item">10.0.50（CY27Q1）</td><td class="val">GA 2026年12月22日、自動更新 2027年1月31日／2月28日、EOS 2027年8月20日</td><td class="note">プレビュー 2026年10月23日</td><td class="src">8</td></tr>
+<tr><td class="no">I-26</td><td class="item">10.0.51（CY27Q2）</td><td class="val">GA 2027年3月12日、自動更新 2027年4月2日／4月30日、EOS 2027年11月19日</td><td class="note">メジャーリリース。プレビュー 2027年1月25日</td><td class="src">8</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="J">
+<h2>J. LCS → Power Platform 管理センター移行（16項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">J-1</td><td class="item">LCS 新規プロジェクト作成の凍結日</td><td class="val"><strong>2026年2月16日</strong></td><td class="note">Finance／SCM／Project Operations の新規顧客が対象</td><td class="src">9</td></tr>
+<tr><td class="no">J-2</td><td class="item">凍結に向けたコードフリーズ</td><td class="val">2026年1月</td><td class="note">—</td><td class="src">9</td></tr>
+<tr><td class="no">J-3</td><td class="item">セルフサービス移行ツールのプレビュー</td><td class="val">2026年半ば</td><td class="note">既存 LCS 顧客向け</td><td class="src">9</td></tr>
+<tr><td class="no">J-4</td><td class="item">既存 LCS プロジェクト</td><td class="val">継続利用可能</td><td class="note">—</td><td class="src">9</td></tr>
+<tr><td class="no">J-5</td><td class="item">Commerce の扱い</td><td class="val"><strong>引き続き LCS でプロジェクトを作成</strong></td><td class="note">凍結の対象外</td><td class="src">9</td></tr>
+<tr><td class="no">J-6</td><td class="item">その他の対象外</td><td class="val">AX 2012 アップグレード、オンプレミス実装、テナント間移行</td><td class="note">いずれも LCS プロジェクトが必要</td><td class="src">9</td></tr>
+<tr><td class="no">J-7</td><td class="item">例外申請</td><td class="val">LCS Project Creation Exception フォーム（aka.ms/LCSProjectCreationException）</td><td class="note">ケースバイケースで審査。承認は保証されない</td><td class="src">9</td></tr>
+<tr><td class="no">J-8</td><td class="item">コピー操作の差分</td><td class="val">Power Platform は<strong>コードも常にデータと一緒にコピー</strong>（完全コピー）。LCS はデータのみ</td><td class="note">—</td><td class="src">10</td></tr>
+<tr><td class="no">J-9</td><td class="item">バックアップの差分</td><td class="val">Power Platform のバックアップは<strong>クラウド内に保持され .bak／.bacpac としてダウンロードできない</strong></td><td class="note">—</td><td class="src">10</td></tr>
+<tr><td class="no">J-10</td><td class="item">Reset 操作</td><td class="val">Provisioning App がインストールされた環境では<strong>未実装</strong></td><td class="note">—</td><td class="src">10</td></tr>
+<tr><td class="no">J-11</td><td class="item">削除済み環境の復元</td><td class="val">Provisioning App がインストールされた環境では<strong>未実装</strong></td><td class="note">—</td><td class="src">10</td></tr>
+<tr><td class="no">J-12</td><td class="item">Asset library の代替</td><td class="val">Azure DevOps にパッケージを格納し Dataverse へ直接インポート</td><td class="note"><strong>オフライン用のデータベースバックアップは提供されない</strong></td><td class="src">10</td></tr>
+<tr><td class="no">J-13</td><td class="item">ビルド環境の代替</td><td class="val">Azure DevOps の Microsoft ホステッドエージェント</td><td class="note">—</td><td class="src">10</td></tr>
+<tr><td class="no">J-14</td><td class="item">Business process modeler の代替</td><td class="val">Business process catalog</td><td class="note">—</td><td class="src">10</td></tr>
+<tr><td class="no">J-15</td><td class="item">開発方式</td><td class="val">オールインワン開発 VM を廃止。Visual Studio ＋ Power Platform／X++ 開発者ツールをローカル PC に導入</td><td class="note">サンドボックス環境へ展開</td><td class="src">10</td></tr>
+<tr><td class="no">J-16</td><td class="item">SQL への直接アクセス</td><td class="val">開発者環境でのみ可能</td><td class="note">「Request credentials to product database」の手順による</td><td class="src">10</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="K">
+<h2>K. エラスティックコンピュート（AOS）（16項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">K-1</td><td class="item">AOS 1 台に必要な PPR</td><td class="val"><strong>650,000 PPR</strong></td><td class="note">—</td><td class="src">12</td></tr>
+<tr><td class="no">K-2</td><td class="item">環境あたりの最小 AOS</td><td class="val"><strong>2（対話型 1＋バッチ 1）</strong></td><td class="note">利用可能な PPR にかかわらず保証。基本的な冗長性を確保</td><td class="src">12</td></tr>
+<tr><td class="no">K-3</td><td class="item">環境あたりの最大 AOS</td><td class="val"><strong>80（対話型 40＋バッチ 40）</strong></td><td class="note">52,000,000 PPR に相当</td><td class="src">12</td></tr>
+<tr><td class="no">K-4</td><td class="item">換算式</td><td class="val"><code>AOS = max(2, min(80, floor(PPR ÷ 650,000)))</code></td><td class="note">—</td><td class="src">12</td></tr>
+<tr><td class="no">K-5</td><td class="item">テナント基本 PPR</td><td class="val">500,000 PPR</td><td class="note">Dynamics 365 を購入すれば自動的に含まれる</td><td class="src">12</td></tr>
+<tr><td class="no">K-6</td><td class="item">ユーザーライセンス 1 本あたりの PPR 累積</td><td class="val">5,000 PPR</td><td class="note">—</td><td class="src">12</td></tr>
+<tr><td class="no">K-7</td><td class="item">アドオンパック 1 本あたりの PPR</td><td class="val">50,000 PPR</td><td class="note">Microsoft 365 管理センターから購入</td><td class="src">12</td></tr>
+<tr><td class="no">K-8</td><td class="item">100 ユーザー時の AOS</td><td class="val">1,000,000 PPR → 2 AOS</td><td class="note">—</td><td class="src">12</td></tr>
+<tr><td class="no">K-9</td><td class="item">500 ユーザー時の AOS</td><td class="val">3,000,000 PPR → 4 AOS</td><td class="note">250 ユーザーまでは 2 AOS のまま</td><td class="src">12</td></tr>
+<tr><td class="no">K-10</td><td class="item">1,000 ユーザー時の AOS</td><td class="val">5,500,000 PPR → 8 AOS</td><td class="note">—</td><td class="src">12</td></tr>
+<tr><td class="no">K-11</td><td class="item">5,000 ユーザー時の AOS</td><td class="val">25,500,000 PPR → 39 AOS</td><td class="note">2,500 ユーザーで 20 AOS</td><td class="src">12</td></tr>
+<tr><td class="no">K-12</td><td class="item">10,000 ユーザー時の AOS</td><td class="val">50,500,000 PPR → 77 AOS</td><td class="note">—</td><td class="src">12</td></tr>
+<tr><td class="no">K-13</td><td class="item">スケールアップ</td><td class="val">ダウンタイムなし。稼働中ユーザーに影響しない</td><td class="note">対話型セッション増、OData／カスタムサービスのバースト、バッチ処理増、Dataverse 仮想テーブル経由の呼び出し増で発動</td><td class="src">12</td></tr>
+<tr><td class="no">K-14</td><td class="item">スケールダウン</td><td class="val">計画メンテナンス期間またはカスタマイズ展開時のみ</td><td class="note">AOS がセッション状態をメモリ保持するため。ベースラインまでで、それ以下には下がらない</td><td class="src">12</td></tr>
+<tr><td class="no">K-15</td><td class="item">プロビジョニング時の初期構成</td><td class="val">中規模のベースライン topology（最小でも最大でもない）</td><td class="note">コールドスタート型のスケーリングを最小化</td><td class="src">12</td></tr>
+<tr><td class="no">K-16</td><td class="item">PPR 容量の確認 API</td><td class="val">Power Platform API の <code>licensing/tenantCapacity</code>（<code>ApiCallCount</code> 容量種別）</td><td class="note">MSAL.PS モジュールとアプリ登録が必要</td><td class="src">12</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="L">
+<h2>L. セキュリティ（22項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">L-1</td><td class="item">権限の合成規則</td><td class="val"><strong>すべて加算的</strong>。最も広い権限が有効</td><td class="note">組織レベルの読み取りを与えると特定の 1 レコードだけ隠すことはできない</td><td class="src">28</td></tr>
+<tr><td class="no">L-2</td><td class="item">ルート事業部門</td><td class="val">Dataverse データベースごとに 1 つ。<strong>変更不可</strong></td><td class="note">全ユーザーはいずれかの事業部門に属する</td><td class="src">28</td></tr>
+<tr><td class="no">L-3</td><td class="item">テーブルの標準特権</td><td class="val">Create／Read／Write／Delete／Append／Append To／Assign／Share の 8 種類</td><td class="note">—</td><td class="src">28</td></tr>
+<tr><td class="no">L-4</td><td class="item">アクセスレベル（ユーザー／チーム所有）</td><td class="val">組織／事業部門／事業部門と子事業部門／自分のみ の 4 段階</td><td class="note">組織所有レコードは「できる／できない」の二択</td><td class="src">28</td></tr>
+<tr><td class="no">L-5</td><td class="item">レコード所有区分の変更</td><td class="val">テーブル作成時に決定し<strong>後から変更できない</strong></td><td class="note">組織所有 と ユーザー／チーム所有</td><td class="src">28</td></tr>
+<tr><td class="no">L-6</td><td class="item">既定チーム</td><td class="val">事業部門作成時に自動作成。メンバーは手動で追加・削除できない</td><td class="note">ユーザーの事業部門関連付けに応じてシステムが動的に調整</td><td class="src">28</td></tr>
+<tr><td class="no">L-7</td><td class="item">所有チーム（Owning Team）</td><td class="val">レコードを所有でき、メンバーに直接アクセス権を与える</td><td class="note">ユーザーは複数チームに所属可能</td><td class="src">28</td></tr>
+<tr><td class="no">L-8</td><td class="item">アクセスチーム（Access Team）</td><td class="val">レコードを所有せず、セキュリティロールも割り当てられない</td><td class="note">共有によりアクセスを得る。所有チームよりパフォーマンスが良い</td><td class="src">28</td></tr>
+<tr><td class="no">L-9</td><td class="item">レコード共有の位置づけ</td><td class="val"><strong>例外的な用途に限るべき</strong></td><td class="note">パフォーマンスが劣り、一貫したアクセス制御でないためトラブルシュートが難しい</td><td class="src">28</td></tr>
+<tr><td class="no">L-10</td><td class="item">列レベルセキュリティの適用範囲</td><td class="val">すべてのカスタム列と大半のシステム列</td><td class="note">PII を含むシステム列の多くが個別保護の対象。各列のメタデータで可否が定義される</td><td class="src">28</td></tr>
+<tr><td class="no">L-11</td><td class="item">列セキュリティプロファイルの制御項目</td><td class="val">Create／Update／Read</td><td class="note">レコードレベルのアクセス権とは無関係。既にレコードにアクセスできるユーザーにのみ作用</td><td class="src">28</td></tr>
+<tr><td class="no">L-12</td><td class="item">マトリクス型（モダン事業部門）の有効化</td><td class="val">環境 ＞ Settings ＞ Product ＞ Features ＞「Record ownership across business units」</td><td class="note">設定は <code>EnableOwnershipAcrossBusinessUnits</code> に保存</td><td class="src">28</td></tr>
+<tr><td class="no">L-13</td><td class="item">有効化の前提条件</td><td class="val"><strong>すべてのカスタマイズを公開（publish）しておく</strong></td><td class="note">未公開テーブルが機能しない場合は <code>RecomputeOwnershipAcrossBusinessUnits</code> を true に</td><td class="src">28</td></tr>
+<tr><td class="no">L-14</td><td class="item">再計算のロック時間</td><td class="val">最大 5 分</td><td class="note"><code>RecomputeOwnershipAcrossBusinessUnits</code> を true にした際</td><td class="src">28</td></tr>
+<tr><td class="no">L-15</td><td class="item">プレビュー期間からの移行設定</td><td class="val">本番は <code>RecomputeOwnershipAcrossBusinessUnits</code>=true と <code>AlwaysMoveRecordToOwnerBusinessUnit</code>=false。非本番は後者のみ</td><td class="note">—</td><td class="src">28</td></tr>
+<tr><td class="no">L-16</td><td class="item">機能をオフに戻した場合</td><td class="val">Owning Business Unit 列を設定・更新できなくなり、<strong>所有者の事業部門と異なる全レコードが所有者の事業部門に更新される</strong></td><td class="note">不可逆な影響</td><td class="src">28</td></tr>
+<tr><td class="no">L-17</td><td class="item">Owning Business Unit の設定権限</td><td class="val">Business Unit テーブルの <strong>Append To 特権（ローカルレベル）</strong></td><td class="note">フォーム（本体とヘッダー）、ビュー、列マッピングで列を有効化する</td><td class="src">28</td></tr>
+<tr><td class="no">L-18</td><td class="item">環境間同期時の注意</td><td class="val">Owning Business Unit をスキーマに含むと、ターゲットに同じ値がない場合<strong>外部キー制約違反</strong>でジョブが失敗</td><td class="note">列を除外するか値を合わせる</td><td class="src">28</td></tr>
+<tr><td class="no">L-19</td><td class="item">Entra グループとの連携</td><td class="val">事業部門ごとに Entra セキュリティグループ → Dataverse グループチーム → 事業部門のセキュリティロールを割り当て</td><td class="note">ユーザーとグループチームがルート事業部門にあっても問題ない</td><td class="src">28</td></tr>
+<tr><td class="no">L-20</td><td class="item">ソリューションで移動できるもの</td><td class="val">セキュリティロール、列セキュリティプロファイル</td><td class="note"><strong>事業部門とチームは各環境で個別に作成・管理が必要</strong></td><td class="src">28</td></tr>
+<tr><td class="no">L-21</td><td class="item">finance and operations のライセンス決定則</td><td class="val">アクセスする securable object のうち最上位の分類</td><td class="note">10,000 超の securable object が 4 種のライセンスに分類されている</td><td class="src">2</td></tr>
+<tr><td class="no">L-22</td><td class="item">財務レポートのライセンス</td><td class="val">デザイナーは Finance ユーザー、閲覧者は Team Members</td><td class="note">—</td><td class="src">2</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="M">
+<h2>M. 制限テーブル・複雑テーブル（20項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">M-1</td><td class="item">制限テーブルの定義</td><td class="val">Dynamics 365 アプリに紐づき、作成・更新・削除に対応する Dynamics 365 ライセンスを要求するテーブル</td><td class="note">Sales／Customer Service／Field Service／Marketing／Project Service Automation が対象</td><td class="src">27, 36</td></tr>
+<tr><td class="no">M-2</td><td class="item">読み取りのみの場合</td><td class="val">Dynamics 365 ライセンス<strong>不要</strong></td><td class="note">Power Apps／Power Automate ライセンスで足りる</td><td class="src">27</td></tr>
+<tr><td class="no">M-3</td><td class="item">ライセンスが必要な主体</td><td class="val">アプリ／フローの<strong>利用者</strong></td><td class="note">作成者・開発者ではない</td><td class="src">36</td></tr>
+<tr><td class="no">M-4</td><td class="item">制限テーブルの新規作成</td><td class="val"><strong>誰も作成できない</strong></td><td class="note">Microsoft が Dynamics 365 アプリ向けに作成・定義する権利を留保</td><td class="src">36</td></tr>
+<tr><td class="no">M-5</td><td class="item">Case（incident）</td><td class="val">Customer Service Professional または Enterprise</td><td class="note">例外規定あり（M-6）</td><td class="src">27</td></tr>
+<tr><td class="no">M-6</td><td class="item">Case の例外規定</td><td class="val">Power Apps／Power Automate／Power Pages／Copilot Studio ライセンスで<strong>ケースの作成</strong>と<strong>自分が作成したケースの読み取り・更新・削除</strong>が可能</td><td class="note">他ユーザー作成のケースは<strong>読み取りのみ</strong>。更新・解決・ルーティング・クローズ・削除・割り当て・重複処理・マージ・子ケース作成は不可</td><td class="src">27</td></tr>
+<tr><td class="no">M-7</td><td class="item">Work Order（msdyn_workorder）</td><td class="val">Field Service</td><td class="note">例外規定あり（M-8）</td><td class="src">27</td></tr>
+<tr><td class="no">M-8</td><td class="item">Work Order の例外規定</td><td class="val">従業員が自ら不具合を報告するシナリオに限り Power Apps／Power Pages ライセンスで CRUD 可能</td><td class="note">作業指示書の完了／クローズ、サービス実施・完了に相当する振る舞いは不可</td><td class="src">27</td></tr>
+<tr><td class="no">M-9</td><td class="item">Entitlement／Knowledge article／Routing rule set</td><td class="val">Customer Service Enterprise</td><td class="note">—</td><td class="src">27</td></tr>
+<tr><td class="no">M-10</td><td class="item">SLA</td><td class="val">Customer Service Professional または Enterprise</td><td class="note">—</td><td class="src">27</td></tr>
+<tr><td class="no">M-11</td><td class="item">Goal</td><td class="val">Sales Professional または Sales Enterprise</td><td class="note">—</td><td class="src">27</td></tr>
+<tr><td class="no">M-12</td><td class="item">Journey</td><td class="val">Dynamics 365 for Marketing</td><td class="note">現行の Customer Insights - Journeys に相当</td><td class="src">27</td></tr>
+<tr><td class="no">M-13</td><td class="item">Field Service 専用の制限テーブル</td><td class="val">Booking journal、Booking timestamp、Field service setting、Field Service System Job、Inventory Journal、Product Inventory、Unique Number、Agreement／Case to Work Order／Purchase Order の各 Business Process、Resource Restriction（非推奨）、Work Order Details Generation Queue（非推奨）</td><td class="note">—</td><td class="src">27</td></tr>
+<tr><td class="no">M-14</td><td class="item">Project Service Automation 専用の制限テーブル</td><td class="val">Estimate／Estimate Line、Fact、Invoice Process、Project Parameter、Project Stages、Project Task、Project Task Dependency、Project Team Member、Resource Assignment（および非推奨版）、Transaction Connection／Origin／Type</td><td class="note">—</td><td class="src">27</td></tr>
+<tr><td class="no">M-15</td><td class="item">複数アプリで許容される制限テーブル</td><td class="val">Actual、Configuration、Organizational Unit、Schedule Board Setting、Scheduling Parameter、System User Scheduler Setting（Field Service または PSA）、Booking Setup Metadata（Field Service／PSA／Customer Service Enterprise）</td><td class="note">—</td><td class="src">27</td></tr>
+<tr><td class="no">M-16</td><td class="item">Customer Engagement plan／Dynamics 365 plan</td><td class="val">全制限テーブルの代替として有効</td><td class="note"><strong>新規購入不可</strong>。既存顧客のために参照用として記載されている</td><td class="src">27</td></tr>
+<tr><td class="no">M-17</td><td class="item">複雑なビジネスロジックを持つテーブル</td><td class="val">コードプラグインまたは<strong>リアルタイムワークフロー</strong>を含むテーブル</td><td class="note">利用者に Power Apps または Power Automate ライセンスを要求</td><td class="src">36</td></tr>
+<tr><td class="no">M-18</td><td class="item">バックグラウンドワークフロー</td><td class="val">追加ライセンスを要求しない</td><td class="note">リアルタイムに変換されたワークフローのみが対象</td><td class="src">36</td></tr>
+<tr><td class="no">M-19</td><td class="item">ロジック追加によるライセンス要件の変化</td><td class="val">既存テーブルにプラグイン／リアルタイムワークフローを追加すると、<strong>展開済みアプリの利用者のライセンス要件が変わる可能性がある</strong></td><td class="note">追加前にテーブルを使うアプリと利用者のライセンスを確認する</td><td class="src">36</td></tr>
+<tr><td class="no">M-20</td><td class="item">制限テーブルへの行追加</td><td class="val">既存の制限テーブルには、適切な Dynamics 365 アプリライセンスがあれば行を追加できる</td><td class="note">—</td><td class="src">36</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="N">
+<h2>N. データ連携（dual-write／OData／Synapse Link）（24項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">N-1</td><td class="item">dual-write の性質</td><td class="val">ニアリアルタイム・双方向・密結合</td><td class="note">finance and operations アプリと Dataverse の間</td><td class="src">14</td></tr>
+<tr><td class="no">N-2</td><td class="item">dual-write の動作モード</td><td class="val">play／pause／catchup。オンライン／オフライン（非同期）の両モードに対応</td><td class="note">—</td><td class="src">14</td></tr>
+<tr><td class="no">N-3</td><td class="item">dual-write の構成単位</td><td class="val">テーブル単位</td><td class="note">同期対象テーブルを個別に指定する</td><td class="src">2, 14</td></tr>
+<tr><td class="no">N-4</td><td class="item">dual-write の実体</td><td class="val">Dataverse 上にインストールする 2 つのマーケットプレースソリューション</td><td class="note">テーブルスキーマ・プラグイン・ワークフローを ERP 規模に拡張</td><td class="src">14</td></tr>
+<tr><td class="no">N-5</td><td class="item">Dataverse に追加される概念</td><td class="val"><strong>company</strong> と <strong>party</strong></td><td class="note">Sales／Marketing／Customer Service／Field Service が finance and operations と相互運用するために必要</td><td class="src">14</td></tr>
+<tr><td class="no">N-6</td><td class="item">通貨小数桁の拡張</td><td class="val"><strong>オプトイン</strong>で小数 10 桁をサポート</td><td class="note">money データから decimal データへ変換される。小数 4 桁を超える精度が不要なら有効化しない</td><td class="src">14</td></tr>
+<tr><td class="no">N-7</td><td class="item">Date effectivity</td><td class="val">Dataverse に追加され、同一テーブルで過去・現在・未来のデータをサポート</td><td class="note">—</td><td class="src">14</td></tr>
+<tr><td class="no">N-8</td><td class="item">活動とメモの統合</td><td class="val">C1（システム利用者）と C2（システムの顧客）の両方をサポートするよう拡張</td><td class="note">—</td><td class="src">14</td></tr>
+<tr><td class="no">N-9</td><td class="item">OData エンドポイント</td><td class="val"><code>[組織のルート URL]/data</code></td><td class="note"><code>/data/$metadata</code> がアノテーションを提供し <code>EnumType</code> をサポート</td><td class="src">15</td></tr>
+<tr><td class="no">N-10</td><td class="item">OData の公開条件</td><td class="val">AOT で <strong>IsPublic = TRUE</strong> の更新可能ビュー</td><td class="note">—</td><td class="src">15</td></tr>
+<tr><td class="no">N-11</td><td class="item">OData の最大ページサイズ</td><td class="val"><strong>10,000</strong>（サーバー駆動ページング）</td><td class="note">—</td><td class="src">15</td></tr>
+<tr><td class="no">N-12</td><td class="item">$expand の制限</td><td class="val"><strong>第 1 レベルの展開のみ</strong></td><td class="note">—</td><td class="src">15</td></tr>
+<tr><td class="no">N-13</td><td class="item">$filter の非対応演算子</td><td class="val"><code>has</code> と <code>in</code></td><td class="note">Contains はワイルドカードとして実装（<code>eq '*retail*'</code>）</td><td class="src">15</td></tr>
+<tr><td class="no">N-14</td><td class="item">enum の対応演算</td><td class="val"><strong>eq と ne のみ</strong></td><td class="note">名前空間は <code>Microsoft.Dynamics.DataEntities</code></td><td class="src">15</td></tr>
+<tr><td class="no">N-15</td><td class="item">クロス会社アクセス</td><td class="val">既定はユーザーの既定会社のみ。<code>?cross-company=true</code> で全アクセス可能会社</td><td class="note">特定会社は <code>$filter=dataAreaId eq 'usrt'&amp;cross-company=true</code></td><td class="src">15</td></tr>
+<tr><td class="no">N-16</td><td class="item">OData のバッチ</td><td class="val">changeset 内の要求は単一のアトミック単位</td><td class="note"><code>SaveChangesOptions.BatchWithSingleChangeset</code></td><td class="src">15</td></tr>
+<tr><td class="no">N-17</td><td class="item">拡張機能で追加した OData アクション</td><td class="val"><strong>現在サポートされない</strong></td><td class="note">—</td><td class="src">15</td></tr>
+<tr><td class="no">N-18</td><td class="item">配列フィールド</td><td class="val">OData は<strong>エンティティの配列フィールドをサポートしない</strong></td><td class="note">エンティティ設計時に考慮が必要</td><td class="src">15</td></tr>
+<tr><td class="no">N-19</td><td class="item">エンティティキー</td><td class="val">OData 呼び出しには<strong>エンティティキーの全フィールドを指定</strong>する必要がある</td><td class="note">—</td><td class="src">15</td></tr>
+<tr><td class="no">N-20</td><td class="item">AOS 再起動後の初回 OData 呼び出し</td><td class="val">メタデータ未キャッシュのため<strong>長時間かかる場合がある</strong></td><td class="note">AOS 起動時の OData ウォームアップ設定で回避</td><td class="src">15</td></tr>
+<tr><td class="no">N-21</td><td class="item">未設定プロパティの送信</td><td class="val">OData クライアントは既定で未設定プロパティも送信し既定値を割り当てる</td><td class="note"><code>SaveChangesOptions.PostOnlySetProperties</code> で回避</td><td class="src">15</td></tr>
+<tr><td class="no">N-22</td><td class="item">Synapse Link の出力先</td><td class="val">Azure Synapse Analytics および Azure Data Lake Storage Gen2</td><td class="note">旧称 Export to data lake（2021年5月に改称）</td><td class="src">37</td></tr>
+<tr><td class="no">N-23</td><td class="item">Synapse Link の同期方式</td><td class="val"><strong>プッシュ型</strong>。更新間隔の設定は不要</td><td class="note">初回書き込みと増分書き込みに対応。CUD すべてを複製</td><td class="src">37</td></tr>
+<tr><td class="no">N-24</td><td class="item">仮想テーブル経由の負荷</td><td class="val">Dataverse 仮想テーブル経由の大量トラフィックは<strong>AOS のエラスティックスケールアップを引き起こしうる</strong></td><td class="note">要求上限とは別の機構</td><td class="src">12</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="O">
+<h2>O. Customer Service／Contact Center（22項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">O-1</td><td class="item">クォータの適用単位</td><td class="val">特記のない限り<strong>組織レベル</strong></td><td class="note">—</td><td class="src">18</td></tr>
+<tr><td class="no">O-2</td><td class="item">取り込みルールの最大数</td><td class="val">レコードに対して 100</td><td class="note">調整不可</td><td class="src">18</td></tr>
+<tr><td class="no">O-3</td><td class="item">キュー振り分けルールの最大数</td><td class="val">ワークストリームあたりルール 200</td><td class="note">調整不可</td><td class="src">18</td></tr>
+<tr><td class="no">O-4</td><td class="item">分類ルールの最大数</td><td class="val">ワークストリームあたりルールセット 10、ルールセットあたりルール 100</td><td class="note">調整不可</td><td class="src">18</td></tr>
+<tr><td class="no">O-5</td><td class="item">既定割り当て（優先度なし）の待ち作業項目</td><td class="val">最大 50,000</td><td class="note">キュー横断</td><td class="src">18</td></tr>
+<tr><td class="no">O-6</td><td class="item">既定割り当ての着信会話レート</td><td class="val">最大 5,000 会話／分</td><td class="note">—</td><td class="src">18</td></tr>
+<tr><td class="no">O-7</td><td class="item">既定割り当て（優先度あり）の最大キュー数</td><td class="val">100</td><td class="note">—</td><td class="src">18</td></tr>
+<tr><td class="no">O-8</td><td class="item">既定割り当てのキューあたり最大ユーザー数</td><td class="val">5,000</td><td class="note">キュー横断は 10,000</td><td class="src">18</td></tr>
+<tr><td class="no">O-9</td><td class="item">カスタム割り当ての待ち作業項目</td><td class="val">最大 <strong>10,000</strong></td><td class="note">既定方式の 1/5</td><td class="src">18</td></tr>
+<tr><td class="no">O-10</td><td class="item">カスタム割り当ての着信会話レート</td><td class="val">最大 <strong>500 会話／分</strong></td><td class="note">既定方式の 1/10</td><td class="src">18</td></tr>
+<tr><td class="no">O-11</td><td class="item">カスタム割り当て（優先度あり）の最大キュー数</td><td class="val"><strong>20</strong></td><td class="note">—</td><td class="src">18</td></tr>
+<tr><td class="no">O-12</td><td class="item">カスタム割り当てのキューあたり最大ユーザー数</td><td class="val">2,000</td><td class="note">キュー横断は 10,000</td><td class="src">18</td></tr>
+<tr><td class="no">O-13</td><td class="item">メッセージの最大サイズ</td><td class="val"><strong>約 28 KB</strong>（メタデータ込み）</td><td class="note">任意のメッセージングチャネル。調整不可</td><td class="src">18</td></tr>
+<tr><td class="no">O-14</td><td class="item">着信会話の合計レート</td><td class="val"><strong>100 件／分</strong>（チャネル横断の合計）</td><td class="note">音声・ライブチャット・レコード・ソーシャル／Direct Line 各 100／分。合計 100 を超えるとサービス品質が低下する可能性</td><td class="src">18</td></tr>
+<tr><td class="no">O-15</td><td class="item">オーバーフローのバッチ処理</td><td class="val">1 分あたり 20 件超のオーバーフローでバッチ処理</td><td class="note">待ち時間の短いキューから処理。同一待ち時間なら round robin</td><td class="src">18</td></tr>
+<tr><td class="no">O-16</td><td class="item">一括ユーザープロビジョニング</td><td class="val">500 ユーザー／15 分（推奨上限）</td><td class="note">ロールアタッチによる</td><td class="src">18</td></tr>
+<tr><td class="no">O-17</td><td class="item">一括ユーザー更新</td><td class="val"><strong>25 ユーザー／一括更新</strong>（推奨上限）</td><td class="note">スキル・キャパシティプロファイル・キューメンバーシップ等</td><td class="src">18</td></tr>
+<tr><td class="no">O-18</td><td class="item">一括カレンダー更新</td><td class="val">500／15 分（推奨上限）</td><td class="note">—</td><td class="src">18</td></tr>
+<tr><td class="no">O-19</td><td class="item">構成変更の反映時間</td><td class="val"><strong>最大 15 分</strong></td><td class="note">チャネル・ルーティング設定、スキル・キャパシティプロファイル・カレンダーの更新。調整不可</td><td class="src">18</td></tr>
+<tr><td class="no">O-20</td><td class="item">ルーティング対象レコードの更新レート</td><td class="val">組織に適用される Dataverse の上限に従う</td><td class="note">ケース解決、キュー転送、担当者転送、キュー項目削除など</td><td class="src">18</td></tr>
+<tr><td class="no">O-21</td><td class="item">Service quotas ページの Dataverse 容量記載</td><td class="val">テナント基本 32 GB（DB 10＋File 20＋Log 2）、Customer Service ライセンス 1 本あたり 2.25 GB（DB 250 MB＋File 2 GB）、Voice Channel アドオン 1 ユーザーあたり File 35 GB</td><td class="note"><strong>ライセンスガイド（30／40／2 GB）と不一致</strong>。ライセンスガイドの方が新しい</td><td class="src">18, 2</td></tr>
+<tr><td class="no">O-22</td><td class="item">負荷テストの手続き</td><td class="val">Microsoft Cloud Penetration Testing Rules of Engagement に従う</td><td class="note">クォータに接近・超過するテストは事前に Microsoft サポートのレビューを受けることが推奨</td><td class="src">18</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="P">
+<h2>P. Business Central 操作上限（28項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">P-1</td><td class="item">クライアント再接続可能期間</td><td class="val">10 分</td><td class="note">—</td><td class="src">16</td></tr>
+<tr><td class="no">P-2</td><td class="item">最大ファイルサイズ</td><td class="val">350 MB</td><td class="note">アップロード／ダウンロード</td><td class="src">16</td></tr>
+<tr><td class="no">P-3</td><td class="item">ストリーム 1 回読み取りの最大バイト数</td><td class="val">1,000,000 バイト</td><td class="note">UTF-8／UTF-16 が対象（MS-DOS エンコードは対象外）</td><td class="src">16</td></tr>
+<tr><td class="no">P-4</td><td class="item">アップロードタイムアウト</td><td class="val">65 秒</td><td class="note">—</td><td class="src">16</td></tr>
+<tr><td class="no">P-5</td><td class="item">環境の総データサイズ</td><td class="val">3 TB</td><td class="note">圧縮後。キー／インデックスと BLOB を含む</td><td class="src">16</td></tr>
+<tr><td class="no">P-6</td><td class="item">リスト検索タイムアウト</td><td class="val">10 秒</td><td class="note">—</td><td class="src">16</td></tr>
+<tr><td class="no">P-7</td><td class="item">SQL コマンドタイムアウト</td><td class="val">30 分</td><td class="note">—</td><td class="src">16</td></tr>
+<tr><td class="no">P-8</td><td class="item">SQL 接続アイドルタイムアウト</td><td class="val">5 分</td><td class="note">—</td><td class="src">16</td></tr>
+<tr><td class="no">P-9</td><td class="item">SQL 接続タイムアウト</td><td class="val">1.5 分</td><td class="note">トランザクションの開始・ロールバック・コミットにも適用</td><td class="src">16</td></tr>
+<tr><td class="no">P-10</td><td class="item">長時間 SQL クエリの警告しきい値</td><td class="val">750 ms</td><td class="note">警告テレメトリイベントが記録される</td><td class="src">16</td></tr>
+<tr><td class="no">P-11</td><td class="item">バックグラウンドセッションの既定待機タイムアウト</td><td class="val">8 時間</td><td class="note">—</td><td class="src">16</td></tr>
+<tr><td class="no">P-12</td><td class="item">バックグラウンドセッション最大同時実行数</td><td class="val">環境あたり 10</td><td class="note">超過分はキュー待ち</td><td class="src">16</td></tr>
+<tr><td class="no">P-13</td><td class="item">バックグラウンドセッション最大キュー長</td><td class="val">環境あたり 100</td><td class="note">超過でエラー</td><td class="src">16</td></tr>
+<tr><td class="no">P-14</td><td class="item">子セッション最大同時実行数／キュー長</td><td class="val">親セッションあたり 5／100</td><td class="note">—</td><td class="src">16</td></tr>
+<tr><td class="no">P-15</td><td class="item">最大セッション再帰深度</td><td class="val">14</td><td class="note">超過で "Excessive recursive session creation detected" エラー</td><td class="src">16</td></tr>
+<tr><td class="no">P-16</td><td class="item">ページバックグラウンドタスクのタイムアウト</td><td class="val">既定 2 分／最大 10 分</td><td class="note">実行時にタイムアウト値を指定可能。最大を超える値は無視される</td><td class="src">16</td></tr>
+<tr><td class="no">P-17</td><td class="item">スケジュールタスク最大同時実行数</td><td class="val"><strong>ユーザーあたり 5</strong></td><td class="note">従来は環境あたり 3 だったが、スループット向上のためユーザー単位に変更</td><td class="src">16</td></tr>
+<tr><td class="no">P-18</td><td class="item">レポートのマージ文書数</td><td class="val">既定 200／最大 500</td><td class="note">Word レイアウト。MaximumDocumentCount プロパティで変更可</td><td class="src">16</td></tr>
+<tr><td class="no">P-19</td><td class="item">レポート実行タイムアウト</td><td class="val">既定 6 時間／最大 12 時間</td><td class="note">ExecutionTimeout プロパティで変更可</td><td class="src">16</td></tr>
+<tr><td class="no">P-20</td><td class="item">レポート処理行数</td><td class="val">既定 500,000／最大 10,000,000</td><td class="note">MaximumDataSetSize プロパティで変更可</td><td class="src">16</td></tr>
+<tr><td class="no">P-21</td><td class="item">クエリ実行タイムアウト／最大行数</td><td class="val">30 分／1,000,000</td><td class="note">—</td><td class="src">16</td></tr>
+<tr><td class="no">P-22</td><td class="item">OData 最大ボディサイズ</td><td class="val">350 MB</td><td class="note">—</td><td class="src">16</td></tr>
+<tr><td class="no">P-23</td><td class="item">OData 最大ページサイズ</td><td class="val">20,000 エンティティ</td><td class="note">超過で HTTP 413</td><td class="src">16</td></tr>
+<tr><td class="no">P-24</td><td class="item">OData 最大バッチサイズ</td><td class="val"><strong>$batch あたり 100 操作</strong></td><td class="note">—</td><td class="src">16</td></tr>
+<tr><td class="no">P-25</td><td class="item">OData／SOAP 操作タイムアウト</td><td class="val">8 分</td><td class="note">超過で HTTP 408、セッションはキャンセル</td><td class="src">16</td></tr>
+<tr><td class="no">P-26</td><td class="item">OData／SOAP のレート（環境単位）</td><td class="val">サンドボックス 300／分、本番 600／分</td><td class="note">超過で HTTP 429</td><td class="src">16</td></tr>
+<tr><td class="no">P-27</td><td class="item">OData／SOAP のレート（ユーザー単位）</td><td class="val"><strong>5 分スライディングウィンドウで 6,000</strong></td><td class="note">2023年12月下旬から段階展開。厳格に執行される</td><td class="src">16</td></tr>
+<tr><td class="no">P-28</td><td class="item">Webhook サブスクリプション最大数</td><td class="val">200</td><td class="note">SOAP 最大メッセージサイズは 65,536 KB。SOAP は将来非推奨化予定</td><td class="src">16</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="Q">
+<h2>Q. 個別アプリの仕様（24項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">Q-1</td><td class="item">Customer Insights - Data のセグメント＋メジャー</td><td class="val"><strong>合計 1,000</strong></td><td class="note">アクティブなものの合計。超過でパフォーマンス低下の可能性</td><td class="src">19</td></tr>
+<tr><td class="no">Q-2</td><td class="item">Customer Insights の計算メジャー</td><td class="val">Dataverse へコピーするメジャーで <strong>1,000 万行</strong></td><td class="note">超える場合はメジャーを分割する</td><td class="src">19</td></tr>
+<tr><td class="no">Q-3</td><td class="item">Customer Insights のリレーションシップ深さ</td><td class="val">テーブルパスで <strong>20 レベル</strong></td><td class="note">ビルダー UI でのホップ数</td><td class="src">19</td></tr>
+<tr><td class="no">Q-4</td><td class="item">Customer Insights のデータ取り込み</td><td class="val">PowerBI.com の Dataflows と同じ更新制限</td><td class="note">Power Query データソースの同時評価数が制限される</td><td class="src">19</td></tr>
+<tr><td class="no">Q-5</td><td class="item">Customer Insights のジョブ実行</td><td class="val">公平順（fair scheduling）</td><td class="note">キュー投入したジョブがすべて並列処理される保証はない</td><td class="src">19</td></tr>
+<tr><td class="no">Q-6</td><td class="item">SCM の同梱容量（資産）</td><td class="val">100 資産／テナント／月</td><td class="note">SCM Premium も同じ</td><td class="src">2</td></tr>
+<tr><td class="no">Q-7</td><td class="item">SCM の同梱容量（電子請求書）</td><td class="val">100 件／テナント／月（SCM Premium は 200 件）</td><td class="note">請求書キャプチャも同数</td><td class="src">2</td></tr>
+<tr><td class="no">Q-8</td><td class="item">SCM の同梱容量（オーダーライン）</td><td class="val">1,000 件／テナント／月</td><td class="note">SCM Premium も同じ</td><td class="src">2</td></tr>
+<tr><td class="no">Q-9</td><td class="item">Asset Management アドオン</td><td class="val">100 資産／テナント／月</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">Q-10</td><td class="item">Asset Management の無制限化</td><td class="val"><strong>追加容量ライセンス 50 本（5,000 資産分）購入後は無制限</strong></td><td class="note">以降は追加購入なしで無制限の資産を管理できる</td><td class="src">2</td></tr>
+<tr><td class="no">Q-11</td><td class="item">Asset Management のカウント対象</td><td class="val">管理対象として選択した資産と、保守・原価・ロケーションを追跡する親レベル資産のみ</td><td class="note"><strong>有効・無効いずれの資産も履歴データを持つため容量にカウントされる</strong></td><td class="src">2</td></tr>
+<tr><td class="no">Q-12</td><td class="item">Electronic Invoicing アドオン</td><td class="val">電子請求書 1,000 件／請求書キャプチャ 1,000 件／テナント／月</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">Q-13</td><td class="item">Intelligent Order Management アドオン</td><td class="val">1,000 オーダーライン／テナント／月</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">Q-14</td><td class="item">Commerce Scale Unit の形態</td><td class="val">クラウド（Microsoft 管理の SaaS）と自己ホスト型。<strong>1 環境に混在可能</strong></td><td class="note">各 CSU は独立してサービス・更新でき、複数チャネル／法人に対応</td><td class="src">21</td></tr>
+<tr><td class="no">Q-15</td><td class="item">CSU の IP アドレス依存</td><td class="val"><strong>サポートされない</strong></td><td class="note">IP はいつでも変更されうる。依存すると環境に悪影響</td><td class="src">21</td></tr>
+<tr><td class="no">Q-16</td><td class="item">Store Commerce アプリの対応 OS</td><td class="val">Windows／iOS／Android／macOS</td><td class="note">デスクトップ／タブレット／スマートフォン。オフライン機能付きアプリまたはブラウザー経由</td><td class="src">21</td></tr>
+<tr><td class="no">Q-17</td><td class="item">E コマースストアフロントの実装</td><td class="val">React.js フレームワーク</td><td class="note">サーバーサイドとクライアントサイドのレンダリングを併用</td><td class="src">21</td></tr>
+<tr><td class="no">Q-18</td><td class="item">Ratings and reviews のモデレーション</td><td class="val">Azure Cognitive Services が <strong>40 言語</strong>の不適切語を自動モデレーション</td><td class="note">人手承認が不要</td><td class="src">21</td></tr>
+<tr><td class="no">Q-19</td><td class="item">店舗内コンポーネントのサポート条件</td><td class="val">リリースから <strong>1 年未満</strong>のソフトウェアで稼働していること</td><td class="note">自己ホスト型コンポーネントの更新は顧客の責任</td><td class="src">7</td></tr>
+<tr><td class="no">Q-20</td><td class="item">クラウド側の後方互換性（Commerce）</td><td class="val">自己ホスト型コンポーネントのバージョンに対し、そのリリース日から <strong>12 か月間</strong></td><td class="note">Modern POS、Commerce Scale Unit、Hardware Station</td><td class="src">7</td></tr>
+<tr><td class="no">Q-21</td><td class="item">Project Operations の展開タイプ</td><td class="val">Core／Integrated with ERP／for manufacturing の 3 種</td><td class="note">Guided installation flow で決定する</td><td class="src">23</td></tr>
+<tr><td class="no">Q-22</td><td class="item">Project Operations の展開タイプ間移行</td><td class="val"><strong>標準サポートなし</strong></td><td class="note">カスタムスクリプト、概念のカスタムマッピング、手作業が必要。事実上不可逆な決定</td><td class="src">23</td></tr>
+<tr><td class="no">Q-23</td><td class="item">Project Operations の在庫品／非在庫品の両立</td><td class="val">同一環境で<strong>法人（legal entity）単位の構成</strong>により両立可能</td><td class="note">—</td><td class="src">23</td></tr>
+<tr><td class="no">Q-24</td><td class="item">Human Resources の Power BI 連携</td><td class="val">finance and operations の Entity store を使用</td><td class="note">Personnel management／Employee development／Compensation management／Benefits → Workforce、Leave and Absence → Leave、Recruiting → Recruiting、Learning → Training</td><td class="src">22</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="R">
+<h2>R. Copilot・エージェント・データ所在地・日付（30項目）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
+<tbody>
+<tr><td class="no">R-1</td><td class="item">Dynamics 365 エージェントの対象アプリ</td><td class="val">Customer Service、Contact Center、Field Service、Sales、Business Central、ERP</td><td class="note">利用には対応アプリの有効なライセンスが必要</td><td class="src">2</td></tr>
+<tr><td class="no">R-2</td><td class="item">Copilot Credits の位置づけ</td><td class="val">Copilot Studio の各機能を横断する共通通貨</td><td class="note">Dynamics 365 エージェントの実行と拡張に必要</td><td class="src">2</td></tr>
+<tr><td class="no">R-3</td><td class="item">Copilot Credits の入手経路</td><td class="val">Copilot Studio 従量課金メーター／Copilot Credit パックのサブスクリプション／Copilot Credit 事前購入プラン</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">R-4</td><td class="item">Premium 4 製品の同梱クレジット</td><td class="val"><strong>1,000 Copilot Credits／ユーザー／月</strong></td><td class="note">Sales Premium／Customer Service Premium／Finance Premium／SCM Premium</td><td class="src">2</td></tr>
+<tr><td class="no">R-5</td><td class="item">Premium 以外の Dynamics 365 USL</td><td class="val">Copilot Credits は<strong>含まれない（別売）</strong></td><td class="note">Contact Center 全種、Customer Service Professional／Enterprise、Finance、Sales Professional／Enterprise、SCM</td><td class="src">2</td></tr>
+<tr><td class="no">R-6</td><td class="item">Copilot Credits の累積単位</td><td class="val">テナントレベル</td><td class="note"><strong>環境に割り当てて他ワークロードでの消費を防ぐ必要がある</strong></td><td class="src">2</td></tr>
+<tr><td class="no">R-7</td><td class="item">Copilot Credits の繰り越し</td><td class="val"><strong>なし</strong>（月次執行、未使用分は翌月に繰り越されない）</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">R-8</td><td class="item">1 アクションあたりの消費クレジット</td><td class="val"><span class="unconfirmed">未確認</span>（タスクの複雑さに依存とのみ記載）</td><td class="note">Copilot Credits Guide／Copilot Studio ライセンスガイドで要確認</td><td class="src">2</td></tr>
+<tr><td class="no">R-9</td><td class="item">Copilot Studio 内の MCP ツール実行</td><td class="val"><strong>追加課金なし</strong></td><td class="note">通常のオーケストレーション課金は適用される</td><td class="src">2</td></tr>
+<tr><td class="no">R-10</td><td class="item">外部エージェントからの MCP（Dynamics 365 データ）</td><td class="val">Dynamics 365 <strong>Premium</strong> ライセンスに含まれる</td><td class="note">Sales／Finance／Supply Chain／Customer Service の各 Premium</td><td class="src">2</td></tr>
+<tr><td class="no">R-11</td><td class="item">外部エージェントからの MCP（非 Dynamics 365 データ）</td><td class="val">Microsoft 365 Copilot USL に含まれる</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">R-12</td><td class="item">その他ライセンスでの MCP 課金</td><td class="val">MCP ツールは AI ツール（basic）と同レート。Dataverse グラウンディング呼び出しはテナントグラフグラウンディングと同レート</td><td class="note">Copilot Credit を消費</td><td class="src">2</td></tr>
+<tr><td class="no">R-13</td><td class="item">他プラットフォームのオーケストレーションコスト</td><td class="val"><strong>顧客負担</strong></td><td class="note">Microsoft Foundry、Anthropic Claude など</td><td class="src">2</td></tr>
+<tr><td class="no">R-14</td><td class="item">Business Central のエージェント</td><td class="val">Sales Order Agent、Payables Agent</td><td class="note">利用には Business Central ライセンスが必要</td><td class="src">2</td></tr>
+<tr><td class="no">R-15</td><td class="item">Copilot Studio テナントライセンスの容量</td><td class="val">25,000 メッセージ／テナント／月</td><td class="note">通常メッセージ＝1、生成 AI 回答＝2 メッセージ</td><td class="src">41</td></tr>
+<tr><td class="no">R-16</td><td class="item">Copilot Studio ユーザーライセンス</td><td class="val">0 USD／ユーザー／月</td><td class="note">ボットをオーサリングする各ユーザーに必要</td><td class="src">41</td></tr>
+<tr><td class="no">R-17</td><td class="item">Copilot Studio for Teams のセッション制限</td><td class="val">テナント内の全ボット横断で<strong>ユーザーあたり 24 時間 10 セッション</strong></td><td class="note">チャットセッション自体はテナント／月で無制限</td><td class="src">41</td></tr>
+<tr><td class="no">R-18</td><td class="item">リリースプランの公開停止</td><td class="val"><strong>2026年9月以降は公開されない</strong></td><td class="note">新機能は AI at Work ロードマップへ。既存プランは履歴参照用に残る</td><td class="src">26</td></tr>
+<tr><td class="no">R-19</td><td class="item">最後のリリースウェーブ</td><td class="val"><strong>2026 リリースウェーブ 1（2026年4月〜9月）</strong></td><td class="note">2026 リリースウェーブ 2 は存在しない</td><td class="src">26</td></tr>
+<tr><td class="no">R-20</td><td class="item">2026 ウェーブ 1 の主要日付</td><td class="val">リリースプラン公開 2026年3月18日、追加言語版 2026年4月3日、一般提供 2026年4月1日</td><td class="note">翻訳は日本語を含む 11 言語</td><td class="src">25</td></tr>
+<tr><td class="no">R-21</td><td class="item">公式ドキュメント間の不一致</td><td class="val">リリーススケジュールページ（2026年2月4日更新）は現在も年 2 回のウェーブ体制を説明</td><td class="note">リリースプランハブ（2026年8月27日更新）の廃止告知と整合しない</td><td class="src">25, 26</td></tr>
+<tr><td class="no">R-22</td><td class="item">CE 系オンプレミスへのウェーブ適用</td><td class="val"><strong>適用されない</strong></td><td class="note">グローバル・ローカル・ソブリンの各クラウドサービスにのみ適用</td><td class="src">25</td></tr>
+<tr><td class="no">R-23</td><td class="item">F&amp;O オンプレミスへのウェーブ適用</td><td class="val"><strong>適用される</strong></td><td class="note">オンラインと同様にプレビューへオプトイン可能。適用プロセスは異なる</td><td class="src">25</td></tr>
+<tr><td class="no">R-24</td><td class="item">Dataverse のテーブル名・列名</td><td class="val">サポート・トラブルシューティングのため<strong>グローバルに複製</strong>される</td><td class="note">テーブル内のコンテンツはジオ内に留まる</td><td class="src">24</td></tr>
+<tr><td class="no">R-25</td><td class="item">Lifecycle Services のデータ所在地</td><td class="val">コード／メタデータ／データパッケージ、BPM とタスクガイド、使用状況・診断ログ、サポート要求関連コンテンツを<strong>米国</strong>に保存</td><td class="note">—</td><td class="src">24</td></tr>
+<tr><td class="no">R-26</td><td class="item">Copilot Studio のデータ所在地</td><td class="val">テナントのロケーションが一覧にない場合は<strong>米国</strong>。<strong>フランスの場合は欧州</strong></td><td class="note">—</td><td class="src">24</td></tr>
+<tr><td class="no">R-27</td><td class="item">Contact Center のデータ所在地</td><td class="val">文字起こしと録音の<strong>一時</strong>保存場所は顧客が選択可能</td><td class="note">恒久保存は Contact Center が稼働するジオに留まる</td><td class="src">24</td></tr>
+<tr><td class="no">R-28</td><td class="item">ブラジルのデータ複製</td><td class="val">Brazil South は災害復旧目的で <strong>South Central US（テキサス）</strong>へ複製される場合がある</td><td class="note">ブラジルにリージョンが 1 つしかないため</td><td class="src">24</td></tr>
+<tr><td class="no">R-29</td><td class="item">BYOK Dataverse の提供終了</td><td class="val"><strong>2026年1月6日</strong></td><td class="note">以降は Microsoft 管理キーに戻る。2025年6月1日以降は本番適用不可。CMK への移行が必要</td><td class="src">35</td></tr>
+<tr><td class="no">R-30</td><td class="item">Purview 監査からの変更前後値の削除</td><td class="val"><strong>2026年5月</strong></td><td class="note">Dataverse の監査 API／テーブルから直接取得する方式へ変更が必要</td><td class="src">35</td></tr>
+</tbody>
+</table>
+</section>
+
+<footer>Dynamics 365 パラメータシート ／ 調査基準日 2026年9月20日 ／ 全18区分・438項目</footer>
+</main>
+<script>
+function flt(){
+  var q=document.getElementById('q').value.trim().toLowerCase();
+  var rows=document.querySelectorAll('tbody tr');
+  var n=0;
+  rows.forEach(function(r){
+    var t=r.textContent.toLowerCase();
+    var hit=(q==='')||t.indexOf(q)>=0;
+    r.style.display=hit?'':'none';
+    if(hit)n++;
+  });
+  document.querySelectorAll('section').forEach(function(s){
+    var vis=s.querySelectorAll('tbody tr:not([style*="none"])').length;
+    s.style.display=(q!=='' && vis===0)?'none':'';
+  });
+  document.getElementById('cnt').textContent=(q===''?'全 '+n+' 項目':n+' 件を表示');
+}
+flt();
+</script>
+</body>
+</html>

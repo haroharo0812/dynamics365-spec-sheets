@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamics 365 仕様調査 出典一覧表（Power Platform 観点編）</title>
+<style>
+:root{--ink:#1b1f23;--sub:#5a6672;--line:#d8dee4;--bg:#f6f8fa;--accent:#0b6b5b;--warn:#8a5a00;}
+*{box-sizing:border-box;}
+body{margin:0;font-family:"Segoe UI","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:14px;}
+header{background:linear-gradient(135deg,#08453b,#0b6b5b);color:#fff;padding:34px 24px;}
+header h1{margin:0 0 6px;font-size:24px;}
+header p{margin:0;font-size:13px;opacity:.9;}
+main{max-width:1280px;margin:0 auto;padding:22px 20px 80px;}
+.toolbar{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:16px;position:sticky;top:0;z-index:10;}
+.toolbar input{width:340px;padding:7px 10px;border:1px solid var(--line);border-radius:5px;font-size:14px;}
+.toolbar .count{margin-left:14px;color:var(--sub);font-size:13px;}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:18px;}
+h2{margin:0 0 10px;font-size:18px;color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:6px;}
+table{border-collapse:collapse;width:100%;font-size:12.8px;}
+th,td{border:1px solid var(--line);padding:6px 9px;vertical-align:top;text-align:left;}
+th{background:#e8f3f0;}
+tbody tr:nth-child(even){background:#fbfcfd;}
+td.no{width:42px;text-align:right;color:var(--sub);}
+td.ttl{width:24%;}
+td.url{width:28%;word-break:break-all;}
+td.chk{width:34%;}
+td.ch{width:12%;font-size:11.8px;color:var(--sub);}
+a{color:var(--accent);}
+.note{background:#e9f5f2;border-left:4px solid var(--accent);padding:12px 16px;border-radius:0 6px 6px 0;margin:0 0 14px;font-size:13px;}
+.warn{background:#fff8e6;border-left:4px solid var(--warn);padding:12px 16px;border-radius:0 6px 6px 0;margin:14px 0 0;font-size:13px;}
+footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
+</style>
+</head>
+<body>
+<header>
+<h1>Dynamics 365 仕様調査　出典一覧表（Power Platform 観点編・別冊）</h1>
+<p>28件 ／ 全件 2026年9月20日に本文を取得して内容を確認済み</p>
+</header>
+<main>
+
+<div class="note">
+本表の 28 件はすべて、調査時点で実際にページ本文（PDF は本文テキスト）を取得し、記載内容を確認した一次情報です。「技術仕様書（Power Platform 観点編）」「パラメータシート（Power Platform 観点編）」の記述は、原則としてこれらの記載値のみに基づいています。<br>
+「参照区分」列は、パラメータシート（Power Platform 観点編）の区分記号（A〜N）および技術仕様書（Power Platform 観点編）の章番号（第○章）を示します。<br>
+本編「Dynamics 365 仕様調査 出典一覧表」と重複する出典がありますが、<strong>番号は本冊子内で独立</strong>しています。
+</div>
+
+<div class="toolbar">
+<input type="text" id="q" placeholder="キーワードで絞り込み（例：licensing、managed、restricted、capacity、elastic）" oninput="flt()">
+<span class="count" id="cnt"></span>
+</div>
+
+<section>
+<h2>出典一覧（Microsoft Learn ／ Microsoft 公開 PDF）</h2>
+<table>
+<thead><tr><th class="no">No.</th><th class="ttl">ページ名</th><th class="url">URL</th><th class="chk">主に確認した内容</th><th class="ch">参照区分</th></tr></thead>
+<tbody>
+<tr><td class="no">1</td><td class="ttl">Power Platform Licensing Guide｜September 2026（PDF・全30ページ）</td><td class="url"><a href="https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/bade/documents/products-and-services/en-us/bizapps/Power-Platform-Licensing-Guide-September-2026.pdf" target="_blank" rel="noopener">cdn-dynmedia-1.microsoft.com/.../Power-Platform-Licensing-Guide-September-2026.pdf</a></td><td class="chk">Dynamics 365 に含まれる Power Apps／Power Automate／Power Pages の限定使用権と「同一環境・同一コンテキスト」原則、Power Apps 機能比較表（カスタムテーブル 15／Copilot／アプリスキル／RPA 非同梱）、Power Pages 使用権の対象・非対象ライセンス一覧、Dataverse 容量の既定・累積表（Power Apps／Power Automate／Power Pages）、付録 B の Dynamics 365／Microsoft 365／Windows 別の使用権対応表</td><td class="ch">A, D, F, H／第1,4,5,7,9章</td></tr>
+<tr><td class="no">2</td><td class="ttl">Dynamics 365 Licensing Guide｜March 2026（PDF・全73ページ）</td><td class="url"><a href="https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/bade/documents/products-and-services/en-us/bizapps/Dynamics-365-Licensing-Guide-March-2026-PUB.pdf" target="_blank" rel="noopener">cdn-dynmedia-1.microsoft.com/.../Dynamics-365-Licensing-Guide-March-2026-PUB.pdf</a></td><td class="chk">Dynamics 365 拡張性が Power Platform で提供されること、Power BI 埋め込みコンテンツの扱い、テナントの定義とマルチテナント時のアクセス、Appendix E（カスタムテーブル使用権）、dual-write と制限テーブルのライセンス関係、Copilot Credits と MCP のライセンス、Power Pages・Power Platform requests・Copilot Studio の容量に関する記述</td><td class="ch">A, D, G, L／第1,4,5,8,13章</td></tr>
+<tr><td class="no">3</td><td class="ttl">Requests limits and allocations（Power Platform）</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-platform/admin/api-request-limits-allocations" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-platform/admin/api-request-limits-allocations</a></td><td class="chk">PPR の定義と製品別カウント対象、ライセンス別 24 時間上限、Attach に上限がないこと、非ライセンスプール（500,000＋5,000/USL・上限 10,000,000）、プールの共有、容量アドオン 50,000 と移行期間中の割当不可、Power Automate の性能プロファイル別上限、移行期間の詳細（1,000,000 アクション、手動フローの扱い、スタッキング不可、シードライセンスの制約）、レポートの制約</td><td class="ch">E, I／第6,10章</td></tr>
+<tr><td class="no">4</td><td class="ttl">Service protection API limits (Microsoft Dataverse)</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits</a></td><td class="chk">5 分ウィンドウ 6,000 件／実行時間 1,200 秒／同時要求 52、3 種のエラーコード、Retry-After の挙動、プラグインが対象外であること、一括操作 UI の設計例（250 件×24 回）、バッチ戦略、ポータル（サービスプリンシパル）の扱い、Dataverse 検索の 1 秒 1 要求、試用環境の Web サーバー 1 台、リアルタイム統合への移行推奨</td><td class="ch">F, J／第11章</td></tr>
+<tr><td class="no">5</td><td class="ttl">API limits overview (Microsoft Dataverse)</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/api-limits-overview" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-apps/maker/data-platform/api-limits-overview</a></td><td class="chk">特典上限とサービス保護制限の比較表（応答・評価窓・適用範囲・責任者・執行状況）、Dataverse の API 要求に含まれる操作、<strong>コネクタ経由の Dataverse 要求が 1 PPR になること</strong>、プラグイン・ワークフロー内の呼び出しにサービス保護制限が適用されないこと</td><td class="ch">I, J／第11章</td></tr>
+<tr><td class="no">6</td><td class="ttl">Dataverse capacity-based storage details</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-platform/admin/capacity-storage" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-platform/admin/capacity-storage</a></td><td class="chk">DB／File／Log の計上対象テーブル、容量にカウントされない環境、環境あたり 1 GB 消費、Dataverse と Operations の容量プール統合（Database／File は合算、Log は Dataverse のみ）、クロス容量借用、15%／5%／超過の通知と週次送付、環境ライフサイクル操作の 1 GB 要件、DataverseSearch テーブル、検索オフ時の 12 時間ルール、環境サイズに技術的上限がないこと、ストレージアドバイザー（プレビュー）、Summary タブの閲覧ロール変更、環境への容量割り当て手順</td><td class="ch">B, H, M, N／第9,15,17章</td></tr>
+<tr><td class="no">7</td><td class="ttl">Dataverse capacity-based storage overview</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-platform/admin/whats-new-storage" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-platform/admin/whats-new-storage</a></td><td class="chk">新旧 2 つの容量レポート、容量拡張（80% 超で申請・45 日・365 日で 3 回・25% 計算）、環境ライフサイクル操作の制限、ストレージ変更履歴（2026年4月のソリューション対応テーブルのファイル層移行ほか）</td><td class="ch">H／第9章</td></tr>
+<tr><td class="no">8</td><td class="ttl">Power Platform environments overview</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-platform/admin/environments-overview" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-platform/admin/environments-overview</a></td><td class="chk">6 種の環境タイプと特性、既定環境の性質（削除不可・手動バックアップ不可・1 TB・3/3/1 GB・全ライセンスユーザーが Maker）、Power Platform 管理者が Dataverse システム管理者ロールを自動付与されなくなったこと、Trial 30 日／ユーザー 1 つ、Developer のセキュリティグループ不可、環境ロール 2 種とデータベースアクセスの分離、同一環境のデータソースにのみ接続可能、環境履歴が削除とともに消えること</td><td class="ch">B／第2章</td></tr>
+<tr><td class="no">9</td><td class="ttl">Managed environments overview</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview</a></td><td class="chk">マネージド環境の機能一覧（環境グループ、共有制限、週次使用状況インサイト、データポリシー、パイプライン、ソリューションチェッカー、IP ファイアウォール、IP Cookie バインド、CMK、Lockbox、拡張バックアップ、Application Insights、カタログ管理、既定環境ルーティング、VNet、条件付きアクセス、アプリ制御、マスキングルール）、<strong>Dynamics 365 ライセンスに特典として含まれること</strong>、Developer Plan は対象外であること</td><td class="ch">C, K／第3,12章</td></tr>
+<tr><td class="no">10</td><td class="ttl">Restricted tables requiring Dynamics 365 licenses</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-restricted-entities" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-restricted-entities</a></td><td class="chk">制限テーブルの全一覧（テーブル名・論理名・必要ライセンス）、制限される 2 つの理由、読み取りのみなら不要であること、<strong>Case の例外規定（自己作成分のみ更新可、他者作成分は読み取りのみ）</strong>、<strong>Work Order の例外規定（従業員の自己申告シナリオ）</strong>、Customer Engagement plan／Dynamics 365 plan が新規購入不可であること</td><td class="ch">D, F／第5,7章</td></tr>
+<tr><td class="no">11</td><td class="ttl">License requirements for tables</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-entity-licenses" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-entity-licenses</a></td><td class="chk">複雑なビジネスロジックを持つテーブル（コードプラグイン・リアルタイムワークフロー）、<strong>バックグラウンドワークフローは対象外</strong>であること、ロジック追加が既存アプリの利用者のライセンス要件を変えること、制限テーブルは誰も新規作成できないこと、ライセンスが必要なのは利用者であること、Barb と Isaac のライセンス例</td><td class="ch">D／第5章</td></tr>
+<tr><td class="no">12</td><td class="ttl">Security concepts in Microsoft Dataverse</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-platform/admin/wp-security-cds" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-platform/admin/wp-security-cds</a></td><td class="chk">権限が加算的であること、ルート事業部門、階層型とマトリクス型（モダン事業部門）、機能スイッチと 3 つの OrgDBOrgSettings（EnableOwnershipAcrossBusinessUnits／RecomputeOwnershipAcrossBusinessUnits／AlwaysMoveRecordToOwnerBusinessUnit）、5 分の再計算ロック、<strong>オフに戻した場合の不可逆な影響</strong>、Owning Business Unit の Append To 特権と外部キー制約違反、所有チームとアクセスチーム、8 種の特権、列レベルセキュリティ、Entra セキュリティグループとの連携、ソリューションで移動できるもの</td><td class="ch">D, K, M／第12,14章</td></tr>
+<tr><td class="no">13</td><td class="ttl">Tables and metadata in Microsoft Dataverse</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-metadata" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-metadata</a></td><td class="chk">メタデータの構造と Metadata Browser、標準テーブルの削除不可と非表示化の方法、<strong>テーブル数の上限が存在するが数値は非公開で Resources In Use ページで確認すること</strong>、列数の上限が参照できないこと、選択肢列の考え方、フォームの列数がパフォーマンスに影響すること</td><td class="ch">D／第5章</td></tr>
+<tr><td class="no">14</td><td class="ttl">Application lifecycle management (ALM) with Microsoft Power Platform</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-platform/alm/overview-alm" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-platform/alm/overview-alm</a></td><td class="chk">ALM の 3 領域（ガバナンス・アプリ開発・保守）、<strong>ALM に参加するすべての環境に Dataverse データベースが必要</strong>であること、ソリューションがコンポーネント配布の仕組みであること、Dataverse がソリューションとパイプラインを格納すること、ソース管理と CI/CD の位置づけ</td><td class="ch">K／第12章</td></tr>
+<tr><td class="no">15</td><td class="ttl">Limits of automated, scheduled, and instant flows（Power Automate）</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-automate/limits-and-config" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-automate/limits-and-config</a></td><td class="chk">性能プロファイル（Low／Medium／High／Unlimited Extended）と Dynamics 365 ライセンスの対応、所有者退職時に Low に戻ること、フロー定義の上限（アクション 500、ネスト 8、変数 250、式 8,192 文字、フロー 600 本）、実行 30 日・保持 30 日、自動オフ（14 日／90 日／14 日）、同時実行制御の不可逆性、Apply to each／Split on／Until の上限、PPR の 5 分・24 時間上限、コンテンツスループット、タイムアウト 120 秒、メッセージ 100 MB（チャンク 1 GB）、再試行ポリシー、カスタムコネクタ 50／500 要求毎分</td><td class="ch">E／第6章</td></tr>
+<tr><td class="no">16</td><td class="ttl">Power Platform licensing FAQs</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-platform/admin/powerapps-flow-licensing-faq" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-platform/admin/powerapps-flow-licensing-faq</a></td><td class="chk">Power Apps／Power Automate の Dataverse 累積容量表、Copilot Studio のライセンス詳細（25,000 メッセージ、消費レート、0 USD ユーザーライセンス、Dataverse 5/20/2 GB、Teams 版の 10 セッション制限）、<strong>マネージド環境の特典対象ライセンス（Dynamics 365 Premium／Enterprise／Team Members を含む）</strong>、CMK／Lockbox／VNet に必要な Microsoft 365 サブスクリプション、<strong>Premium コネクタ一覧（Dynamics 365、finance and operations、Business Central を含む）</strong>、延長移行期間の終了（2024年10月1日）と執行開始（2025年4月1日）、auto-claim ポリシー、インベントリレポート</td><td class="ch">A, C, G, H, N／第1,3,8,9章</td></tr>
+<tr><td class="no">17</td><td class="ttl">Dataverse long term data retention overview</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-retention-overview" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-apps/maker/data-platform/data-retention-overview</a></td><td class="chk"><strong>マネージド環境が必須（Dynamics 365 顧客もアップグレードが必要、満たさない場合ポリシーは無効状態）</strong>、ライブ状態に戻せないこと、対象テーブル（監査テーブルとエラスティックテーブルは非対応）、親子テーブルの扱い、平均 50% の圧縮、ポリシー実行 72〜96 時間＋24 時間、本番で数日〜1 週間・非本番で最大 2 週間、API 要求が PPR を消費すること、既存の削除カスケードとプラグインが実行されること、ソリューション対応（Data Life Cycle Config）と保持済みデータが移動できないこと、Log 容量レポートが未提供であること</td><td class="ch">C, K, M, N／第3,12,14,15章</td></tr>
+<tr><td class="no">18</td><td class="ttl">Azure Synapse Link for Dataverse</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/export-to-data-lake" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-apps/maker/data-platform/export-to-data-lake</a></td><td class="chk">Export to data lake からの改称（2021年5月）、Azure Synapse Analytics と ADLS Gen2 への継続エクスポート、Common Data Model 形式、標準・カスタムテーブルと CUD の複製、プッシュ型で更新間隔の設定が不要であること、変更追跡属性の利用、削除も複製されること</td><td class="ch">L／第13章</td></tr>
+<tr><td class="no">19</td><td class="ttl">Dual-write overview</td><td class="url"><a href="https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/dual-write/dual-write-overview" target="_blank" rel="noopener">learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/dual-write/dual-write-overview</a></td><td class="chk">インフラ面とアプリケーション面の機能、play／pause／catchup、<strong>2 つのマーケットプレースソリューション</strong>、company と party の追加、活動とメモの C1／C2 拡張、通貨小数 10 桁のオプトイン、Date effectivity、単位変換、開発者・アーキテクトが把握すべきスキーマ変更</td><td class="ch">L／第13章</td></tr>
+<tr><td class="no">20</td><td class="ttl">Overview of unified admin experience for finance and operations apps</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-platform/admin/unified-experience/finance-operations-apps-overview" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-platform/admin/unified-experience/finance-operations-apps-overview</a></td><td class="chk">統合環境の 2 つの展開方法（テンプレート／Provisioning App）、2 つのランタイム URL、テンプレート一覧が管理者のライセンスで変化すること、環境スロットから容量モデルへの移行（1 GB 要件・環境数の上限なし）、開発方式の変更、LCS と PPAC の用語対応表（コピーはコードも含む完全コピー、バックアップはダウンロード不可）、PPAC に未実装の LCS 機能一覧、環境名 20 文字制限、SQL への直接アクセスは開発者環境のみ、LCS プロジェクト作成凍結への言及</td><td class="ch">B, K, N／第16章</td></tr>
+<tr><td class="no">21</td><td class="ttl">Unified environment types and templates for finance and operations apps</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-platform/admin/unified-experience/unified-environment-types-and-templates" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-platform/admin/unified-experience/unified-environment-types-and-templates</a></td><td class="chk">UPE／USE／UDE の定義と AOS 上限、<strong>UDE と Power Platform Developer 環境の違い</strong>、USE と UDE の相互変換不可、4 つの ERP テンプレートと導入アプリ一覧（Finance and Operations Virtual Entity、Dual-write core solution 等）、リージョン別の対応表（日本は全種別対応）</td><td class="ch">B, L／第2,16章</td></tr>
+<tr><td class="no">22</td><td class="ttl">Elastic compute for finance and operations apps</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-platform/admin/unified-experience/elastic-compute" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-platform/admin/unified-experience/elastic-compute</a></td><td class="chk"><strong>AOS 1 台＝650,000 PPR</strong>、最小 2／最大 80（対話型 40＋バッチ 40）、PPR の 3 つの累積源、ユーザー数別 AOS 換算表、スケールアップ／ダウンの挙動、UDE の 1 AOS 固定、<strong>PPR が容量特典と要求スロットリングの 2 つの役割を持つこと</strong>、<strong>仮想テーブル経由の負荷がスケールアップを引き起こすこと</strong>、LCS との差分表、tenantCapacity API と PowerShell スクリプト</td><td class="ch">B, I, L／第10,13,16章</td></tr>
+<tr><td class="no">23</td><td class="ttl">Finance and operations storage capacity</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-platform/admin/finance-operations-storage-capacity" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-platform/admin/finance-operations-storage-capacity</a></td><td class="chk">Operations 容量を含むライセンス一覧、<strong>レポートに反映されないライセンス（AX Online・中国固有・Tier 4／5 の USL 増分）</strong>、超過してもサービス可用性に影響しないこと、Summary／Finance and Operations 各タブの見方、テーブル単位のドリルダウンとグラフ・CSV エクスポート、2023年12月の Operations DB 累積増（1.5 GB→4 GB）</td><td class="ch">—／第16章</td></tr>
+<tr><td class="no">24</td><td class="ttl">Important changes (deprecations) coming in Power Platform</td><td class="url"><a href="https://learn.microsoft.com/en-us/power-platform/important-changes-coming" target="_blank" rel="noopener">learn.microsoft.com/en-us/power-platform/important-changes-coming</a></td><td class="chk"><strong>BYOK の 2026年1月6日提供終了と CMK 移行</strong>、編集可能グリッド／読み取り専用グリッドの 2026年3月非推奨、クラシックルックの 2026年4月廃止、<strong>Purview 監査からの変更前後値削除（2026年5月）とその影響</strong>、Test Engine の 2026年4月非推奨と Playwright への移行、Power Automate モバイルアプリ 2026年8月31日、Visio エクスポート 2026年7月14日、モデル駆動型アプリの Copilot チャット 2026年1月 ほか</td><td class="ch">D, K, M／第5,12,14章</td></tr>
+<tr><td class="no">25</td><td class="ttl">Microsoft Dynamics 365 and Power Platform data residency documentation</td><td class="url"><a href="https://learn.microsoft.com/en-us/dynamics365/get-started/availability" target="_blank" rel="noopener">learn.microsoft.com/en-us/dynamics365/get-started/availability</a></td><td class="chk">対象製品一覧（Power Automate／Power Apps／Power Pages／Copilot Studio を含む）、マクロリージョンジオグラフィ、<strong>ジオ外に出る要素（管理センターポータル・Entra・MFA・CDN・Dataverse のテーブル名／列名・プレビュー・Cognitive Services・LCS・Power Apps／Automate・Azure DevOps）</strong>、製品固有の差分表（Power Pages の Web サイト名・URL、Copilot Studio の米国／欧州）</td><td class="ch">F, G, L, M／第7,8,14章</td></tr>
+<tr><td class="no">26</td><td class="ttl">Release plans for Dynamics 365 and Power Platform（ハブページ）</td><td class="url"><a href="https://learn.microsoft.com/en-us/dynamics365/release-plans/" target="_blank" rel="noopener">learn.microsoft.com/en-us/dynamics365/release-plans/</a></td><td class="chk"><strong>「Release Plans are retiring」の告知本文</strong>（2026年9月以降は公開停止、Dynamics 365・Power Platform・Dataverse の新機能は AI at Work ロードマップへ、既存プランは履歴参照用に残る）、掲載されているウェーブが 2026 ウェーブ 1／2025 ウェーブ 2／2025 ウェーブ 1 の 3 つのみであること</td><td class="ch">N／第18章</td></tr>
+<tr><td class="no">27</td><td class="ttl">Managing Production and Sandbox Environments（Business Central）</td><td class="url"><a href="https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/tenant-admin-center-environments" target="_blank" rel="noopener">learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/tenant-admin-center-environments</a></td><td class="chk"><strong>Power Platform 環境との 1 対 1（排他）リンクと条件（同一 Azure Geo・同一種別）</strong>、リンク中にブロックされる操作、リンク解除の影響、リンクに必要な権限（Entra 管理者ロールでは不十分な場合がある）、拡張機能の発行スコープの違い（Upload Extension はグローバル、VS Code／Designer はサービスノード）、サンドボックスのエクスポート不可・性能ティアの違い、管理操作ログ 180 日保持</td><td class="ch">B, K, L／第1,12章</td></tr>
+<tr><td class="no">28</td><td class="ttl">Service quotas（Dynamics 365 Customer Service／Contact Center）</td><td class="url"><a href="https://learn.microsoft.com/en-us/dynamics365/customer-service/implement/service-quotas" target="_blank" rel="noopener">learn.microsoft.com/en-us/dynamics365/customer-service/implement/service-quotas</a></td><td class="chk">ルーティング対象レコードの更新レートが「組織に適用される Dataverse の上限」に従うと明記されていること、Dataverse ストレージ特典の記載（テナント基本 32 GB＝DB 10／File 20／Log 2 GB、Customer Service ライセンス 1 本あたり 2.25 GB、Voice Channel アドオン 1 ユーザーあたり File 35 GB）。<strong>Dynamics 365 ライセンスガイドの記載値と一致しない</strong></td><td class="ch">H／第9,18章</td></tr>
+</tbody>
+</table>
+</section>
+
+<div class="warn">
+<strong>調査上の制約</strong><br>
+① 本調査では Microsoft Learn の英語版（en-us）を参照しています。日本語版は翻訳の反映が遅れる場合があるため、数値の確認は英語版を優先してください。<br>
+② 出典 2（Dynamics 365 ライセンスガイド）の Appendix H「Power Platform Use Rights included with Dynamics 365 Applications」は<strong>図版（画像）で構成されており、テキストとして抽出できません</strong>。同じ内容は出典 1（Power Platform ライセンスガイド）の付録 B から取得しています。<br>
+③ 出典 1 の Power Apps Premium の Dataverse Database 既定容量は、<strong>表では 20 GB、本文の計算例では 10 GB</strong> と記載されており、同一ドキュメント内で一致していません。<br>
+④ 出典 28 の Dataverse ストレージ特典の記載は、出典 2（2026年3月版ライセンスガイド）の値（30 GB／40 GB／2 GB、累積 250 MB／2 GB）と一致しません。更新日の新しいライセンスガイドの値を優先し、実テナントで実測することを推奨します。<br>
+⑤ Dataverse のプラグイン実行制限に関する Learn ページ（power-apps/developer/data-platform/best-practices/business-logic/limitations-plug-ins）は調査時点で HTTP 404 を返したため、プラグインの実行タイムアウト等は本書に含めていません。<br>
+⑥ ライセンスガイドの価格はすべて USD ERP・変更の可能性ありと明記されており、日本円価格は含まれていません。
+</div>
+
+<footer>Dynamics 365 仕様調査 出典一覧表（Power Platform 観点編）／ 28件 ／ 取得日 2026年9月20日</footer>
+</main>
+<script>
+function flt(){
+  var q=document.getElementById('q').value.trim().toLowerCase();
+  var rows=document.querySelectorAll('tbody tr');
+  var n=0;
+  rows.forEach(function(r){
+    var t=r.textContent.toLowerCase();
+    var hit=(q==='')||t.indexOf(q)>=0;
+    r.style.display=hit?'':'none';
+    if(hit)n++;
+  });
+  document.getElementById('cnt').textContent=(q===''?'全 '+n+' 件':n+' 件を表示');
+}
+flt();
+</script>
+</body>
+</html>

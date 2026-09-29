@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamics 365 技術仕様書（Power Platform 観点編）</title>
+<style>
+:root{--ink:#1b1f23;--sub:#5a6672;--line:#d8dee4;--bg:#f6f8fa;--accent:#0b6b5b;--accent2:#5b2d8e;--warn:#8a5a00;--danger:#a3282f;}
+*{box-sizing:border-box;}
+body{margin:0;font-family:"Segoe UI","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink);background:var(--bg);line-height:1.85;font-size:15px;}
+header{background:linear-gradient(135deg,#08453b,#0b6b5b);color:#fff;padding:36px 24px;}
+header h1{margin:0 0 6px;font-size:25px;}
+header p{margin:0;font-size:13.5px;opacity:.9;}
+main{max-width:1140px;margin:0 auto;padding:24px 24px 90px;}
+nav.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 22px;margin-bottom:26px;}
+nav.toc h2{margin:0 0 10px;font-size:17px;color:var(--accent);}
+nav.toc ol{margin:0;padding-left:22px;columns:2;column-gap:32px;font-size:13.5px;}
+nav.toc a{color:var(--ink);text-decoration:none;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:24px 26px;margin-bottom:20px;}
+h2.ch{margin:0 0 14px;font-size:20px;color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:7px;}
+h3{font-size:16px;margin:22px 0 8px;color:#123;border-left:4px solid var(--accent2);padding-left:9px;}
+h4{font-size:14.5px;margin:16px 0 6px;color:#333;}
+p{margin:8px 0;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0 14px;}
+th,td{border:1px solid var(--line);padding:6px 9px;vertical-align:top;text-align:left;}
+th{background:#e8f3f0;font-weight:600;}
+tbody tr:nth-child(even){background:#fbfcfd;}
+code{background:#eef1f4;padding:1px 5px;border-radius:3px;font-size:12.5px;font-family:Consolas,monospace;}
+ul,ol{margin:8px 0 8px 20px;padding:0;}
+li{margin:3px 0;}
+.note{background:#e9f5f2;border-left:4px solid var(--accent);padding:12px 16px;border-radius:0 6px 6px 0;margin:12px 0;font-size:13.5px;}
+.warn{background:#fff8e6;border-left:4px solid var(--warn);padding:12px 16px;border-radius:0 6px 6px 0;margin:12px 0;font-size:13.5px;}
+.danger{background:#fdeeee;border-left:4px solid var(--danger);padding:12px 16px;border-radius:0 6px 6px 0;margin:12px 0;font-size:13.5px;}
+.unconfirmed{color:#a3282f;font-weight:600;}
+footer{text-align:center;color:var(--sub);font-size:12.5px;padding:24px;}
+a{color:var(--accent);}
+</style>
+</head>
+<body>
+<header>
+<h1>Dynamics 365 技術仕様書（Power Platform 観点編）</h1>
+<p>全18章 ／ 調査基準日 2026年9月20日 ／ 出典は別冊「出典一覧表（Power Platform 観点編）」に記載</p>
+</header>
+<main>
+
+<nav class="toc">
+<h2>目次</h2>
+<ol>
+<li><a href="#p1">Dynamics 365 と Power Platform の関係</a></li>
+<li><a href="#p2">テナントと環境の設計</a></li>
+<li><a href="#p3">マネージド環境と Dynamics 365</a></li>
+<li><a href="#p4">Dynamics 365 に同梱される Power Platform 使用権</a></li>
+<li><a href="#p5">Power Apps 観点（モデル駆動型／キャンバス）</a></li>
+<li><a href="#p6">Power Automate 観点</a></li>
+<li><a href="#p7">Power Pages 観点</a></li>
+<li><a href="#p8">Copilot Studio・エージェント観点</a></li>
+<li><a href="#p9">Dataverse 容量の統合管理</a></li>
+<li><a href="#p10">Power Platform リクエスト（PPR）の配分設計</a></li>
+<li><a href="#p11">サービス保護制限と統合設計の指針</a></li>
+<li><a href="#p12">ALM（ソリューション・環境戦略）</a></li>
+<li><a href="#p13">データ連携（dual-write／仮想テーブル／Synapse Link）</a></li>
+<li><a href="#p14">セキュリティとガバナンス</a></li>
+<li><a href="#p15">長期保持とストレージ最適化</a></li>
+<li><a href="#p16">finance and operations の Power Platform 統合</a></li>
+<li><a href="#p17">管理・監視・レポート</a></li>
+<li><a href="#p18">設計時の注意点と未確認事項</a></li>
+</ol>
+</nav>
+
+<div class="note">
+<strong>本書の位置づけ</strong><br>
+本書は Dynamics 365 を <strong>Power Platform 側から見た場合の仕様</strong>をまとめた別冊です。Dynamics 365 本体の仕様（アプリ別の機能、ライセンス体系の全体、finance and operations の更新サイクル等）は本編「Dynamics 365 技術仕様書」に記載しています。本書では、Dynamics 365 を導入・拡張するときに Power Platform 側で発生する制約・使用権・容量・統制の論点に絞って整理しています。<br>
+記載値はすべて Microsoft の一次情報を 2026 年 9 月 20 日に取得して確認した内容に限定し、公式に数値の記載がない項目は「<span class="unconfirmed">未確認</span>」と明示しています。
+</div>
+
+<section id="p1">
+<h2 class="ch">第1章　Dynamics 365 と Power Platform の関係</h2>
+
+<h3>1-1. Dataverse が共通基盤である</h3>
+<p>Power Platform ライセンスガイドは Microsoft Dataverse を「Power Apps、Power Automate、Power Pages、Copilot Studio を含む Power Platform の基盤データ層であり、Power BI のデータソースとしても機能し、<strong>一部の Dynamics 365 アプリケーションの基盤でもある</strong>」と定義しています。</p>
+<p>すなわち Dynamics 365 の customer engagement 系アプリ（Sales、Customer Service、Contact Center、Field Service、Customer Insights、Project Operations Core）は、技術的には <strong>Dataverse 上に構築されたモデル駆動型アプリ</strong>です。Power Apps でモデル駆動型アプリを作るときに使う概念（テーブル、列、リレーションシップ、フォーム、ビュー、ビジネスルール、セキュリティロール、ソリューション）は、そのまま Dynamics 365 のカスタマイズ概念でもあります。</p>
+
+<h3>1-2. 「同一環境・同一コンテキスト」という制約が全体を貫く</h3>
+<div class="danger">
+Power Platform ライセンスガイドは Dynamics 365 に含まれる Power Apps 使用権について、<strong>「ライセンスされた Dynamics 365 アプリケーションと同じ環境内で、かつそのコンテキスト内でのみ使用できる」</strong>と明記しています。Power Automate も同様に「埋め込み元の Dynamics 365 アプリケーションのコンテキストに限定される」とされ、<strong>コンテキスト外のフローにはフル Power Automate ライセンスの購入が必要</strong>です。<br>
+この「同一環境・同一コンテキスト」原則が、Dynamics 365 を軸にした Power Platform 活用設計の最大の制約になります。
+</div>
+
+<h3>1-3. 3 つの基盤と Power Platform の関わり方の違い</h3>
+<table>
+<tr><th style="width:22%">基盤</th><th style="width:30%">Power Platform との関係</th><th>設計上の含意</th></tr>
+<tr><td>Dataverse 系 Dynamics 365</td><td>同一の Dataverse データベースを共有。モデル駆動型アプリ・キャンバスアプリ・フロー・Power Pages が同一環境内に同居</td><td>テーブルとセキュリティロールを直接共有できる。制限テーブルのライセンス判定が発生する</td></tr>
+<tr><td>finance and operations 系</td><td>統合環境では同一の Power Platform 環境に同居し、<strong>2 つのランタイム URL</strong>を持つ。データは dual-write と仮想テーブルで Dataverse と接続</td><td>Power Platform のリクエスト（PPR）が AOS 台数を決める。ALM は Dataverse ソリューションと X++ 開発ツールの両方を使う</td></tr>
+<tr><td>Business Central</td><td>Business Central 環境と Power Platform 環境を <strong>1 対 1（排他）でリンク</strong>。同一 Azure Geo・同一種別が条件</td><td>リンク中は Power Platform 環境側の一部ライフサイクル操作がブロックされる。リンクされた BC 環境は削除できない</td></tr>
+</table>
+
+<h3>1-4. Premium コネクタとしての Dynamics 365</h3>
+<p>Power Platform ライセンス FAQ は、次のコネクタを <strong>Premium</strong> に分類しています（Dynamics 365 関連のみ抜粋）。Microsoft 365 ライセンスに付属する Power Apps／Power Automate では利用できず、スタンドアロンの Power Apps／Power Automate ライセンスが必要です。</p>
+<ul>
+<li>Dynamics 365</li>
+<li>Dynamics 365 Customer Insights</li>
+<li>Finance and operations</li>
+<li>Dynamics 365 Sales Insights</li>
+<li>Dynamics 365 Business Central／Dynamics 365 Business Central (on-premises)</li>
+<li>Dynamics NAV</li>
+</ul>
+<p>2019 年 10 月 1 日より前に作成されたアプリ・フローに対する延長移行期間は <strong>2024 年 10 月 1 日で終了</strong>し、製品内でのライセンス執行は <strong>2025 年 4 月 1 日</strong>に開始されました。執行日までに Premium ライセンスを購入・割り当てていないユーザーは、対象のアプリ・フローを使用できません。<strong>Dynamics 365 コネクタを延長期間中に使用できたとしても、それは Dataverse 容量を付与するものではありません</strong>（Dataverse 容量は Power Apps／Power Automate が Dataverse を使うための前提条件）。</p>
+</section>
+
+<section id="p2">
+<h2 class="ch">第2章　テナントと環境の設計</h2>
+
+<h3>2-1. 環境がすべての境界になる</h3>
+<p>Power Platform 環境は、データ・アプリ・フローの保存単位であると同時に、役割・セキュリティ要件・対象者が異なるアプリを分離するコンテナです。各環境は Microsoft Entra テナント配下に作成され、<strong>そのテナントのユーザーだけがリソースにアクセスできます</strong>。環境は地理的ロケーションに紐づき、そこで作成したアイテム（チャットボット、接続、ゲートウェイ、フロー等）もすべて同じロケーションに拘束されます。</p>
+<p>アプリは<strong>同一環境に展開されたデータソースにのみ接続できます</strong>。Test 環境のアプリが Dev 環境の Dataverse データベースに接続することはできません。</p>
+
+<h3>2-2. 環境種別と Dynamics 365 の関係</h3>
+<table>
+<tr><th style="width:16%">環境種別</th><th style="width:34%">Dynamics 365 の観点</th><th>制約</th></tr>
+<tr><td>Production</td><td>Dynamics 365 アプリの本番配置先。統合環境の UPE もこの種別</td><td>1 GB 以上のデータベース容量が必要</td></tr>
+<tr><td>Sandbox</td><td>Dynamics 365 の開発・テスト。統合環境の USE／UDE もこの種別</td><td>コピー・リセットが可能。本番からサンドボックスへの変換はブロックできない</td></tr>
+<tr><td>Default</td><td><strong>Dynamics 365 の本番配置先として使うべきではない</strong></td><td>バックアップの保証がない。削除不可・手動バックアップ不可。ライセンスを持つ全ユーザーが Maker ロールを持つ。1 TB 上限</td></tr>
+<tr><td>Trial</td><td>短期評価用</td><td>30 日で期限切れ、ユーザーあたり 1 つ</td></tr>
+<tr><td>Developer</td><td><strong>Dynamics 365 ワークロードを一切サポートしない</strong></td><td>ローコードアーティファクト向けの限定的な Dataverse スキーマのみ。セキュリティグループを割り当てられない</td></tr>
+<tr><td>Dataverse for Teams</td><td>Dynamics 365 の配置先にはならない</td><td>セキュリティロールのカスタマイズ・割り当て不可。Teams のメンバーシップ種別に応じてシステムがロールを自動割り当て</td></tr>
+</table>
+<div class="danger">
+<strong>UDE（統合開発者環境）と Power Platform の Developer 環境種別は別物です。</strong>UDE は <strong>Sandbox 種別に開発ツールを有効化</strong>したもので、完全な Dataverse スキーマと finance and operations ランタイムを持ちます。Power Platform の Developer 環境種別では finance and operations を含むいかなる Dynamics 365 ワークロードも動きません。
+</div>
+
+<h3>2-3. 既定環境の扱い</h3>
+<ul>
+<li>テナントごとに 1 つ自動作成され、全ユーザーで共有される。ロケーションは Entra テナントの既定リージョンに最も近い場所。</li>
+<li><strong>Microsoft 365 の Power Platform 管理者は、既定環境の Dataverse システム管理者セキュリティロールを自動では付与されなくなった。</strong>管理者ロックアウトを避けるため、Power Platform 管理者ロールを持たない少数の信頼できるユーザーにシステム管理者ロールを割り当てることが公式に推奨されている。</li>
+<li>既定環境には <strong>Dataverse DB 3 GB、File 3 GB、Log 1 GB</strong> が含まれ、新規環境作成時の容量チェックではこの含有容量は除外される。</li>
+<li>名称は「{Entra テナント名} (default)」。用途が明確になるよう改名することが推奨されている（改名後も環境種別 "Default" で識別可能）。</li>
+</ul>
+
+<h3>2-4. 環境ロールと Dataverse セキュリティの分離</h3>
+<p>環境ロール（Environment Admin／Environment Maker）を割り当てても、<strong>その環境の Dataverse データベースへのアクセス権は自動付与されません</strong>。Dynamics 365 を配置した環境では、Dataverse のセキュリティロール（システム管理者、Basic User ほか）を別途割り当てる必要があります。環境にデータベースを作成した後は、Environment Admin ロールの代わりに System Administrator ロールを使用できます。</p>
+
+<h3>2-5. 環境履歴とトレーサビリティ</h3>
+<p>Power Platform 管理センターの「履歴」で、作成から削除までの全ライフサイクル操作（アクション名・開始／終了時刻・実行者・状態）を追跡できます。ただし<strong>環境を削除すると環境履歴も削除される</strong>ため、ハード削除後に削除実行者を特定できない場合があります。Dynamics 365 環境の削除運用では、この点を統制設計に織り込む必要があります。</p>
+</section>
+
+<section id="p3">
+<h2 class="ch">第3章　マネージド環境と Dynamics 365</h2>
+
+<h3>3-1. Dynamics 365 ライセンスにマネージド環境が含まれる</h3>
+<div class="note">
+公式ドキュメントは「マネージド環境は、スタンドアロンの Power Apps、Power Automate、Microsoft Copilot Studio、Power Pages、および <strong>Dynamics 365 ライセンス</strong>に特典として含まれる」と明記しています。Power Platform ライセンス FAQ は対象を <strong>Dynamics 365 Premium、Enterprise、Team Members ライセンス</strong>と具体化しています。<br>
+一方、<strong>Developer Plan にはマネージド環境の特典が含まれません</strong>（ユーザーが自分のアセットを実行する場面において）。
+</div>
+
+<h3>3-2. マネージド環境で有効になる機能</h3>
+<table>
+<tr><th style="width:30%">機能</th><th>Dynamics 365 運用での意味</th></tr>
+<tr><td>環境グループ（Environment groups）</td><td>多数の Dynamics 365 環境をグループ単位で統制できる</td></tr>
+<tr><td>共有制限（Limit sharing）</td><td>アプリの共有先人数・共有可否を制御。Dynamics 365 を拡張したキャンバスアプリの拡散を抑止できる</td></tr>
+<tr><td>週次使用状況インサイト</td><td>環境単位の利用状況を定期把握</td></tr>
+<tr><td>データポリシー（Data policies）</td><td>環境単位の DLP。デスクトップフロー向けポリシーも対象</td></tr>
+<tr><td>パイプライン（Pipelines in Power Platform）</td><td>ソリューションの環境間展開を Power Platform 標準機能で実施できる</td></tr>
+<tr><td>ソリューションチェッカー</td><td>ソリューション品質の自動検証を強制できる</td></tr>
+<tr><td>IP ファイアウォール／IP Cookie バインド</td><td>Dataverse へのアクセス元 IP を制限、Cookie リプレイ攻撃を防止</td></tr>
+<tr><td>カスタマー マネージド キー（CMK）</td><td>BYOK 提供終了後の暗号化キー管理の受け皿</td></tr>
+<tr><td>Customer Lockbox</td><td>Microsoft によるデータアクセスの承認制御</td></tr>
+<tr><td>拡張バックアップ</td><td>バックアップ保持期間の延長</td></tr>
+<tr><td>Azure Application Insights へのエクスポート</td><td>テレメトリの外部集約</td></tr>
+<tr><td>既定環境ルーティング</td><td>新規メーカーを個人用の開発者環境へ誘導し既定環境の肥大化を防ぐ</td></tr>
+<tr><td>Virtual Network（VNet）サポート</td><td>Dataverse からの送信トラフィックを仮想ネットワーク経由にする</td></tr>
+<tr><td>個別アプリへの条件付きアクセス</td><td>アプリ単位のアクセス制御（プレビュー）</td></tr>
+<tr><td>環境で許可するアプリの制御／カタログ管理</td><td>環境に配置できるアプリを制限</td></tr>
+<tr><td>マスキングルールの作成と管理</td><td>データマスキング</td></tr>
+</table>
+
+<h3>3-3. マネージド環境が前提条件になる機能</h3>
+<div class="danger">
+<strong>Dataverse の長期保持（Long term retention）は、ポリシーが存在する Power Platform 環境が マネージド環境であることが必須です。</strong>公式ドキュメントは「<strong>Dynamics 365 の顧客も、環境がまだマネージド環境でない場合はアップグレードが必要</strong>」と明記しています。条件を満たさない顧客はデータ保持ポリシーを作成できますが、<strong>ポリシーは無効状態のまま</strong>になります。<br>
+大量データを抱える Dynamics 365 環境で容量削減を計画する場合、マネージド環境化が実質的な前提になります。
+</div>
+
+<h3>3-4. 追加の Microsoft 365 サブスクリプションが必要な機能</h3>
+<p>CMK、Customer Lockbox、VNet サポートは、マネージド環境であることに加えて、<strong>その環境のユーザーが次のいずれかのサブスクリプションを持っている必要があります</strong>。</p>
+<table>
+<tr><th style="width:24%">機能</th><th>必要なサブスクリプション（いずれか）</th></tr>
+<tr><td>Customer Managed Key（CMK）</td><td>Microsoft 365 または Office 365 A5／E5／G5、Microsoft 365 A5／E5／F5／G5 Compliance、Microsoft 365 F5 Security &amp; Compliance、Microsoft 365 E5／F5／G5 Information Protection and Governance</td></tr>
+<tr><td>Customer Lockbox</td><td>Microsoft 365 または Office 365 A5／E5／G5、Microsoft 365 A5／E5／F5／G5 Compliance、Microsoft 365 F5 Security &amp; Compliance、Microsoft 365 E5／F5／G5 Insider Risk Management</td></tr>
+<tr><td>Azure Virtual Network（VNet）</td><td>上記 CMK／Lockbox の対象サブスクリプション群に加え、<strong>仮想ネットワーク・サブネット・エンタープライズポリシーリソースを作成できる権限を持つ Azure サブスクリプション</strong>が必要</td></tr>
+</table>
+<p>Customer Lockbox はパブリッククラウドおよび米国政府向けクラウド（GCC、GCC High、DoD）で利用できます。</p>
+</section>
+
+<section id="p4">
+<h2 class="ch">第4章　Dynamics 365 に同梱される Power Platform 使用権</h2>
+
+<h3>4-1. 使用権の有無（Power Platform ライセンスガイド 付録 B）</h3>
+<table>
+<tr><th style="width:46%">Dynamics 365 ライセンス</th><th style="width:18%">Power Apps</th><th style="width:18%">Power Automate</th><th>Power Pages</th></tr>
+<tr><td>Business Central Premium</td><td>あり</td><td>あり</td><td>あり</td></tr>
+<tr><td>Business Central Essentials</td><td>あり</td><td>あり</td><td>あり</td></tr>
+<tr><td><strong>Business Central Team Members</strong></td><td>—</td><td>あり</td><td>—</td></tr>
+<tr><td>Commerce</td><td>あり</td><td>あり</td><td>あり</td></tr>
+<tr><td>Contact Center</td><td>あり</td><td>あり</td><td>あり</td></tr>
+<tr><td>Customer Service Premium</td><td>あり</td><td>あり</td><td>あり</td></tr>
+<tr><td>Customer Service Enterprise</td><td>あり</td><td>あり</td><td>あり</td></tr>
+<tr><td><strong>Customer Service Professional</strong></td><td>—</td><td>あり</td><td>—</td></tr>
+<tr><td>Field Service Enterprise</td><td>あり</td><td>あり</td><td>あり</td></tr>
+<tr><td>Finance／Finance Premium</td><td>あり</td><td>あり</td><td>あり</td></tr>
+<tr><td>Human Resources</td><td>あり</td><td>あり</td><td>あり</td></tr>
+<tr><td>Intelligent Order Management</td><td>あり</td><td>あり</td><td>あり</td></tr>
+<tr><td><strong>Operations – Activity</strong></td><td>—</td><td>あり</td><td>—</td></tr>
+<tr><td>Project Operations</td><td>あり</td><td>あり</td><td>あり</td></tr>
+<tr><td>Sales Premium／Sales Enterprise</td><td>あり</td><td>あり</td><td>あり</td></tr>
+<tr><td><strong>Sales Professional</strong></td><td>—</td><td>あり</td><td>—</td></tr>
+<tr><td>Supply Chain Management／SCM Premium</td><td>あり</td><td>あり</td><td>あり</td></tr>
+<tr><td><strong>Team Members</strong></td><td>—</td><td>あり</td><td>—</td></tr>
+</table>
+<div class="warn">
+<strong>Power Apps 使用権を持たない 5 つのライセンス</strong>：Business Central Team Members、Customer Service Professional、Operations – Activity、Sales Professional、Dynamics 365 Team Members。これらのユーザーに Dynamics 365 を拡張するキャンバスアプリを使わせる設計は成立しません（Power Automate のみ利用可）。<br>
+Power Platform ライセンスガイド本文も「<strong>Dynamics 365 Pro（Professional）は Power Apps および Power Pages の使用権を持たない</strong>」と明記しています。
+</div>
+
+<h3>4-2. Power Apps 使用権の内容</h3>
+<table>
+<tr><th style="width:30%">機能</th><th style="width:26%">Power Apps Premium</th><th>Dynamics 365 同梱（該当ライセンス）</th></tr>
+<tr><td>カスタムアプリの実行</td><td>無制限</td><td><strong>ライセンスされた Dynamics 365 アプリと同一環境内</strong></td></tr>
+<tr><td>カスタム Web サイトの実行</td><td>無制限</td><td>—（Power Pages 使用権は別表で規定）</td></tr>
+<tr><td>カスタムアプリ内のワークフロー実行</td><td>あり</td><td>あり（アプリコンテキスト内）</td></tr>
+<tr><td>標準コネクタ</td><td>あり</td><td>あり</td></tr>
+<tr><td>Premium・カスタムコネクタ</td><td>あり</td><td>あり</td></tr>
+<tr><td>オンプレミス／クラウドサービスのデータ転送</td><td>あり</td><td>あり</td></tr>
+<tr><td>Dataverse へのフルアクセス</td><td>あり</td><td>あり</td></tr>
+<tr><td>カスタムテーブルの作成とアクセス</td><td>あり</td><td><strong>Professional 系はアプリあたり 15 テーブルまで</strong></td></tr>
+<tr><td>Dataverse Database 容量（累積）</td><td>250 MB</td><td>ライセンス別（本編 第5章および本書 第9章）</td></tr>
+<tr><td>Dataverse File 容量（累積）</td><td>2 GB</td><td>ライセンス別</td></tr>
+<tr><td>マネージド環境</td><td>あり</td><td>あり（アプリコンテキスト内）</td></tr>
+<tr><td>Microsoft Copilot（アプリ内 AI 支援）</td><td>あり<sup>※</sup></td><td>—</td></tr>
+<tr><td>アプリスキル（フォーム入力・要約・データ探索・可視化）</td><td>あり<sup>※</sup></td><td>—</td></tr>
+</table>
+<p><sup>※</sup> アプリ内 AI 支援と Microsoft Copilot エージェントの利用には <strong>Power Apps Premium User SL と Microsoft Copilot User SL の両方</strong>が必要です。Copilot Studio エージェントに追加のエージェント機能を付与した場合、その利用は Copilot Credits を消費します。アプリスキルは Power Apps Premium User SL が必要で、サービス制限やスロットリングの対象になる場合があります。</p>
+<p>また、<strong>Power Apps に含まれる Power Automate 使用権に RPA 機能は含まれません</strong>（Power Automate Premium の購入が必要）。</p>
+
+<h3>4-3. Power Automate 使用権の内容</h3>
+<p>Dynamics 365 ライセンスに含まれる Power Automate 使用権は「Dynamics 365 アプリケーションのカスタマイズと拡張」を目的とし、<strong>埋め込み元の Dynamics 365 アプリケーションのコンテキストに限定</strong>されます。トリガーとアクションの両方について、Dynamics 365 アプリに含まれるフローは次に接続できます。</p>
+<ul>
+<li>その Dynamics 365 アプリケーションの使用権の範囲内にある任意のデータソース</li>
+<li>組み込みのトリガー／アクションによる Dynamics 365 アプリケーションとの直接連携</li>
+</ul>
+<p>埋め込みフローが Dynamics 365 アプリケーションのコンテキスト外にある場合は、<strong>フル Power Automate ライセンスの購入が必要</strong>です。</p>
+
+<h3>4-4. Power Pages 使用権の内容</h3>
+<table>
+<tr><th style="width:40%">ライセンス</th><th>Power Pages 使用権</th></tr>
+<tr><td>Power Apps Premium</td><td>Power Apps サイトと Power Pages Web サイトを<strong>無制限</strong></td></tr>
+<tr><td><strong>Dynamics 365 Team Members</strong></td><td><strong>なし</strong></td></tr>
+<tr><td><strong>Dynamics 365 Operations – Activity</strong></td><td><strong>なし</strong></td></tr>
+<tr><td><strong>Dynamics 365 Apps</strong>（Sales Professional、Customer Service Professional、Team Members、Operations – Activity、Human Resources Self Service、Business Central Team Members）</td><td><strong>なし</strong></td></tr>
+<tr><td>Dynamics 365 Enterprise および Premium Apps（Sales Enterprise、Sales Premium、Customer Service Enterprise、Customer Service Premium、Field Service、Finance、Finance Premium、Supply Chain Management、SCM Premium、Project Operations、Commerce、Human Resources、Business Central、Intelligent Order Management）</td><td>ライセンスされた Dynamics 365 アプリと<strong>同一環境</strong>にマップする Power Pages Web サイト。<strong>Web サイト数は無制限</strong></td></tr>
+<tr><td>Microsoft 365／Office 365</td><td><strong>なし</strong></td></tr>
+</table>
+<p>Dynamics 365 Enterprise アプリには Power Pages の使用権が付与されますが、<strong>制限テーブルとその Dynamics 365 ライセンス要件はそのまま適用されます</strong>（制限テーブルにデータを作成・更新・削除するユーザーは対応する Dynamics 365 ライセンスが必要）。</p>
+<p>Power Pages の容量は<strong>月次で執行</strong>され、ユーザー種別（Web サイトあたり月次の認証済みユーザー数／匿名ユーザー数）に基づきます。</p>
+</section>
+
+<section id="p5">
+<h2 class="ch">第5章　Power Apps 観点（モデル駆動型／キャンバス）</h2>
+
+<h3>5-1. 制限テーブルがライセンス設計を決める</h3>
+<p>Power Apps 側から見ると、Dynamics 365 が導入された環境には<strong>「Power Apps ライセンスだけでは作成・更新・削除できないテーブル」</strong>が存在します。これが制限テーブル（restricted tables）です。</p>
+<ul>
+<li>制限される理由は、(1) 製品固有の構成データを保持しアプリ外での利用を想定していない、(2) Dynamics 365 製品内で特定の方法でデータを作成・維持する高度なロジックを伴う、のいずれか。</li>
+<li><strong>読み取りのみであれば Dynamics 365 ライセンスは不要</strong>。適切な Power Apps／Power Automate ライセンスで足りる。</li>
+<li>ライセンスが必要なのは<strong>アプリ／フローの利用者</strong>であり、作成者・開発者ではない。</li>
+<li><strong>制限テーブルを新規に作成できるユーザーは存在しない。</strong></li>
+</ul>
+<p>代表的な制限テーブルと必要ライセンス：Case（incident）＝Customer Service Professional／Enterprise、Work Order（msdyn_workorder）＝Field Service、Entitlement／Knowledge article／Routing rule set＝Customer Service Enterprise、SLA＝Customer Service Professional／Enterprise、Goal＝Sales Professional／Sales Enterprise、Journey＝Dynamics 365 for Marketing。</p>
+
+<h3>5-2. Case と Work Order の例外規定（セルフサービス設計の要）</h3>
+<div class="note">
+<strong>Case テーブル</strong>：Power Apps／Power Automate／Power Pages／Copilot Studio のライセンスだけで、<strong>ケースの「作成」</strong>と<strong>自分が作成したケースの「読み取り」「更新」「削除」</strong>が許可されます。他ユーザーが作成したケースは<strong>読み取りのみ</strong>で、更新・解決・ルーティング・クローズ・削除・割り当て・重複処理・マージ・子ケース作成・その他カスタム操作はできません。カスタマーサービス担当者として振る舞うこと、ケースを管理することは不可です。<br><br>
+<strong>Work Order テーブル</strong>：<strong>従業員が自ら不具合を報告するシナリオ</strong>（例：設備の不具合報告）に限り、Power Apps または Power Pages ライセンスで作業指示書の作成・読み取り・更新・削除が許可されます。作業指示書の完了／クローズや、サービスの実施・完了に相当する振る舞いはできません。<br><br>
+この 2 つの例外規定は、<strong>従業員セルフサービスポータルや社内ヘルプデスクを Power Apps／Power Pages で構築する際の設計根拠</strong>になります。
+</div>
+
+<h3>5-3. 複雑なビジネスロジックによるライセンス要件の変化</h3>
+<p>次のサーバー側ロジックを含むテーブルは、そのテーブルを使うアプリ／フローの利用者に Power Apps または Power Automate のライセンスを要求します。</p>
+<ul>
+<li>コードプラグイン</li>
+<li><strong>リアルタイムワークフロー</strong>（リアルタイムに変換されたワークフローのみ。バックグラウンド実行のワークフローは対象外で、適切な Power Apps プランで利用できる）</li>
+</ul>
+<div class="danger">
+<strong>アプリ作成者が既存テーブルにプラグインやリアルタイムワークフローを追加すると、既に展開済みのアプリの利用者のライセンス要件が変わる可能性があります。</strong>Dynamics 365 環境でカスタムロジックを追加する際は、追加前にそのテーブルを使うアプリと利用者のライセンスを確認する必要があります。
+</div>
+
+<h3>5-4. カスタムテーブルの使用権</h3>
+<table>
+<tr><th style="width:34%">ライセンス</th><th>カスタムテーブル使用権</th></tr>
+<tr><td>Enterprise アプリケーション（フルユーザー）</td><td>フルアクセス。<strong>カスタムテーブル数の上限なし</strong>。データレコードに対する完全な CRUD</td></tr>
+<tr><td>Sales Professional、Customer Service Professional、Operations – Activity</td><td><strong>アプリケーションあたり 15 テーブル</strong>まで作成・変更可。読み取り権に制限なし。Dynamics 365 アプリ使用権のコンテキスト内でのカスタマイズ・拡張。データレコードに対する完全な CRUD</td></tr>
+<tr><td>Team Members</td><td><strong>Team Members アプリモジュールあたり 15 テーブル</strong>（カスタムテーブルまたは標準 Dataverse テーブル）。カスタマイズはすべて事前承認シナリオの範囲内。読み取り権に制限なし。データレコードに対する完全な CRUD</td></tr>
+</table>
+<p>標準テーブルへの列追加は「カスタムテーブルの作成」には該当しません。16 件以上のテーブルを参照のみで見せる必要がある場合は、ダッシュボードとサブグリッドで代替します。</p>
+
+<h3>5-5. Dataverse メタデータの上限</h3>
+<table>
+<tr><th style="width:26%">項目</th><th>公式記載</th></tr>
+<tr><td>環境あたりのテーブル数</td><td>上限は存在する。数値は非公開。Power Platform 管理センターの ［Manage］＞［Environments］＞対象環境＞［Settings］＞［Resources］＞［All legacy settings］＞［Administration］＞［Resources In Use］で使用率を確認できる</td></tr>
+<tr><td>テーブルあたりの列数</td><td>上限は存在するが参照できない。1 行に格納できるデータ量の技術的制約に基づき、列の型ごとに消費量が異なる。<strong>数百列規模の追加を計画している場合は設計の見直しを推奨</strong>と明記</td></tr>
+<tr><td>選択肢（Choice）列のオプション数</td><td>数千をサポートするが、上限とみなすべきではない。多数の候補はルックアップ列＋テーブルで表現することが推奨</td></tr>
+</table>
+<p>フォームに追加する列が増えるほど、行の編集ごとに転送されるデータ量が増え、システムのパフォーマンスに影響します。</p>
+
+<h3>5-6. モデル駆動型アプリの UI に関する廃止予定</h3>
+<table>
+<tr><th style="width:18%">時期</th><th style="width:34%">対象</th><th>対応</th></tr>
+<tr><td>2026年3月</td><td>編集可能グリッド／Power Apps 読み取り専用グリッド</td><td>新機能の追加が停止し重大なセキュリティ修正のみに。<strong>Power Apps グリッドコントロール</strong>へ移行（対象ビュー・サブグリッドの特定 → フォームへのコントロール追加 → 構成とテスト → 公開）</td></tr>
+<tr><td>2026年4月</td><td>モデル駆動型アプリの「クラシックルック」</td><td>全アプリがモダンルックに統一され切り替えオプションが削除。アプリのロジック・データ・権限には影響なし。対応不要</td></tr>
+<tr><td>2026年1月</td><td>モデル駆動型アプリの Copilot チャット（Dynamics 365 非有効環境のプレビュー機能）</td><td>Microsoft 365 Copilot へ置き換え。移行期間中は両方が利用可能</td></tr>
+<tr><td>2025年4月18日</td><td>クラシックリッチテキストエディター</td><td>モダンリッチテキストエディターへ自動アップグレード。対応不要</td></tr>
+</table>
+</section>
+
+<section id="p6">
+<h2 class="ch">第6章　Power Automate 観点</h2>
+
+<h3>6-1. 性能プロファイルと Dynamics 365 ライセンス</h3>
+<p>Power Automate のクラウドフローは、所有者のライセンスに応じた<strong>性能プロファイル</strong>で PPR 上限が決まります。Dynamics 365 ライセンスは次のように分類されます。</p>
+<table>
+<tr><th style="width:16%">性能プロファイル</th><th>該当プラン（Dynamics 365 関連を太字）</th></tr>
+<tr><td>Low</td><td>Free、Microsoft 365 プラン、Power Apps Plan 1／Per App、Power Automate Plan 1、全ライセンスの試用版、<strong>Dynamics 365 Team Member</strong>、Microsoft Power Apps for Developer</td></tr>
+<tr><td>Medium</td><td>Power Apps がトリガーするフロー、手動フロー、子フロー、Power Apps Plan 2／per user、Power Automate Plan 2／Premium、<strong>Dynamics 365 Enterprise プラン</strong>、<strong>Dynamics 365 Professional プラン</strong>、<strong>Dynamics 365 の非ライセンスユーザー・アプリケーションユーザー・特別な無償ライセンスのユーザー</strong></td></tr>
+<tr><td>High</td><td>Power Automate Process ライセンス、Power Automate per flow プラン</td></tr>
+<tr><td>Unlimited Extended</td><td>従量課金フロー、<strong>サービスプリンシパルで実行される Dynamics in context フロー</strong></td></tr>
+</table>
+<p>ユーザーが複数プランを持つ場合、フローは<strong>上位のプランの性能プロファイル</strong>を使用します。クラウドフローは所有者のプランを使用し、共有された場合も通常は作成者が所有者になります。<strong>元の所有者が組織を離れるとフローは Low プロファイルに戻ります</strong>。</p>
+
+<h3>6-2. 24 時間あたりの PPR 上限（Power Automate 視点）</h3>
+<table>
+<tr><th style="width:36%">ライセンス</th><th style="width:28%">正式上限（24 時間）</th><th>移行期間中の上限（24 時間）</th></tr>
+<tr><td>Power Automate Premium</td><td>40k／ユーザー</td><td>200k／クラウドフロー</td></tr>
+<tr><td>Power Automate Process／Hosted Process</td><td>250k／ライセンス</td><td>500k／ライセンス</td></tr>
+<tr><td>Power Automate per-user（レガシー）</td><td>40k／ユーザー</td><td>200k／クラウドフロー</td></tr>
+<tr><td>Power Automate per-flow（レガシー）</td><td>250k／ライセンス</td><td>500k／ライセンス</td></tr>
+<tr><td>Power Automate Free／Office 365</td><td>6k／ユーザー</td><td>10k／クラウドフロー</td></tr>
+<tr><td>Power Apps Premium</td><td>40k／ユーザー</td><td>200k／クラウドフロー</td></tr>
+<tr><td><strong>Dynamics 365 Professional</strong></td><td>40k／ユーザー</td><td>200k／クラウドフロー</td></tr>
+<tr><td><strong>Dynamics 365 Enterprise アプリケーション</strong></td><td>40k／ユーザー</td><td>200k／クラウドフロー</td></tr>
+<tr><td><strong>Dynamics 365 Team member</strong></td><td>6k／ユーザー</td><td>10k／クラウドフロー</td></tr>
+</table>
+<p><strong>5 分間の上限は 100,000 件</strong>で、ライセンスに依存しません。Process ライセンスのフローも 5 分間で 100,000 件を超えられません。</p>
+
+<h3>6-3. 移行期間の注意点</h3>
+<ul>
+<li>すべての組織が移行期間にあり、<strong>実際に執行されている上限は正式上限より緩い</strong>。移行期間は Power Platform 管理センターのレポートが一般提供された後に終了し、その後 6 か月の分析期間を経て厳格な執行が始まる。</li>
+<li>移行期間中の上限は<strong>クラウドフロー単位</strong>で適用される。さらに<strong>ユーザー単位で 1 日 1,000,000 フローアクション</strong>の別枠が適用される。</li>
+<li>移行期間中、<strong>手動クラウドフローは所有者／実行者の上限を使わず、一律で Medium プロファイル（100,000 要求／フロー／24 時間）</strong>になる。移行期間終了後は実行ユーザーの上限を使う。</li>
+<li>移行期間中は<strong>ユーザーライセンスのスタッキングがサポートされない</strong>。Microsoft 365 プランと Dynamics 365 プランを併せ持つ場合、上位のプラン（Dynamics 365）が使われる。</li>
+<li><strong>PPR 容量アドオンパックは移行期間中ユーザーやクラウドフローに割り当てられない。</strong>現在スロットリングされている場合は、アドオンを購入したうえでフロー詳細とアドオン詳細を添えてサポートチケットを起票し、例外対応を受ける。</li>
+<li><strong>シード（同梱）ライセンスのユーザーは、アプリのコンテキスト内でのみクラウドフローを使用できる。</strong>移行期間中の執行は緩いが、期間終了時の中断を避けるためライセンス条件の範囲内に留まることが推奨されている。</li>
+</ul>
+
+<h3>6-4. フロー定義の上限</h3>
+<table>
+<tr><th style="width:36%">項目</th><th style="width:18%">上限</th><th>備考</th></tr>
+<tr><td>ワークフローあたりのアクション数</td><td>500</td><td>500 未満でも編集時にパフォーマンス問題が生じうる。子フローで分割する</td></tr>
+<tr><td>アクションのネスト深度</td><td>8</td><td>8 段を超える場合は子フローを使う</td></tr>
+<tr><td>Switch スコープの case 数</td><td>25</td><td>—</td></tr>
+<tr><td>ワークフローあたりの変数数</td><td>250</td><td>—</td></tr>
+<tr><td>アクション名／トリガー名の長さ</td><td>80 文字</td><td>—</td></tr>
+<tr><td>式の文字数</td><td>8,192</td><td>—</td></tr>
+<tr><td>description の長さ</td><td>256 文字</td><td>—</td></tr>
+<tr><td>trackedProperties の最大サイズ</td><td>16,000 文字</td><td>—</td></tr>
+<tr><td>単一ユーザーが所有するフロー数</td><td>600</td><td>600 を超える場合はソリューション内のフローを使う</td></tr>
+</table>
+
+<h3>6-5. 実行時間・保持・自動停止</h3>
+<table>
+<tr><th style="width:36%">項目</th><th style="width:18%">値</th><th>備考</th></tr>
+<tr><td>実行時間</td><td>30 日</td><td>承認など保留中のステップを含む。30 日後に保留ステップはタイムアウトする</td></tr>
+<tr><td>実行履歴の保持</td><td>30 日</td><td>実行開始時刻で計算</td></tr>
+<tr><td>最小／最大の繰り返し間隔</td><td>60 秒／500 日</td><td>—</td></tr>
+<tr><td>エラーが続くフローの自動オフ</td><td>14 日</td><td>トリガーまたはアクションが継続的に失敗する場合</td></tr>
+<tr><td>トリガーされないフローの自動オフ</td><td>90 日</td><td><strong>Premium ライセンスまたは容量ライセンス（Process、per flow）を持つ所有者のフローは対象外</strong>。所有者・共同所有者には 30 日前に通知</td></tr>
+<tr><td>スロットリングが続くフローの自動オフ</td><td>14 日</td><td>Process ライセンスを割り当てて専用容量を確保することで回避</td></tr>
+</table>
+
+<h3>6-6. 同時実行・ループ・スループット</h3>
+<table>
+<tr><th style="width:32%">項目</th><th style="width:30%">値</th><th>備考</th></tr>
+<tr><td>同時実行数</td><td>同時実行制御オフで無制限、オンで 1〜100（既定 25）</td><td><strong>同時実行制御をオンにすると、トリガーを削除・再追加しない限り元に戻せない</strong></td></tr>
+<tr><td>待機中の実行数</td><td>同時実行制御オンのとき 10 ＋ 並列度（1〜100）</td><td>—</td></tr>
+<tr><td>Apply to each の配列項目数</td><td>Low は 5,000、それ以外は 100,000</td><td>—</td></tr>
+<tr><td>Apply to each の同時実行数</td><td>既定 1、1〜50 で設定可能</td><td>—</td></tr>
+<tr><td>Split on 項目数</td><td>Low は 5,000、それ以外は 100,000。<strong>トリガー同時実行オン時は 100</strong></td><td>—</td></tr>
+<tr><td>Until の反復回数</td><td>既定 60、最大 5,000</td><td>—</td></tr>
+<tr><td>ページング項目数</td><td>Low は 5,000、それ以外は 100,000</td><td>—</td></tr>
+<tr><td>PPR（5 分）</td><td>100,000</td><td>ライセンスに依存しない</td></tr>
+<tr><td>PPR（24 時間・移行期間）</td><td>Low 10,000／Medium 200,000／High 500,000／Unlimited Extended 10,000,000</td><td>近似値であり保証ではない</td></tr>
+<tr><td>同時アウトバウンド呼び出し</td><td>Low 500、それ以外 2,500</td><td>—</td></tr>
+<tr><td>コンテンツスループット（5 分）</td><td>Low 120 MB、それ以外 1.2 GB</td><td>移行期間中も変わらない</td></tr>
+<tr><td>コンテンツスループット（24 時間）</td><td>正式：Low 200 MB／Medium 2 GB／High 10 GB<br>移行期間：Low 2.5 GB／Medium 20 GB／High 50 GB</td><td>—</td></tr>
+</table>
+
+<h3>6-7. 要求の上限</h3>
+<table>
+<tr><th style="width:32%">項目</th><th style="width:24%">値</th><th>備考</th></tr>
+<tr><td>アウトバウンド同期要求のタイムアウト</td><td><strong>120 秒（2 分）</strong></td><td>長時間処理は非同期ポーリングまたは Until ループで対応</td></tr>
+<tr><td>アウトバウンド非同期要求</td><td>最大 30 日まで設定可能</td><td>—</td></tr>
+<tr><td>インバウンド要求のタイムアウト</td><td><strong>120 秒（2 分）</strong></td><td>応答アクション（Respond to Copilot、HTTP Response、Respond to a PowerApp or flow）は必ずこの範囲で応答する</td></tr>
+<tr><td>メッセージサイズ</td><td>100 MB（チャンク有効時は 1 GB）</td><td>コネクタ経由でファイルを送る場合、ファイル単体ではなくペイロード全体が 100 MB 未満である必要がある</td></tr>
+<tr><td>式の評価上限</td><td>131,072 文字</td><td><code>@concat()</code>、<code>@base64()</code>、<code>@string()</code></td></tr>
+<tr><td>要求 URL の文字数</td><td>16,384 文字</td><td>—</td></tr>
+<tr><td>再試行（既定）</td><td>Low は最大 2 回（間隔は約 10 分まで指数増加）、Medium／High は最大 12 回（間隔は約 1 時間まで指数増加）</td><td>—</td></tr>
+<tr><td>再試行設定の上限</td><td>再試行回数 90、最大遅延 1 日、最小遅延 5 秒</td><td>—</td></tr>
+<tr><td>カスタムコネクタ数</td><td>ユーザーあたり 50</td><td>—</td></tr>
+<tr><td>カスタムコネクタの要求レート</td><td>接続あたり 500 要求／分</td><td>カスタムコネクタを使うフローの実行には Premium または試用ライセンスが必要</td></tr>
+</table>
+<div class="warn">10 分を超えて実行されるクラウドフローをテストすると、バックグラウンドでは実行が続いていても Power Automate 側でタイムアウトメッセージが表示される場合があります。ビューを開き直して現在の状態を確認します。</div>
+</section>
+
+<section id="p7">
+<h2 class="ch">第7章　Power Pages 観点</h2>
+
+<h3>7-1. 使用権と課金モデル</h3>
+<ul>
+<li>Power Pages の容量は<strong>月次で執行</strong>され、ユーザー種別（Web サイトあたり月次の認証済みユーザー数／匿名ユーザー数）に基づく。</li>
+<li>Dynamics 365 Enterprise／Premium アプリのユーザーは、<strong>ライセンスされた Dynamics 365 アプリと同一環境にマップする Power Pages Web サイトを無制限に</strong>利用できる。</li>
+<li><strong>Dynamics 365 Team Members、Operations – Activity、Sales Professional、Customer Service Professional、Human Resources Self Service、Business Central Team Members には Power Pages 使用権がない。</strong></li>
+<li>Microsoft 365／Office 365 ライセンスにも Power Pages 使用権はない。</li>
+<li>Power Pages の Dataverse 既定容量（Power Platform ライセンスガイド）：認証済みユーザーの既定でテナントあたり DB 15 GB・Log 2 GB、匿名ユーザーの既定で DB 15 GB・Log 2 GB。累積はパックあたり、認証済みで DB 2 GB・File 16 GB・Log 1 GB、匿名で DB 500 MB・File 4 GB・Log 250 MB。</li>
+</ul>
+
+<h3>7-2. 制限テーブルとの関係</h3>
+<p>Power Pages を使って Dynamics 365 のデータを外部公開する場合、<strong>制限テーブルとその Dynamics 365 ライセンス要件はそのまま適用されます</strong>。制限テーブルにデータを作成・更新・削除するユーザーには、対応する Dynamics 365 ライセンスが必要です。</p>
+<p>ただし第5章に記載した <strong>Case と Work Order の例外規定</strong>により、次のシナリオは Power Pages ライセンスで成立します。</p>
+<ul>
+<li>従業員・顧客が<strong>自分でケースを起票</strong>し、自分が起票したケースを参照・更新・削除する（他者のケースは読み取りのみ）</li>
+<li>従業員が<strong>設備の不具合等を自己申告</strong>して作業指示書を作成・参照・更新・削除する（完了／クローズは不可）</li>
+</ul>
+
+<h3>7-3. Power Pages のサービス保護制限に関する注意</h3>
+<p>Dataverse のサービス保護制限は<strong>ユーザー単位</strong>で評価されます。ポータルは匿名ユーザーの要求を<strong>サービスプリンシパルで送る</strong>ため、トラフィック量によってはサービス保護制限に到達します。公式ドキュメントは「ポータルのエンドユーザーにサービス保護制限エラーを表示してはならない。UI で以降の要求を無効化し、サーバーがビジー状態である旨を表示する。Retry-After の値から算出した再開可能時刻をメッセージに含めてもよい」と指針を示しています。</p>
+
+<h3>7-4. データ所在地</h3>
+<p>Power Pages の <strong>Web サイト名と URL はグローバルに保存</strong>されます（データ所在地ドキュメントの製品固有の差分）。</p>
+</section>
+
+<section id="p8">
+<h2 class="ch">第8章　Copilot Studio・エージェント観点</h2>
+
+<h3>8-1. Copilot Studio のライセンスと容量</h3>
+<table>
+<tr><th style="width:34%">項目</th><th>値</th></tr>
+<tr><td>ライセンス単位</td><td>テナント</td></tr>
+<tr><td>同梱メッセージ数</td><td><strong>25,000 メッセージ／テナント／月</strong></td></tr>
+<tr><td>消費レート</td><td>通常（非生成 AI）＝1 メッセージ、<strong>データに対する生成 AI 回答＝2 メッセージ</strong></td></tr>
+<tr><td>ユーザーライセンス</td><td>0 USD／ユーザー／月。ボットをオーサリングする各ユーザーに必要</td></tr>
+<tr><td>Dataverse 既定容量</td><td>DB 5 GB、File 20 GB、Log 2 GB</td></tr>
+<tr><td>PPR 上限</td><td>250,000 件／24 時間。初期セッションパックと追加セッションパックは同じ上限</td></tr>
+<tr><td>PPR のカウント対象</td><td>Copilot Studio のチャットボット／エージェントからトリガーされた <strong>Power Automate フロー</strong></td></tr>
+<tr><td>Copilot Studio for Teams（Microsoft 365／Office 365 同梱）</td><td>Dataverse for Teams を使用。チャットセッションはテナント／月で無制限だが、<strong>テナント内の全ボット横断でユーザーあたり 24 時間 10 セッション</strong>のサービス制限</td></tr>
+<tr><td>Power Automate 使用権</td><td>Copilot Studio ボットのコンテキスト内のクラウドフロー（自動・インスタント・スケジュール）に限定</td></tr>
+<tr><td>コネクタ</td><td>標準・Premium・カスタムが利用可能</td></tr>
+</table>
+
+<h3>8-2. Copilot Credits と Dynamics 365 エージェント</h3>
+<ul>
+<li><strong>Copilot Credits は Copilot Studio の各機能を横断する共通通貨</strong>であり、Dynamics 365 エージェントの実行と拡張に必要。</li>
+<li>提供経路は、Copilot Studio の従量課金メーター、Copilot Credit パックのサブスクリプション、Copilot Credit 事前購入プランの 3 つ。</li>
+<li><strong>Sales Premium／Customer Service Premium／Finance Premium／Supply Chain Management Premium は 1,000 Copilot Credits／ユーザー／月を含む</strong>。それ以外の Dynamics 365 USL には含まれず別売。</li>
+<li>クレジットは<strong>テナントレベルで累積</strong>されるため、<strong>環境に割り当てて他ワークロードでの消費を防ぐ必要がある</strong>（例：Sales Premium から累積したクレジットで財務エージェントが動くことを防ぐ）。</li>
+<li>Copilot Studio の容量は<strong>月次で執行され、未使用クレジットは翌月に繰り越されない</strong>。</li>
+<li>1 応答・1 アクションあたりの消費クレジット数は「タスクの複雑さに依存する」とのみ記載されており、具体値は <span class="unconfirmed">未確認</span>。</li>
+</ul>
+
+<h3>8-3. Power Apps 側の Copilot 機能とライセンス</h3>
+<p>Power Apps のアプリ内 AI 支援と Microsoft Copilot エージェント（宣言型エージェント、カスタムエンジンエージェント、Copilot Studio エージェント）の利用には、<strong>Power Apps Premium User SL と Microsoft Copilot User SL の両方</strong>が必要です。Copilot Studio エージェントに追加のエージェント機能を付与した場合、その利用は Copilot Credits を消費します。</p>
+<p>アプリスキル（フォーム入力、要約、データ探索、可視化）は Power Apps Premium User SL が必要で、サービス制限やスロットリングの対象になる場合があります（Microsoft は上限を予告なく更新する権利を留保）。</p>
+
+<h3>8-4. Model Context Protocol（MCP）</h3>
+<ul>
+<li><strong>Copilot Studio 内で MCP ツールを利用する場合、MCP ツール実行に対する追加課金は発生しない</strong>（通常のオーケストレーション課金は適用）。</li>
+<li>Copilot Studio 以外で作成したエージェントから MCP ツールへアクセスする場合は、認証と MCP サーバーへのアクセスに有効なライセンスが必要。
+<ul>
+<li>Dynamics 365 データへのアクセス → <strong>Dynamics 365 Premium ライセンス</strong>（Sales／Finance／Supply Chain／Customer Service の各 Premium）に含まれる</li>
+<li>Dynamics 365 以外のデータへのアクセス → <strong>Microsoft 365 Copilot USL</strong> に含まれる</li>
+<li>その他のライセンスでは課金対象。MCP ツールは AI ツール（basic）と同レートで Copilot Credit を消費し、Dataverse のグラウンディングリソース呼び出し（Search／Fetch）はテナントグラフグラウンディングと同レート</li>
+</ul></li>
+<li>Microsoft Foundry、Anthropic Claude など他プラットフォームの構成とオーケストレーションコストは<strong>顧客負担</strong>。</li>
+</ul>
+
+<h3>8-5. Copilot Studio のデータ所在地</h3>
+<p>テナントのロケーションが対応一覧にない場合、データは<strong>米国</strong>に保存されます。<strong>フランスの場合は欧州</strong>に保存されます。Customer Service へのハンドオフ、Facebook、Teams といった外部構成により、データが転送される場合があります。</p>
+</section>
+
+<section id="p9">
+<h2 class="ch">第9章　Dataverse 容量の統合管理</h2>
+
+<h3>9-1. 容量は 1 つのプールで管理される</h3>
+<p>Power Apps、Power Automate、Power Pages、Copilot Studio、Dynamics 365 アプリケーションは<strong>同一のテナント・インフラを使用</strong>し、Dataverse Database／File／Log の容量は<strong>テナント全体で累積され、関連するアプリケーションワークロード間で共有</strong>されます。</p>
+<p>最初に購入した Power Apps／Power Automate／Power Pages／Copilot Studio または Dynamics 365 のサブスクリプションが、テナントの<strong>既定容量特典を 1 回だけ</strong>確定させます。追加のサブスクリプションは既定容量を増やさず、<strong>累積容量のみ</strong>を加算します。</p>
+
+<h3>9-2. Power Platform 側の容量数値</h3>
+<table>
+<tr><th style="width:30%">ライセンス</th><th>Dataverse DB</th><th>Dataverse File</th><th>Dataverse Log</th></tr>
+<tr><td>Power Apps Premium（既定／累積）</td><td>20 GB／250 MB</td><td>20 GB／2 GB</td><td>2 GB／—</td></tr>
+<tr><td>Power Apps per app（累積）</td><td>+50 MB</td><td>+400 MB</td><td>+0</td></tr>
+<tr><td>Power Automate Premium／per user（既定）</td><td>20 GB</td><td>20 GB</td><td>2 GB</td></tr>
+<tr><td>Power Automate Process／Hosted Process（既定）</td><td>20 GB／5 GB</td><td>2 GB</td><td>200 MB</td></tr>
+<tr><td>Power Automate per flow（既定）</td><td>15 GB</td><td>2 GB</td><td>200 MB</td></tr>
+<tr><td>Power Automate Premium／per user（累積）</td><td>250 MB</td><td>2 GB</td><td>—</td></tr>
+<tr><td>Power Automate Process／Hosted Process／per flow（累積）</td><td>50 MB</td><td>200 MB</td><td>—</td></tr>
+<tr><td>Power Automate Process Mining（累積）</td><td>2 GB</td><td>1 TB</td><td>—</td></tr>
+<tr><td>Power Pages 認証済みユーザー（既定／パック累積）</td><td>15 GB／2 GB</td><td>—／16 GB</td><td>2 GB／1 GB</td></tr>
+<tr><td>Power Pages 匿名ユーザー（既定／パック累積）</td><td>15 GB／500 MB</td><td>—／4 GB</td><td>2 GB／250 MB</td></tr>
+<tr><td>Copilot Studio（既定）</td><td>5 GB</td><td>20 GB</td><td>2 GB</td></tr>
+<tr><td>従量課金（pay-as-you-go）環境</td><td>環境あたり 1 GB（一回限り）</td><td>環境あたり 1 GB（一回限り）</td><td>—</td></tr>
+</table>
+<div class="danger">
+<strong>公式ドキュメント内の不一致</strong>：Power Platform ライセンスガイド 2026 年 9 月版の表は Power Apps Premium の Dataverse Database 既定容量を <strong>20 GB</strong> としていますが、同じガイドの本文の計算例では「新規顧客が Power Apps Premium を購入するとテナントは <strong>10 GB</strong> の既定 Dataverse Database 容量を受け取る」と記載され、続く表も「既定/テナント 10 GB」で計算しています。<strong>同一ドキュメント内で 20 GB と 10 GB が併存</strong>しています。見積りに用いる際は、実テナントの Power Platform 管理センター［ライセンス］＞［Dataverse］で実測値を確認してください。
+</div>
+
+<h3>9-3. Dynamics 365 側の容量数値との合算</h3>
+<p>Dynamics 365 ライセンスガイドに記載された既定・累積容量（本編 第5章）と、上表の Power Platform 側の容量は<strong>同じプールに累積</strong>されます。設計時は次の順で積み上げます。</p>
+<ol>
+<li>テナントの<strong>既定容量</strong>（最初に購入したサブスクリプション 1 本分のみ）</li>
+<li>Dynamics 365 Enterprise Base ライセンス数 × 各ライセンスの累積容量</li>
+<li>Power Apps／Power Automate／Power Pages ライセンス数 × 各ライセンスの累積容量</li>
+<li>購入した容量アドオン（1 GB 単位）</li>
+</ol>
+<p>Attach ライセンスは容量を累積しません（Customer Insights を除く）。Team Member ライセンスは DB／File／Log のいずれも累積しないため、公式 FAQ は「容量レポートの内訳に表示されないライセンスがあるのは、すべてのライセンスがユーザー単位の特典を持つわけではないため」と説明しています。</p>
+
+<h3>9-4. Dataverse と Operations の容量プール統合</h3>
+<p>Power Platform 管理センターは Dataverse 容量と Operations 容量を別々に表示しますが、<strong>執行の観点では次のように統合されます</strong>。</p>
+<ul>
+<li><strong>Database 特典は Dataverse と Operations の Database 使用量を合算してカバーする</strong></li>
+<li><strong>File 特典は Dataverse と Operations の File 使用量を合算してカバーする</strong></li>
+<li><strong>Log 特典は Dataverse のみ</strong>で個別に追跡される</li>
+</ul>
+<p>その後、クロス容量種別の借用（Database → Log → File の一方向）が適用されて超過判定が行われます。</p>
+
+<h3>9-5. 環境への容量割り当て</h3>
+<ul>
+<li>グローバル管理者、Power Platform 管理者、Dynamics 365 管理者が Dataverse 容量を環境に割り当てられる。</li>
+<li>［Licensing］＞［Dataverse］＞［Manage capacity］から、環境ごとに Database／File／Log を正の整数で割り当てる。</li>
+<li>事前割り当てするとテナントレベルの利用可能容量が減る。</li>
+<li>消費が割り当てを超えた場合の選択肢は、(1) テナント全体のプールから使用する、(2) 環境を従量課金プランにリンクして超過分を Azure サブスクリプションに課金する、の 2 つ。</li>
+<li>割り当て容量の 50〜100% の任意の割合で、超過通知メールを受け取る設定ができる。</li>
+</ul>
+</section>
+
+<section id="p10">
+<h2 class="ch">第10章　Power Platform リクエスト（PPR）の配分設計</h2>
+
+<h3>10-1. PPR は 3 つの役割を持つ</h3>
+<table>
+<tr><th style="width:26%">役割</th><th>内容</th></tr>
+<tr><td>ユーザー単位の 1 日あたり利用枠</td><td>ライセンスに応じて 40,000／6,000／250,000／200 件／24 時間。合算可能（Attach を除く）</td></tr>
+<tr><td>非ライセンス ID のテナントプール</td><td>Dynamics 365 Enterprise／Professional は 500,000 ＋ 5,000／USL（上限 10,000,000）。全ての非ライセンス ID が 1 つのプールを共有</td></tr>
+<tr><td><strong>finance and operations の計算容量</strong></td><td>統合環境では PPR が <strong>AOS インスタンス数を決定</strong>する（AOS 1 台＝650,000 PPR）</td></tr>
+</table>
+<div class="note">
+公式ドキュメントは「PPR は<strong>容量特典</strong>と<strong>要求スロットリング上限</strong>という 2 つの独立した役割を持つ。PPR を追加購入すると AOS の計算上限が上がると同時に Power Platform の要求上限も上がる」と説明しています。統合環境で finance and operations を使う場合、PPR の見積りは<strong>ライセンスコンプライアンスの話であると同時にサイジングの話</strong>になります。
+</div>
+
+<h3>10-2. 何が PPR を消費するか</h3>
+<table>
+<tr><th style="width:22%">製品</th><th>消費対象</th></tr>
+<tr><td>Power Apps</td><td>コネクタおよび Dataverse への全 API 要求</td></tr>
+<tr><td>Power Automate</td><td>コネクタへの全 API 要求、プロセスアドバイザー分析、HTTP アクション、変数初期化や Compose などの組み込みアクション。<strong>成功・失敗とも計上され、再試行とページングも計上される</strong></td></tr>
+<tr><td>Copilot Studio</td><td>Power Automate フローへの API 要求</td></tr>
+<tr><td>Dataverse</td><td>CRUD、assign、share の全操作。<strong>Dynamics 365 を含む任意のクライアントから、SOAP・REST いずれのエンドポイント経由でも計上</strong>。プラグイン、クラシックワークフロー、CRUD を行うカスタムコントロールによる操作も含む</td></tr>
+</table>
+<p>除外されるのはサインイン、サインアウト、システムメタデータ操作など少数の内部システム操作と、プラットフォーム内部の <code>sdkmessagerequest</code>、<code>solutioncomponentdefinition</code>、<code>ribbonclientmetadatareporting</code> です。<strong>デスクトップフローの実行は PPR を消費しません。</strong></p>
+
+<h3>10-3. 設計上の指針</h3>
+<ul>
+<li><strong>バックグラウンドで動く処理は所有者の上限を消費する。</strong>Dynamics 365 環境の自動ワークフローを特定の管理者アカウントに集中させると、そのユーザーの 40,000 件を急速に消費する。</li>
+<li><strong>インスタントフローは開始したアカウントの上限を使う</strong>ため、一般ユーザーに分散される。</li>
+<li><strong>非 Microsoft の ETL ツールを使っても上限は同じ。</strong>Power Automate から Dataverse への要求は二重計上されない（1 アクション＝1 要求）。</li>
+<li>統合処理はサービスプリンシパル（アプリケーションユーザー）で動かすと<strong>非ライセンスプール</strong>を消費する。Dynamics 365 Enterprise では 500,000 ＋ USL×5,000 の枠があるが、<strong>テナント内の全アプリケーションユーザーで共有</strong>される点に注意する。</li>
+<li>Power Automate のフローに <strong>Process ライセンス</strong>を割り当てると、そのフロー・子フロー・関連フローで 250,000 件／24 時間の専用枠を得られる。スタッキングで 1 本ごとに 250,000 件を追加できる（フローはソリューション内にある必要がある）。フローグループでは 1 本の Process ライセンスを最大 25 フローで共有できるが、<strong>スタッキングは不可</strong>。</li>
+</ul>
+
+<h3>10-4. 実測とレポート</h3>
+<p>Power Platform 管理センターの［Licensing］＞［Capacity add-ons］＞［Summary］＞［Add-ons］＞［Download reports］から、「Microsoft Power Platform requests」レポートを Licensed User／Non-licensed User／Per Flow Licensed Flows の 3 スコープで CSV 出力できます。ただし<strong>現時点で Power Automate の API 要求のみが対象</strong>で、Dataverse／Copilot Studio／Power Apps の要求は含まれていません（プレビュー）。アドオンレポートは 30 日で期限切れになります。</p>
+<p>統合環境の AOS 容量は、Power Platform API の <code>licensing/tenantCapacity</code> 操作（<code>ApiCallCount</code> 容量種別）で取得できます。</p>
+</section>
+
+<section id="p11">
+<h2 class="ch">第11章　サービス保護制限と統合設計の指針</h2>
+
+<h3>11-1. 2 種類の制限の違い</h3>
+<table>
+<tr><th style="width:26%">観点</th><th style="width:34%">サービス保護制限</th><th>Power Platform リクエスト（特典）上限</th></tr>
+<tr><td>超過時の挙動</td><td>即座に HTTP 429 を返す</td><td>Power Automate のフローには執行済み。Dataverse は執行開始後も一時的な超過に配慮</td></tr>
+<tr><td>評価窓</td><td>5 分のスライディングウィンドウ</td><td>24 時間</td></tr>
+<tr><td>適用範囲</td><td>Dataverse Web サービスへの<strong>外部要求すべて</strong>（CRUD に限らない）</td><td>内部・外部を問わず全計算操作と分析</td></tr>
+<tr><td>責任主体</td><td>開発者（再試行の実装）</td><td>管理者（割り当て容量の管理、容量アドオンの購入）</td></tr>
+<tr><td>執行状況</td><td>現在製品内で執行済み</td><td>プレビューレポートの一般提供後に執行開始</td></tr>
+</table>
+
+<h3>11-2. 3 つのファセットと既定値</h3>
+<table>
+<tr><th style="width:24%">指標</th><th style="width:40%">説明</th><th>Web サーバーあたりの既定上限</th></tr>
+<tr><td>リクエスト数</td><td>ユーザーが送信した要求の累計</td><td>5 分間で <strong>6,000 件</strong></td></tr>
+<tr><td>実行時間</td><td>ユーザーの全要求の合計実行時間</td><td>5 分間で <strong>20 分（1,200 秒）</strong></td></tr>
+<tr><td>同時要求数</td><td>ユーザーの同時実行要求数</td><td><strong>52 以上</strong></td></tr>
+</table>
+<p>評価は<strong>ユーザー単位 × Web サーバー単位</strong>で、各認証ユーザーが独立した上限を持ちます。環境の Web サーバー台数は Dataverse がマネージドサービスとして決定し、決定要因の 1 つが購入ユーザーライセンス数です。<strong>試用環境は Web サーバー 1 台のみ</strong>です。</p>
+
+<h3>11-3. Dynamics 365 環境で特に効いてくる設計上の論点</h3>
+<ul>
+<li><strong>プラグイン・カスタムワークフローアクティビティにはサービス保護制限が適用されない。</strong>サンドボックスサービス内で実行され公開 API エンドポイントを使わないため。ただしその計算時間は、トリガーとなった元の要求の実行時間に加算される。カスタムロジックが重いと、呼び出し元が実行時間制限に当たりやすくなる。</li>
+<li><strong>一括操作を提供する UI は上限に触れやすい。</strong>公式の例では、ビューで 250 件を選択して一括操作できる場合、300 秒の間に 24 回（各 12.5 秒以内）実行すると 6,000 件に達する。選択可能件数を 50 件に減らすと、300 秒の間に 120 回（各 2.5 秒以内）が必要になり現実的でなくなる。</li>
+<li><strong>バッチは実行時間制限に当たりやすい。</strong><code>ExecuteMultipleRequest</code> は通常 1,000 操作まで送れるが、1 要求あたりの実行時間が増えるためリクエスト数制限ではなく実行時間制限に当たる。公式推奨は「バッチサイズ 10 から始めて並列度を上げる」。Web API では JSON のペイロードが小さくネットワーク遅延が問題になりにくいため、個別要求＋高並列度が最速とされる。</li>
+<li><strong>Dataverse 検索は別ルール。</strong><code>api/search</code> は <code>api/data</code> と別 API で、<strong>ユーザーあたり 1 秒 1 要求</strong>のスロットリング上限がある。</li>
+<li><strong>アプリケーションユーザーも同じ上限。</strong>統合用サービスプリンシパルに処理を集中させても上限は緩和されない。</li>
+<li><strong>夜間・週次・月次の大規模バッチ処理はリアルタイム統合へ移行することが公式に推奨されている。</strong></li>
+<li>再試行実装には、<code>ServiceClient</code>／<code>CrmServiceClient</code>（9.0.2.16／2019 年 5 月より後のバージョン）が Retry-After を自動で待機・再送する。PowerShell では <code>Invoke-RestMethod</code> の <code>-MaximumRetryCount</code> が 429 を再試行する。自前実装では Polly のようなライブラリで Retry-After ヘッダーを読む実装例が公式に掲載されている。</li>
+</ul>
+
+<h3>11-4. Business Central の統合設計における差分</h3>
+<p>Business Central は Dataverse とは別の上限体系を持ちます。OData／SOAP のレートは<strong>ユーザー単位で 5 分スライディングウィンドウ 6,000 件</strong>に変更されました（2023 年 12 月下旬から段階展開）。公式ドキュメントは次のように明記しています。</p>
+<div class="warn">
+「単一ユーザーまたはサービスプリンシパルで大量の操作を行う統合、あるいは単一ユーザー／サービスプリンシパルですべての OData／SOAP 要求を送る対話型クライアントアプリケーションでは、<strong>ユーザー単位の操作上限に急速に到達します</strong>。ワークロードを小さなバッチに分割し、複数のユーザーまたはサービスプリンシパルにラウンドロビンで分散させることで、この状況を防ぎスループットを維持・向上できます。」<br>
+また「スループット最適化のため、SOAP ではなく API または OData を使用してください。<strong>SOAP のスループットは今後引き下げられ、将来的に非推奨化されます</strong>」とも記載されています。
+</div>
+</section>
+
+<section id="p12">
+<h2 class="ch">第12章　ALM（ソリューション・環境戦略）</h2>
+
+<h3>12-1. Dataverse データベースが ALM の前提</h3>
+<div class="danger">
+公式ドキュメントは「Power Platform の機能とツールで ALM を管理するには、<strong>ALM に参加するすべての環境に Dataverse データベースが含まれている必要がある</strong>」と明記しています。Dynamics 365 を配置する環境は当然 Dataverse を持ちますが、<strong>連携する周辺環境（統合用、開発用）も Dataverse を持たせる必要がある</strong>点が設計上の制約になります。
+</div>
+
+<h3>12-2. ALM の構成要素</h3>
+<table>
+<tr><th style="width:24%">要素</th><th>内容</th></tr>
+<tr><td>ソリューション</td><td>ALM を実装する仕組み。エクスポート／インポートによって環境間でコンポーネントを配布する。テーブル、列、キャンバスアプリ、モデル駆動型アプリ、Power Automate フロー、エージェント、グラフ、プラグインなど、ソリューションに含められるものはすべてコンポーネント</td></tr>
+<tr><td>Dataverse</td><td>ソリューションと<strong>製品内デプロイメントパイプライン</strong>を含む全アーティファクトを格納する</td></tr>
+<tr><td>ソース管理</td><td>コンポーネントの格納と共同作業における信頼できる情報源とすべき</td></tr>
+<tr><td>CI/CD プラットフォーム</td><td>Azure DevOps など。ビルド・テスト・デプロイの自動化。製品内パイプラインと併用できる</td></tr>
+</table>
+
+<h3>12-3. Dataverse 系と finance and operations 系で ALM が異なる</h3>
+<table>
+<tr><th style="width:24%">対象</th><th>ALM の手段</th></tr>
+<tr><td>Dataverse 系 Dynamics 365</td><td>Dataverse ソリューション（管理／非管理）、Power Platform パイプライン（マネージド環境の機能）、Azure DevOps</td></tr>
+<tr><td>finance and operations 系</td><td>Visual Studio ＋ X++ 開発者ツール、Azure DevOps。統合環境では<strong>ソフトウェアパッケージを Azure DevOps に格納し Dataverse へ直接インポート</strong>する（LCS の Asset library は PPAC に実装されていない）。ビルドは <strong>Azure DevOps の Microsoft ホステッドエージェント</strong>を使う</td></tr>
+<tr><td>Business Central</td><td>AL 拡張機能。Extension Management ページからの「Upload Extension」はグローバルスコープで発行され環境の更新・移動時も保持されるが、<strong>VS Code や Designer から発行したアプリはサービスノードのスコープで発行され、サンドボックスのアップグレード時に削除される</strong>（データは保持されるので再発行・再インストールで復旧）</td></tr>
+</table>
+
+<h3>12-4. セキュリティ構成のうちソリューションで移動できるもの</h3>
+<table>
+<tr><th style="width:36%">対象</th><th>ソリューションでの移動</th></tr>
+<tr><td>セキュリティロール</td><td><strong>可能</strong></td></tr>
+<tr><td>列セキュリティプロファイル</td><td><strong>可能</strong></td></tr>
+<tr><td>事業部門（Business Unit）</td><td><strong>不可</strong>。各環境で個別に作成・管理する</td></tr>
+<tr><td>チーム（Team）</td><td><strong>不可</strong>。各環境で個別に作成・管理する</td></tr>
+<tr><td>ユーザーのロール・チーム割り当て</td><td><strong>不可</strong>。各環境で個別に実施する</td></tr>
+<tr><td>データ保持ポリシー</td><td><strong>可能</strong>（Data Life Cycle Config）。ただし<strong>保持済みデータ自体は移動できない</strong>。ソリューションインポートで長期保持を有効化しても関連する子テーブルは自動有効化されない</td></tr>
+</table>
+
+<h3>12-5. 環境コピー時に壊れやすいポイント</h3>
+<div class="warn">
+<strong>Owning Business Unit 列</strong>：環境間でデータを同期するジョブのスキーマに Owning Business Unit が含まれる場合、ターゲット環境に同じ値が存在しないと<strong>外部キー制約違反でジョブが失敗</strong>します。ソースから列を除外するか、値をターゲットの事業部門に合わせる必要があります。Power BI などの外部リソースへコピーする場合も、受け取れるかどうかで列の選択・除外を判断します。
+</div>
+
+<h3>12-6. テスト自動化に関する廃止予定</h3>
+<p><strong>Test Engine は 2026 年 4 月にドキュメントと GitHub リポジトリの保守が停止</strong>されます。代替は <strong>Power Platform Playwright サンプル</strong>で、Microsoft 社内のテスト実務に合わせるとともに Power Fx の制約を回避できるとされています。Dynamics 365 環境の自動テスト戦略は Playwright への移行を前提に設計します。</p>
+</section>
+
+<section id="p13">
+<h2 class="ch">第13章　データ連携（dual-write／仮想テーブル／Synapse Link）</h2>
+
+<h3>13-1. dual-write が Dataverse スキーマに与える変更</h3>
+<p>dual-write は Dataverse 上に<strong>2 つのマーケットプレースソリューション</strong>としてインストールされ、テーブルスキーマ・プラグイン・ワークフローを ERP 規模にスケールするよう拡張します。Power Platform 側の設計者が把握しておくべき変更は次のとおりです。</p>
+<ul>
+<li><strong>company</strong> と <strong>party</strong> という概念が Dataverse に追加される。Sales／Marketing／Customer Service／Field Service など Dataverse 上のアプリが finance and operations とシームレスに連携するために必要。</li>
+<li>活動とメモが統合・拡張され、<strong>C1（システム利用者）と C2（システムの顧客）の両方</strong>をサポートする。</li>
+<li>通貨データ型の小数桁を <strong>10 桁</strong>まで拡張できる（<strong>オプトイン</strong>）。有効化するとメタデータ層で既存行が自動変換され、通貨値が money データではなく <strong>decimal データ</strong>になる。小数 4 桁を超える精度が不要な組織は有効化しない。</li>
+<li><strong>Date effectivity</strong> が Dataverse に追加され、同一テーブルで過去・現在・未来のデータをサポートする。</li>
+<li>製品の<strong>単位変換</strong>が製品・見積・受注・請求書でサポートされる。</li>
+</ul>
+<p>公式ドキュメントは「これらの変更計画を理解しておけば、設計・開発のやり直しを避けられる」と明記しており、Dataverse 側のスキーマ設計を始める前に dual-write の導入有無を確定させることが推奨されます。</p>
+
+<h3>13-2. dual-write とライセンスの関係</h3>
+<p>dual-write の有効化そのものに専用ライセンスは不要で、<strong>非制限テーブルに対して構成する場合も追加ライセンスは不要</strong>です。ただし<strong>制限テーブルに対して dual-write を構成した場合、Dynamics 365 側の更新が当該制限テーブルの更新を引き起こすユーザーは適切にライセンスされている必要があります</strong>。公式の例は「Finance のユーザーが dual-write で Invoice Process（Dataverse の制限テーブル）を統合する場合、それらのユーザーは適切にライセンスされている必要がある」です。</p>
+
+<h3>13-3. finance and operations 仮想テーブルと AOS 負荷</h3>
+<div class="danger">
+エラスティックコンピュートの公式ドキュメントは「<strong>Dataverse の仮想テーブル経由で finance and operations アプリへ向かう大量のトラフィックは、要求上限とは別の機構であるにもかかわらず、負荷対応のためのエラスティックスケールアップを引き起こしうる</strong>」と明記しています。<br>
+Power Apps／Power Automate から finance and operations の仮想テーブルを大量に参照する設計は、<strong>Dataverse 側の API 上限だけでなく、finance and operations 側の計算資源（AOS 台数、ひいては必要 PPR）にも影響します</strong>。
+</div>
+<p>統合環境の ERP テンプレートには「Finance and Operations Virtual Entity（MicrosoftOperationsVEAnchor）」が標準で含まれ、Dual-write core solution と Dual-write Application Core Solutions も同時に導入されます。</p>
+
+<h3>13-4. Azure Synapse Link for Dataverse</h3>
+<table>
+<tr><th style="width:26%">項目</th><th>内容</th></tr>
+<tr><td>出力先</td><td>Azure Synapse Analytics および Azure Data Lake Storage Gen2</td></tr>
+<tr><td>データ形式</td><td>Common Data Model 形式。アプリ・展開をまたいだセマンティックの一貫性を提供</td></tr>
+<tr><td>対象テーブル</td><td>標準テーブルとカスタムテーブルの両方。CUD（作成・更新・削除）トランザクションを複製</td></tr>
+<tr><td>同期方式</td><td><strong>プッシュ型</strong>。データ・メタデータの変更が自動的に反映され、<strong>更新間隔の設定は不要</strong></td></tr>
+<tr><td>差分検出</td><td>Dataverse の<strong>変更追跡（change tracking）属性</strong>を利用</td></tr>
+<tr><td>削除の扱い</td><td>Dataverse で行を削除すると、その削除がリンク先にも複製される</td></tr>
+<tr><td>旧称</td><td>Export to data lake（2021 年 5 月に改称）</td></tr>
+</table>
+</section>
+
+<section id="p14">
+<h2 class="ch">第14章　セキュリティとガバナンス</h2>
+
+<h3>14-1. Dataverse のセキュリティモデルが Dynamics 365 のセキュリティモデル</h3>
+<p>Dynamics 365 の customer engagement 系アプリのセキュリティは、Dataverse のセキュリティモデルそのものです。Power Platform 管理者は次の構成要素を理解しておく必要があります。</p>
+<ul>
+<li><strong>権限はすべて加算的</strong>で、最も広い権限が有効になる。組織レベルの読み取りを一度与えると、特定の 1 レコードだけを隠すことはできない。</li>
+<li>セキュリティロール、事業部門、チーム（所有チーム／アクセスチーム）、レコード共有、列レベルセキュリティの 5 要素で構成される。</li>
+<li>テーブルの標準特権は <strong>Create／Read／Write／Delete／Append／Append To／Assign／Share</strong> の 8 種類。ユーザー／チーム所有レコードでは「組織／事業部門／事業部門と子事業部門／自分のみ」の 4 段階でアクセスレベルを設定する。</li>
+<li>レコード所有区分（組織所有 と ユーザー／チーム所有）は<strong>テーブル作成時に決定し後から変更できない</strong>。</li>
+<li>公式ドキュメントは「権限で行き詰まってアクセスを過剰に付与してしまうのが最もよくある管理上の誤り」と警告している。</li>
+</ul>
+
+<h3>14-2. モダン事業部門（マトリクス型）の有効化に伴うリスク</h3>
+<div class="danger">
+<strong>有効化前にすべてのカスタマイズを公開（publish）する必要があります。</strong>未公開テーブルが機能しない場合は <code>RecomputeOwnershipAcrossBusinessUnits</code> を true に設定します。この設定を true にするとシステムがロックされ、再計算に<strong>最大 5 分</strong>かかります。<br>
+さらに重要なのは<strong>戻せないこと</strong>です。「Record ownership across business units」機能をオフにするか <code>RecomputeOwnershipAcrossBusinessUnits</code> を false にすると、<strong>Owning Business Unit 列を設定・更新できなくなり、所有者の事業部門と異なる全レコードが所有者の事業部門に更新されます</strong>。
+</div>
+
+<h3>14-3. Entra セキュリティグループを使った統制</h3>
+<p>推奨構成は次のとおりです。</p>
+<ol>
+<li>事業部門ごとに Microsoft Entra セキュリティグループを作成する</li>
+<li>各 Entra セキュリティグループに対応する Dataverse グループチームを作成する</li>
+<li>各グループチームに、その事業部門のセキュリティロールを割り当てる</li>
+<li>ユーザーを該当の Entra セキュリティグループに追加する（アプリとリソース／データへ即座にアクセスできる）</li>
+</ol>
+<p>ユーザーとグループチームがルート事業部門にあっても問題ありません。セキュリティロールが割り当てられた事業部門のデータにのみアクセスできます。マトリクス型では、複数の事業部門に対応する複数の Entra セキュリティグループにユーザーを追加します。</p>
+
+<h3>14-4. 監査に関する廃止予定（統制への影響）</h3>
+<div class="danger">
+<strong>2026 年 5 月に、Microsoft Purview へ送られる Dataverse 監査イベントから「変更前後のフィールド値」が除外されます</strong>（メタデータは残る）。これにより次の影響が生じます。<br>
+・変更前後の値に依存する監視・アラートソリューションが動作しなくなる<br>
+・異常検知ルールが失敗する<br>
+・カスタムコンプライアンスチェックが停止する<br>
+対応は、<strong>Dataverse の監査 API と監査テーブルから直接詳細な監査情報を取得する方式へ変更</strong>し、フィールドレベルの変更については Dataverse を信頼できる情報源として扱うことです。
+</div>
+<p>なお Dataverse の監査テーブル（AuditBase）は <strong>Log 容量</strong>に計上され、<strong>長期保持（Long term retention）の対象外</strong>です（エラスティックテーブルも対象外）。</p>
+
+<h3>14-5. 暗号化キー管理の移行</h3>
+<table>
+<tr><th style="width:26%">項目</th><th>内容</th></tr>
+<tr><td>BYOK Dataverse サービスの提供終了</td><td><strong>2026 年 1 月 6 日</strong>。以降、環境は Microsoft 管理キーに戻る</td></tr>
+<tr><td>本番への新規適用停止</td><td><strong>2025 年 6 月 1 日</strong></td></tr>
+<tr><td>移行先</td><td>Customer-Managed Keys（CMK）。機能性の向上、対応データソースの拡大、パフォーマンス改善が利点とされる</td></tr>
+<tr><td>CMK の前提条件</td><td><strong>マネージド環境</strong>であること、かつ環境のユーザーが Microsoft 365／Office 365 A5／E5／G5、Microsoft 365 A5／E5／F5／G5 Compliance、Microsoft 365 F5 Security &amp; Compliance、Microsoft 365 E5／F5／G5 Information Protection and Governance のいずれかを持つこと</td></tr>
+</table>
+
+<h3>14-6. データ所在地の統制ポイント</h3>
+<p>Dynamics 365／Power Platform の顧客データはマクロリージョンジオグラフィ内に保存されますが、次の要素はジオ外に出る可能性があります。Power Platform 側の統制設計で説明が必要になる論点です。</p>
+<ul>
+<li>管理センターポータル（アプリケーション名・説明・ロゴをグローバルに保存）</li>
+<li>Microsoft Entra ID、Azure 多要素認証</li>
+<li>CDN（世界中のエッジロケーションにキャッシュ）</li>
+<li><strong>Dataverse のテーブル名と列名</strong>（サポート・トラブルシューティングのためグローバルに複製。<strong>テーブル内のコンテンツはジオ内に留まる</strong>）</li>
+<li>プレビュー・ベータ・プレリリースサービス（通常は米国、場合によりグローバル）</li>
+<li>Machine Learning Cognitive Services（製品レコメンデーション、需要予測等。利用は任意）</li>
+<li><strong>Power Apps／Power Automate</strong>（Dynamics 365 に接続した場合、これらのサービスが展開されている場所へデータが送出される場合がある）</li>
+<li><strong>Lifecycle Services</strong>（コード／メタデータ／データパッケージ、BPM とタスクガイド、使用状況・診断ログ、サポート要求関連コンテンツを<strong>米国</strong>に保存）</li>
+<li>Azure DevOps（顧客がカスタムコード・メタデータ・データアセットの保存場所を選択する）</li>
+</ul>
+</section>
+
+<section id="p15">
+<h2 class="ch">第15章　長期保持とストレージ最適化</h2>
+
+<h3>15-1. Dataverse 長期保持の前提条件</h3>
+<div class="danger">
+<strong>保持ポリシーが存在する Power Platform 環境はマネージド環境でなければなりません。</strong>公式ドキュメントは「<strong>Dynamics 365 の顧客も、環境がまだマネージド環境でない場合はアップグレードが必要</strong>」と明記しています。条件を満たさない顧客はポリシーを作成できますが、<strong>ポリシーは無効状態のまま</strong>になります。
+</div>
+
+<h3>15-2. 仕様</h3>
+<table>
+<tr><th style="width:28%">項目</th><th>内容</th></tr>
+<tr><td>データの移動先</td><td>Dataverse 内の長期保持ストア。<strong>データは Dataverse の外へは出ない</strong>。Microsoft Entra ID に裏付けられた Dataverse セキュリティで常に保護される</td></tr>
+<tr><td>不可逆性</td><td><strong>保持後のデータはライブ（アクティブ）状態に戻せない</strong></td></tr>
+<tr><td>読み取り手段</td><td>アプリ内の Advanced Find、Power Automate クラウドフロー、Dataverse OData API</td></tr>
+<tr><td>対象</td><td>Dataverse の標準テーブル（システムテーブルを除く）、カスタムテーブル、添付ファイル・画像</td></tr>
+<tr><td>非対象</td><td><strong>監査テーブルとエラスティックテーブル</strong></td></tr>
+<tr><td>親子関係</td><td>親ルートテーブルで長期保持を有効化すると、すべての子テーブルと関連する添付・画像も有効化される。ただし<strong>ソリューションインポート経由の有効化では子テーブルが自動有効化されない</strong></td></tr>
+<tr><td>既存ロジックの実行</td><td>ポリシー実行時、既存の削除アクションのカスケードリレーションシップとプラグインがすべて実行される。retain アクションでカスタム動作をトリガーすることもできる（retain 用のカスタムプラグインを記述可能）</td></tr>
+<tr><td>API 消費</td><td>ポリシー実行時の API 要求は<strong>既存の Power Platform リクエスト枠を消費</strong>する</td></tr>
+<tr><td>圧縮効果</td><td>平均 50% 前後のデータベース容量削減。データの性質により 50% を上回る／下回る場合がある。<strong>数百 GB 規模で効果が顕著</strong></td></tr>
+<tr><td>ファイル・画像</td><td><strong>容量削減の対象外</strong>。まれにわずかな削減が生じる程度</td></tr>
+<tr><td>所要時間</td><td>ポリシー実行に <strong>72〜96 時間</strong>、容量レポートへの反映にさらに <strong>24 時間</strong>。本番環境で削減が完全に反映されるまで数日〜1 週間、非本番環境では最大 2 週間</td></tr>
+<tr><td>レポート表示</td><td>有効化したテーブルは「Case」「Case-Retained」のように 2 行で表示される（Case テーブルには Dynamics 365 Customer Service などのアプリが必要）。<strong>Log 容量レポートは現時点で提供されていない</strong></td></tr>
+<tr><td>ソリューション対応</td><td>保持ポリシーは <strong>Data Life Cycle Config</strong>（旧 RetentionConfig）としてソリューションに追加できる。1 つのソリューションに複数のポリシーを追加可能。アーカイブポリシーと削除ポリシーの両方をサポート。<strong>保持済みデータ自体は移動できない</strong></td></tr>
+</table>
+
+<h3>15-3. Dataverse ストレージアドバイザー（プレビュー）</h3>
+<p>テーブル単位のストレージ消費を分析し、削減できるデータを推奨します。［Licensing］＞［Dataverse］の容量ビューに直接表示され、次の体験が追加されます。</p>
+<ul>
+<li><strong>ストレージ推奨バナー</strong>：回収可能な容量の見積りを表示</li>
+<li><strong>Clean up 列</strong>：「Consumption per table」グリッドにテーブルごとの推奨削減量を表示。環境一覧にも Cleanup 値が表示され環境間で比較できる</li>
+<li><strong>Free up storage space セクション</strong>：テーブル単位のクリーンアップ推奨を一覧表示。対象レコードをプレビューできる。実行すると<strong>レコードは長期保持へ移動</strong>し、監査・コンプライアンス用途に残したまま Dataverse のアクティブ容量を解放する</li>
+</ul>
+<p>推奨から取れるアクションは、(1) アーカイブポリシー（長期保持）の作成、(2) 一括削除、(3) 環境の容量割り当ての調整 の 3 つです。</p>
+
+<h3>15-4. その他の容量削減手段</h3>
+<ul>
+<li>不要な環境の削除（Trial／Preview／Support／Developer／Teams 環境は容量にカウントされない）</li>
+<li>Dataverse 検索の見直し（DataverseSearch テーブルは Dataverse データベース容量レートで課金される）。ただし<strong>検索をオフにすると全ての生成 AI 体験が制限または使用不能になるため、公式は「オフにしないこと」を推奨</strong>している</li>
+<li>Quick Find のカスタム設定の見直し（インデックスサイズを増やす要因。不要な列・テーブルの除外、複数行テキスト列の除外）</li>
+</ul>
+</section>
+
+<section id="p16">
+<h2 class="ch">第16章　finance and operations の Power Platform 統合</h2>
+
+<h3>16-1. 管理基盤が Power Platform 管理センターへ統合された</h3>
+<table>
+<tr><th style="width:24%">日付</th><th>内容</th></tr>
+<tr><td>2026 年 1 月</td><td>LCS プロジェクト作成凍結に向けたコードフリーズ</td></tr>
+<tr><td><strong>2026 年 2 月 16 日</strong></td><td><strong>Finance／Supply Chain Management／Project Operations の新規顧客について、LCS での新規クラウド実装プロジェクト作成が凍結</strong>。新規顧客は Power Platform 管理センターで環境とプロジェクトを管理する</td></tr>
+<tr><td>2026 年半ば</td><td>既存 LCS 顧客向けのセルフサービス移行ツールのプレビュー</td></tr>
+</table>
+<p>影響を受けないのは、既存の稼働中 LCS プロジェクト、<strong>Dynamics 365 Commerce</strong>（引き続き LCS でプロジェクト作成）、AX 2012 アップグレードプロジェクト、オンプレミス実装、テナント間移行です。業務上の必要があれば例外申請フォーム（aka.ms/LCSProjectCreationException）で個別審査を受けられます。</p>
+
+<h3>16-2. Power Platform 側から見た finance and operations 環境</h3>
+<ul>
+<li>finance and operations アプリは、<strong>他の Dynamics 365 アプリと同じ振る舞い</strong>で Power Platform 管理センターに現れる。新規環境作成時と既存環境へのインストール時の両方で選択できる。</li>
+<li>環境は <strong>2 つのランタイム URL</strong>（Environment URL と Finance and Operations URL）を持つ。</li>
+<li>環境作成時のテンプレート一覧は、<strong>環境を作成する管理者に割り当てられたライセンスに応じて動的に変化</strong>する。</li>
+<li>既存環境に「Dynamics 365 Finance and Operations Provisioning App」をインストールする方法では、<strong>最新 GA 版以外のサポート対象バージョンを選択できる</strong>。</li>
+<li>環境数に厳密な上限はなく、<strong>Operations と Dataverse のデータベース容量が両方 1 GB 以上空いていれば</strong>追加できる。</li>
+<li><strong>環境名は 20 文字以内</strong>（finance and operations ランタイム側の制約）。</li>
+</ul>
+
+<h3>16-3. PPR が計算容量を決める（Power Platform 設計者が最も注意すべき点）</h3>
+<table>
+<tr><th style="width:34%">項目</th><th>値</th></tr>
+<tr><td>AOS 1 インスタンスに必要な PPR</td><td><strong>650,000 PPR</strong></td></tr>
+<tr><td>環境あたりの最小 AOS</td><td>2（対話型 1＋バッチ 1）。PPR にかかわらず保証される</td></tr>
+<tr><td>環境あたりの最大 AOS</td><td>80（対話型 40＋バッチ 40）＝ 52,000,000 PPR 相当</td></tr>
+<tr><td>UDE（統合開発者環境）</td><td>最小・最大とも 1 AOS。スケーリングなし（Visual Studio デバッガーの制約）</td></tr>
+<tr><td>換算式</td><td><code>AOS = max(2, min(80, floor(PPR ÷ 650,000)))</code></td></tr>
+<tr><td>PPR の累積源</td><td>テナント基本 500,000 ＋ ユーザーライセンス 1 本あたり 5,000 ＋ アドオンパック 1 本あたり 50,000</td></tr>
+</table>
+<div class="danger">
+<strong>Power Apps Premium や Dynamics 365 customer engagement アプリのライセンスも PPR を累積し、同じテナントプールに入ります。</strong>つまり Power Platform 側のライセンス購入判断が、finance and operations の計算資源にも影響します。逆に、finance and operations のサイジングのために購入した PPR アドオンは、Power Platform 側の要求上限も引き上げます。
+</div>
+<p>公式の例示：20 ライセンス（600,000 PPR）の顧客が AOS を 4 台にしたい場合、50,000 PPR のアドオンパックを <strong>40 パック（2,000,000 PPR）</strong>購入して合計 2,600,000 PPR にする必要があります。AOS 台数は<strong>現在および将来作成するすべての環境</strong>に対する最大許容値として適用され、環境数は利用可能なストレージ容量で制限されます。</p>
+
+<h3>16-4. Power Platform 管理センターに実装されていない LCS 機能</h3>
+<table>
+<tr><th style="width:28%">LCS の機能</th><th>代替手段</th></tr>
+<tr><td>Methodology</td><td>Dynamics Implementation ポータルまたは Azure DevOps</td></tr>
+<tr><td>プロジェクト設定とユーザー</td><td>Dynamics Implementation ポータル</td></tr>
+<tr><td>組織ユーザー</td><td>Microsoft 365 管理センター</td></tr>
+<tr><td>翻訳サービス</td><td>Dynamics translation connector</td></tr>
+<tr><td>Asset library</td><td>Azure DevOps にパッケージを格納し Dataverse へ直接インポート。<strong>オフライン用のデータベースバックアップは提供されない</strong></td></tr>
+<tr><td>ソリューション管理</td><td>Microsoft Marketplace</td></tr>
+<tr><td>ビルド環境</td><td>Azure DevOps の Microsoft ホステッドエージェント</td></tr>
+<tr><td>Alert service</td><td>サポートチケットの作成</td></tr>
+<tr><td>Business process modeler</td><td>Business process catalog</td></tr>
+<tr><td>Task recorder</td><td>ファイルをローカルに保存</td></tr>
+</table>
+
+<h3>16-5. 容量の統合管理</h3>
+<p>Power Platform 管理センターの［Licensing］＞［Dataverse］では、Dataverse と Operations の容量が次の粒度で表示されます。</p>
+<ul>
+<li>Dataverse – Database／Operations – Database／Dataverse – File／Operations – File／Dataverse – Log の 5 系統で日次推移を確認できる</li>
+<li><strong>Database 特典は Dataverse と Operations の使用量を合算</strong>してカバーする。<strong>File 特典も同様に合算</strong>。<strong>Log 特典は Dataverse のみ</strong></li>
+<li>「See Dataverse capacity per license」で、基本容量とユーザーライセンス累積の内訳を確認できる</li>
+</ul>
+<p>Operations 側の詳細は［Licensing］＞［Capacity add-ons］＞［Finance and Operations］タブで環境レベルに表示され、環境の「finance and operations データベース使用量」からテーブル単位のドリルダウン（グラフ表示、CSV エクスポート）が可能です。</p>
+<div class="warn">
+finance and operations 容量レポートに<strong>反映されていないライセンス</strong>：Dynamics AX (Online) ライセンス、中国固有ライセンス、<strong>Operations Sandbox Tier 4／Tier 5 のユーザーライセンス増分容量</strong>（Tier 4／5 はフルユーザーライセンス 1 本あたり Operations DB／File が 128 MB ずつ追加される）。これらを保有している場合は、アカウントチームに問い合わせて全体像を確認する必要があります。
+</div>
+
+<h3>16-6. 開発体験の変化</h3>
+<p>従来のオールインワン開発 VM（SQL Server・AOS・Visual Studio・X++ ソースを 1 台に同梱）は廃止され、次の流れになります。</p>
+<ol>
+<li>Visual Studio がインストールされた PC に <strong>Power Platform および X++ の開発者ツール</strong>をダウンロードする</li>
+<li>プラットフォーム全体の機能にまたがるソリューションを構築する</li>
+<li>Power Platform 管理センターでプロビジョニングした<strong>サンドボックス環境</strong>に展開する</li>
+</ol>
+<p>製品データベースへの直接アクセスは<strong>開発者環境でのみ</strong>要求できます（「Request credentials to product database」）。</p>
+</section>
+
+<section id="p17">
+<h2 class="ch">第17章　管理・監視・レポート</h2>
+
+<h3>17-1. 容量の可視化</h3>
+<table>
+<tr><th style="width:30%">画面</th><th>確認できる内容</th></tr>
+<tr><td>［Licensing］＞［Capacity add-ons］＞［Summary］</td><td>テナントレベルのストレージ使用量、ソース別（組織既定／ユーザーライセンス／追加ストレージ／合計）、環境別の上位使用量、アドオンの内訳。<strong>表示にはテナント管理者／Power Platform 管理者／Dynamics 365 管理者のいずれかが必要</strong></td></tr>
+<tr><td>［Capacity add-ons］＞［Dataverse］</td><td>環境レベルの使用量。Excel CSV でダウンロード可能。詳細ボタンで DB／File／Log の実使用量と上位テーブルの推移を表示</td></tr>
+<tr><td>［Capacity add-ons］＞［Microsoft Teams］／［Trial］</td><td>Teams 環境・試用環境の使用量（組織の Dataverse 使用量には計上されない）</td></tr>
+<tr><td>［Capacity add-ons］＞［Finance and Operations］</td><td>finance and operations 環境の容量とテーブル単位のドリルダウン</td></tr>
+<tr><td>［Licensing］＞［Dataverse］</td><td>storage type 別の使用量（前払い特典・合計消費・予約容量・従量課金使用量）、上位使用環境、環境単位・テーブル単位の消費と 3 か月分の日次推移</td></tr>
+</table>
+<div class="warn">
+<strong>2023 年 4 月に［Summary］タブを閲覧できるロールが変更されました。</strong>現在はテナント管理者、Power Platform 管理者、Dynamics 365 管理者のみが閲覧でき、<strong>環境管理者は［Dataverse］タブへリダイレクトされます</strong>。<br>
+既定環境の一覧表示では、<strong>含有容量を超えた分のみ</strong>が表示されます。実消費を見るには詳細ボタンを使います。
+</div>
+
+<h3>17-2. PPR 使用状況レポート（プレビュー）</h3>
+<p>［Licensing］＞［Capacity add-ons］＞［Summary］＞［Add-ons］＞［Download reports］から「Microsoft Power Platform requests」レポートを次の 3 スコープで CSV 出力できます。</p>
+<table>
+<tr><th style="width:24%">スコープ</th><th>主な列</th></tr>
+<tr><td>Licensed User</td><td>Environment ID／Name、Caller ID（Active Directory ID に対応）、Caller Type（User）、Usage Datetime（UTC）、Entitled quantity、Total consumed quantity、Power Automate Requests</td></tr>
+<tr><td>Non-licensed User</td><td>テナントの非ライセンス PPR 特典合計、Environment ID／Name、Caller ID、Caller Type（System／Non-Interactive／Application）、Resource Type、Resource ID、Meter Category／Subcategory、Usage Datetime、Consumed Quantity</td></tr>
+<tr><td>Per Flow Licensed Flows</td><td>Environment ID／Name、Environment Region（プレビュー中は利用不可）、Caller ID（フロー ID）、Caller Type（Flow）、Usage Datetime、Entitled Quantity、Consumed Quantity</td></tr>
+</table>
+<p><strong>現時点で対象は Power Automate の API 要求のみ</strong>で、Dataverse／Copilot Studio／Power Apps の要求は含まれていません。アドオンレポートは 30 日で期限切れになります。</p>
+
+<h3>17-3. インベントリレポート</h3>
+<p>Power Platform 管理センターの Power Apps インベントリレポートと Power Automate インベントリレポートで、<strong>特定のコネクタを使っているアプリ・フローを特定</strong>できます。Premium コネクタ（Dynamics 365、finance and operations、Business Central を含む）への移行対応や、ライセンス執行への備えに利用します。</p>
+
+<h3>17-4. 自動クレーム（auto-claim）ポリシー</h3>
+<p>Microsoft 365 管理センターで Power Apps／Power Automate のライセンス自動割り当てポリシーを設定できます。<strong>マネージド環境では auto-claim ポリシーが既定で有効</strong>であり、2025 年 1 月からは延長移行期間の対象だった全顧客についても有効化されました。</p>
+
+<h3>17-5. 容量に関する通知</h3>
+<ul>
+<li>いずれかの容量種別の残が <strong>15% 未満</strong>で 1 回目、<strong>5% 未満</strong>で「管理操作に影響が出る可能性がある」旨の 2 回目、超過時に 3 回目の通知。</li>
+<li>テナント管理者・Power Platform 管理者・Dynamics 365 管理者に<strong>週次</strong>で送付され、<strong>オプトアウトや委任はできない</strong>。</li>
+<li>3 つのしきい値をすべて超えている場合、メール通知は届かなくなる。</li>
+<li>Dataverse 専用テナントでは、残 15% 未満または超過時に Power Platform 管理センター／Power Apps／Power Automate／Power Pages／Dynamics 365 アプリに<strong>バナー</strong>が表示される。閉じても 7 日後に再表示（モデル駆動型アプリでは画面更新のたびに再表示）。テナント管理者とシステム管理者に表示される。</li>
+<li>環境に事前割り当てした容量については、<strong>85% 超過でソフト執行のメール通知</strong>が Power Platform 管理者と環境管理者に送られる。</li>
+</ul>
+</section>
+
+<section id="p18">
+<h2 class="ch">第18章　設計時の注意点と未確認事項</h2>
+
+<h3>18-1. Power Platform 観点で押さえるべき「落とし穴」</h3>
+<table>
+<tr><th style="width:30%">論点</th><th>内容</th></tr>
+<tr><td>同一環境・同一コンテキスト</td><td>Dynamics 365 に同梱される Power Apps／Power Automate 使用権は、<strong>ライセンスされた Dynamics 365 アプリと同一環境内、かつそのコンテキスト内</strong>に限定される。コンテキスト外のフローにはフル Power Automate ライセンスが必要</td></tr>
+<tr><td>Power Apps 使用権を持たない 5 ライセンス</td><td>Business Central Team Members、Customer Service Professional、Operations – Activity、Sales Professional、Dynamics 365 Team Members。これらのユーザーにキャンバスアプリを使わせる設計は成立しない</td></tr>
+<tr><td>Power Pages 使用権の分岐</td><td>Enterprise／Premium アプリのみが使用権を持つ。Team Members、Operations – Activity、Professional 系、HR Self Service、BC Team Members は<strong>いずれも使用権なし</strong></td></tr>
+<tr><td>Attach ライセンスの扱い</td><td>PPR 上限も容量特典も付与されない（Customer Insights を除く）。Base のみが特典を持つ</td></tr>
+<tr><td>リアルタイムワークフローの追加</td><td>既存テーブルにプラグイン／リアルタイムワークフローを追加すると、<strong>展開済みアプリの利用者のライセンス要件が変わる可能性がある</strong></td></tr>
+<tr><td>制限テーブルと dual-write</td><td>制限テーブルに dual-write を構成すると、更新を引き起こす finance and operations 側のユーザーにも Dynamics 365 ライセンスが必要になる</td></tr>
+<tr><td>仮想テーブル経由の負荷</td><td>Dataverse 仮想テーブル経由の大量トラフィックは、finance and operations の <strong>AOS スケールアップ</strong>を引き起こしうる</td></tr>
+<tr><td>長期保持のマネージド環境要件</td><td>Dynamics 365 顧客でも、環境がマネージド環境でなければポリシーは無効のまま。容量削減計画の前提条件になる</td></tr>
+<tr><td>モダン事業部門の不可逆性</td><td>オフに戻すと、所有者の事業部門と異なる全レコードが所有者の事業部門に更新される</td></tr>
+<tr><td>Owning Business Unit と環境コピー</td><td>同期ジョブのスキーマに含まれると外部キー制約違反でジョブが失敗する</td></tr>
+<tr><td>既定環境の位置づけ</td><td>バックアップの保証がなく、ライセンスを持つ全ユーザーが Maker ロールを持つ。Dynamics 365 の本番配置先にすべきではない</td></tr>
+<tr><td>Developer 環境の非対応</td><td>Power Platform の Developer 環境種別は<strong>いかなる Dynamics 365 ワークロードもサポートしない</strong>。UDE とは別物</td></tr>
+<tr><td>Business Central リンクの排他性</td><td>同一 Azure Geo・同一種別で 1 対 1。リンク中は Power Platform 環境側のライフサイクル操作が制限され、BC 環境は削除できない</td></tr>
+<tr><td>Purview 監査からの値削除</td><td>2026 年 5 月以降、変更前後の値に依存する監視・アラート・異常検知・コンプライアンスチェックが動作しなくなる</td></tr>
+<tr><td>BYOK 終了</td><td>2026 年 1 月 6 日に提供終了。CMK への移行にはマネージド環境と特定の Microsoft 365 サブスクリプションが必要</td></tr>
+</table>
+
+<h3>18-2. 公式ドキュメント間の不一致（設計前に実測すべき項目）</h3>
+<table>
+<tr><th style="width:32%">項目</th><th>不一致の内容</th></tr>
+<tr><td>Power Apps Premium の Dataverse DB 既定容量</td><td>Power Platform ライセンスガイド 2026 年 9 月版の表は <strong>20 GB</strong>、同ガイド本文の計算例は <strong>10 GB</strong>。同一ドキュメント内で併存</td></tr>
+<tr><td>Dynamics 365 Customer Service の Dataverse 容量</td><td>Customer Service の「Service quotas」ページはテナント基本 <strong>32 GB</strong>（10／20／2 GB）、ライセンス 1 本あたり <strong>2.25 GB</strong>。Dynamics 365 ライセンスガイド 2026 年 3 月版は <strong>30 GB／40 GB／2 GB</strong>、累積 250 MB／2 GB。ライセンスガイドの方が新しい</td></tr>
+<tr><td>Sales Premium の Dataverse File 既定容量</td><td>ライセンスガイドの印字は「<strong>60 MB</strong>」。同表の Customer Insights は 60 GB であり、単位の誤記の可能性が高い</td></tr>
+<tr><td>リリースウェーブ体制</td><td>Dynamics 365 の「リリーススケジュールとアーリーアクセス」ページ（2026 年 2 月 4 日更新）は現在も年 2 回のウェーブ体制を説明。リリースプランハブ（2026 年 8 月 27 日更新）は「2026 年 9 月以降リリースプランを公開しない」と告知しており整合しない</td></tr>
+</table>
+
+<h3>18-3. 本調査で確認できなかった事項</h3>
+<table>
+<tr><th style="width:36%">項目</th><th>状況</th></tr>
+<tr><td>Dataverse 環境あたりの最大カスタムテーブル数</td><td><span class="unconfirmed">未確認</span>。上限が存在することのみ公式に記載。環境の［Resources In Use］レガシー設定ページで実測する</td></tr>
+<tr><td>Dataverse テーブルあたりの最大列数</td><td><span class="unconfirmed">未確認</span>。1 行に格納できるデータ量の技術的制約に基づき、列の型ごとに消費量が異なるため数値は非公開</td></tr>
+<tr><td>プラグインのサンドボックス実行タイムアウト等</td><td><span class="unconfirmed">未確認</span>。該当する Learn ページが調査時点で HTTP 404 を返した</td></tr>
+<tr><td>Copilot Credits の 1 アクションあたり消費レート</td><td><span class="unconfirmed">未確認</span>。「タスクの複雑さに依存する」とのみ記載。Copilot Credits Guide および Copilot Studio ライセンスガイドで要確認</td></tr>
+<tr><td>Power Platform Request 使用状況レポートの GA 時期</td><td><span class="unconfirmed">未確認</span>。公式に「現時点で GA の ETA はない」と明記</td></tr>
+<tr><td>Power Automate 移行期間の終了時期</td><td><span class="unconfirmed">未確認</span>。レポート GA の後に終了し、さらに 6 か月の分析期間を経て執行開始、という条件のみが示されている</td></tr>
+<tr><td>Power Apps／Power Pages／Copilot Studio の日本円価格</td><td><span class="unconfirmed">未確認</span>。ライセンスガイドの価格はすべて USD ERP で変更の可能性あり</td></tr>
+<tr><td>Dataverse サービス保護制限の環境別実値</td><td><span class="unconfirmed">未確認</span>。公式に「上限は変更される可能性があり、環境によって異なる場合がある。示した数値は既定値で目安」と明記されている</td></tr>
+<tr><td>Power Pages の具体的な価格・パック単位</td><td><span class="unconfirmed">未確認</span>。本調査では容量の構造のみ確認した</td></tr>
+</table>
+
+<h3>18-4. 実装前に実測すべきチェックリスト</h3>
+<ol>
+<li>Power Platform 管理センター［ライセンス］＞［Dataverse］で、<strong>実際の既定容量と累積容量</strong>を確認する（ドキュメント間の不一致があるため）</li>
+<li>［Manage］＞［Environments］＞対象環境＞［Settings］＞［Resources］＞［All legacy settings］＞［Administration］＞［Resources In Use］で、<strong>テーブル数の使用率</strong>を確認する</li>
+<li>Power Platform API の <code>licensing/tenantCapacity</code> で、<strong>PPR 総量と AOS 換算値</strong>を確認する（finance and operations を使う場合）</li>
+<li>Power Apps／Power Automate のインベントリレポートで、<strong>Premium コネクタを使っているアプリ・フロー</strong>を棚卸しする</li>
+<li>対象環境が<strong>マネージド環境かどうか</strong>を確認する（長期保持、CMK、Lockbox、VNet、パイプラインの前提）</li>
+<li>Dynamics 365 ユーザーのライセンス種別を棚卸しし、<strong>Power Apps／Power Pages 使用権を持たない 5 ライセンス</strong>の該当者を特定する</li>
+<li>カスタムアプリが参照するテーブルに<strong>制限テーブル</strong>が含まれていないか、また<strong>プラグイン／リアルタイムワークフロー</strong>が追加されていないかを確認する</li>
+</ol>
+</section>
+
+<footer>Dynamics 365 技術仕様書（Power Platform 観点編）／ 調査基準日 2026年9月20日 ／ 出典は別冊「出典一覧表（Power Platform 観点編）」を参照</footer>
+</main>
+</body>
+</html>

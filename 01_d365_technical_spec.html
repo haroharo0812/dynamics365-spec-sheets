@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamics 365 技術仕様書</title>
+<style>
+:root{--ink:#1b1f23;--sub:#5a6672;--line:#d8dee4;--bg:#f6f8fa;--accent:#5b2d8e;--accent2:#117a5b;--warn:#8a5a00;--danger:#a3282f;}
+*{box-sizing:border-box;}
+body{margin:0;font-family:"Segoe UI","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink);background:var(--bg);line-height:1.85;font-size:15px;}
+header{background:linear-gradient(135deg,#3b1a63,#5b2d8e);color:#fff;padding:36px 24px;}
+header h1{margin:0 0 6px;font-size:25px;}
+header p{margin:0;font-size:13.5px;opacity:.9;}
+main{max-width:1140px;margin:0 auto;padding:24px 24px 90px;}
+nav.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 22px;margin-bottom:26px;}
+nav.toc h2{margin:0 0 10px;font-size:17px;color:var(--accent);}
+nav.toc ol{margin:0;padding-left:22px;columns:2;column-gap:32px;font-size:13.5px;}
+nav.toc a{color:var(--ink);text-decoration:none;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:24px 26px;margin-bottom:20px;}
+h2.ch{margin:0 0 14px;font-size:20px;color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:7px;}
+h3{font-size:16px;margin:22px 0 8px;color:#123;border-left:4px solid var(--accent2);padding-left:9px;}
+h4{font-size:14.5px;margin:16px 0 6px;color:#333;}
+p{margin:8px 0;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0 14px;}
+th,td{border:1px solid var(--line);padding:6px 9px;vertical-align:top;text-align:left;}
+th{background:#f1ecf7;font-weight:600;}
+tbody tr:nth-child(even){background:#fbfcfd;}
+code{background:#eef1f4;padding:1px 5px;border-radius:3px;font-size:12.5px;font-family:Consolas,monospace;}
+ul,ol{margin:8px 0 8px 20px;padding:0;}
+li{margin:3px 0;}
+.note{background:#f2eefa;border-left:4px solid var(--accent);padding:12px 16px;border-radius:0 6px 6px 0;margin:12px 0;font-size:13.5px;}
+.warn{background:#fff8e6;border-left:4px solid var(--warn);padding:12px 16px;border-radius:0 6px 6px 0;margin:12px 0;font-size:13.5px;}
+.danger{background:#fdeeee;border-left:4px solid var(--danger);padding:12px 16px;border-radius:0 6px 6px 0;margin:12px 0;font-size:13.5px;}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:#ece5f5;color:#4a2377;margin-left:6px;}
+.tag.pre{background:#fdf0dd;color:#8a5a00;}
+.tag.ga{background:#e3f4ec;color:#0f6b4d;}
+.unconfirmed{color:#a3282f;font-weight:600;}
+footer{text-align:center;color:var(--sub);font-size:12.5px;padding:24px;}
+a{color:var(--accent);}
+</style>
+</head>
+<body>
+<header>
+<h1>Dynamics 365 技術仕様書</h1>
+<p>全24章 ／ 調査基準日 2026年9月20日 ／ 出典は別冊「出典一覧表」に記載 ／ Power Platform 観点は別冊に分離</p>
+</header>
+<main>
+
+<nav class="toc">
+<h2>目次</h2>
+<ol>
+<li><a href="#ch1">Dynamics 365 の全体像とアプリケーション構成</a></li>
+<li><a href="#ch2">2つの技術基盤（Dataverse 系と finance and operations 系）</a></li>
+<li><a href="#ch3">ライセンス体系（Base + Attach モデル）</a></li>
+<li><a href="#ch4">追加ユーザー／デバイス／テナントライセンス</a></li>
+<li><a href="#ch5">容量（Dataverse／Operations／Business Central）</a></li>
+<li><a href="#ch6">Power Platform リクエスト（PPR）と 24 時間上限</a></li>
+<li><a href="#ch7">サービス保護制限（Dataverse API）</a></li>
+<li><a href="#ch8">環境（Power Platform 環境と統合環境 UPE／USE／UDE）</a></li>
+<li><a href="#ch9">finance and operations の管理基盤移行（LCS → PPAC）</a></li>
+<li><a href="#ch10">エラスティックコンピュート（AOS スケーリング）</a></li>
+<li><a href="#ch11">One Version サービス更新と版数ライフサイクル</a></li>
+<li><a href="#ch12">リリースサイクルの変更（リリースウェーブの終了）</a></li>
+<li><a href="#ch13">Dataverse のデータモデルとメタデータ</a></li>
+<li><a href="#ch14">セキュリティモデル（Dataverse 系）</a></li>
+<li><a href="#ch15">セキュリティモデル（finance and operations 系）</a></li>
+<li><a href="#ch16">制限テーブルとマルチプレキシング</a></li>
+<li><a href="#ch17">データ連携（dual-write／仮想テーブル／OData／Synapse Link）</a></li>
+<li><a href="#ch18">Sales／Customer Service／Contact Center</a></li>
+<li><a href="#ch19">Field Service</a></li>
+<li><a href="#ch20">Customer Insights</a></li>
+<li><a href="#ch21">Finance／SCM／Commerce／HR／Project Operations</a></li>
+<li><a href="#ch22">Business Central</a></li>
+<li><a href="#ch23">Copilot と Dynamics 365 エージェント</a></li>
+<li><a href="#ch24">データ所在地・廃止予定・未確認事項</a></li>
+</ol>
+</nav>
+
+<div class="note">
+<strong>本書の方針</strong><br>
+記載値はすべて Microsoft の一次情報（Microsoft Learn および Microsoft 公開のライセンスガイド PDF）を 2026 年 9 月 20 日に取得して確認した内容に限定しています。公式に数値の記載がない項目は「<span class="unconfirmed">未確認</span>」と明示し、推測値は記載していません。公式ドキュメント間で記載が食い違う項目は、両方の値を併記したうえで不一致である旨を明記しています。
+</div>
+
+<section id="ch1">
+<h2 class="ch">第1章　Dynamics 365 の全体像とアプリケーション構成</h2>
+
+<h3>1-1. 製品の位置づけ</h3>
+<p>Dynamics 365 は、CRM 領域と ERP 領域を対象とするビジネスアプリケーション群です。単一の製品ではなく、個別に購入・展開できる複数のアプリケーションの集合体であり、必要なものから導入して段階的に拡張する構成を前提としています。</p>
+<p>技術的には、<strong>Microsoft Dataverse を直接のデータストアとするアプリ群</strong>と、<strong>finance and operations（旧 AX 系）のランタイムを持つアプリ群</strong>の 2 系統に分かれ、両者は dual-write・仮想テーブル等で連携します。2026 年時点では両系統を<strong>単一の Power Platform 環境に同居させる「統合環境」</strong>が正式な構成として提供されています（第8章）。</p>
+
+<h3>1-2. ライセンスガイド（2026年3月版）に列挙されたアプリケーション</h3>
+<p>Dynamics 365 ライセンスガイド 2026 年 3 月版の付録 A に掲載された正式名称は次のとおりです。</p>
+<table>
+<tr><th style="width:44%">正式名称</th><th>短縮名（ガイド内表記）</th></tr>
+<tr><td>Dynamics 365 Account Protection</td><td>Account Protection</td></tr>
+<tr><td>Dynamics 365 Business Central Device</td><td>Business Central Device</td></tr>
+<tr><td>Dynamics 365 Business Central Essentials</td><td>Business Central Essentials</td></tr>
+<tr><td>Dynamics 365 Business Central Premium</td><td>Business Central Premium</td></tr>
+<tr><td>Dynamics 365 Business Central Team Members</td><td>Business Central Team Members</td></tr>
+<tr><td>Dynamics 365 Contact Center</td><td>Contact Center</td></tr>
+<tr><td>Dynamics 365 Commerce</td><td>Commerce</td></tr>
+<tr><td>Dynamics 365 Customer Insights</td><td>Customer Insights</td></tr>
+<tr><td>Dynamics 365 Customer Service Enterprise／Premium／Professional</td><td>Customer Service Enterprise／Premium／Professional</td></tr>
+<tr><td>Dynamics 365 Electronic Invoicing</td><td>Electronic Invoicing</td></tr>
+<tr><td>Dynamics 365 Field Service／Field Service Contractor</td><td>Field Service／Field Service Contractor</td></tr>
+<tr><td>Dynamics 365 Finance／Finance Premium</td><td>Finance／Finance Premium</td></tr>
+<tr><td>Dynamics 365 Human Resources／Human Resources Self Service</td><td>Human Resources／HR Self Service</td></tr>
+<tr><td>Dynamics 365 Intelligent Order Management</td><td>Intelligent Order Management</td></tr>
+<tr><td>Dynamics 365 Loss Prevention</td><td>Loss Prevention</td></tr>
+<tr><td>Dynamics 365 Operations – Activity／Device／Order Lines</td><td>Operations – Activity／Device／Order Lines</td></tr>
+<tr><td>Dynamics 365 Project Operations</td><td>Project Operations</td></tr>
+<tr><td>Dynamics 365 Purchase Protection</td><td>Purchase Protection</td></tr>
+<tr><td>Dynamics 365 Resource Scheduling Optimization</td><td>Resource Scheduling Optimization</td></tr>
+<tr><td>Dynamics 365 Sales Enterprise／Sales Premium／Sales Professional／Sales Insights</td><td>Sales Enterprise／Premium／Professional／Sales Insights</td></tr>
+<tr><td>Dynamics 365 Supply Chain Management／Supply Chain Management Premium</td><td>Supply Chain Management／SCM Premium</td></tr>
+<tr><td>Dynamics 365 Customer Voice</td><td>Customer Voice</td></tr>
+</table>
+<p>このほか、Dynamics 365 Team Members、Microsoft Relationship Sales、Dynamics 365 Guides／Remote Assist、Dynamics 365 Project Service Automation（既存顧客向け）が関連製品として扱われます。</p>
+
+<div class="warn">
+<strong>名称の変化</strong>：旧「Dynamics 365 Marketing」は <strong>Customer Insights - Journeys</strong> に、旧「Dynamics 365 Customer Insights」は <strong>Customer Insights - Data</strong> に再編されています。一方、Dataverse の制限テーブル一覧など一部のドキュメントには現在も "Dynamics 365 for Marketing" "Project Service Automation" という旧称が残存しています（第16章）。
+</div>
+
+<h3>1-3. 管理者ロールとライセンスの関係</h3>
+<p>ライセンスガイドは「Microsoft Entra の Power Platform 管理者ロールまたは Dynamics 365 管理者ロールを持つ利用者はライセンスを必要としない」「Dataverse および finance and operations のシステム管理者ロールは、Dynamics 365 アプリケーションの構成・管理のためのライセンスを必要としない」と明記しています。純粋な管理作業のみを行う要員にユーザーライセンスを割り当てる必要はありません。</p>
+</section>
+
+<section id="ch2">
+<h2 class="ch">第2章　2つの技術基盤（Dataverse 系と finance and operations 系）</h2>
+
+<h3>2-1. 系統の分類</h3>
+<table>
+<tr><th style="width:18%">系統</th><th style="width:36%">対象アプリケーション</th><th>技術的特徴</th></tr>
+<tr><td>Dataverse 系<br>（customer engagement apps）</td><td>Sales、Customer Service、Contact Center、Field Service、Customer Insights、Project Operations（Core）、Human Resources（一部）</td><td>Microsoft Dataverse をデータストアとし、モデル駆動型アプリの UI で動作。Power Apps／Power Automate／Power Pages と同一基盤</td></tr>
+<tr><td>finance and operations 系<br>（旧 Unified Operations）</td><td>Finance、Supply Chain Management、Commerce、Project Operations（Integrated with ERP）、Human Resources</td><td>X++ で実装された AOS（Application Object Server）ランタイムと専用の Azure SQL を持つ。OData／データエンティティで外部公開し、Dataverse とは dual-write・仮想テーブルで接続</td></tr>
+<tr><td>Business Central</td><td>Business Central Essentials／Premium</td><td>AL 言語ベースの独立したランタイムと専用データベース。Business Central 管理センターで運用し、Power Platform 環境とは「リンク」で関連付ける</td></tr>
+</table>
+
+<h3>2-2. 基盤による管理単位の違い</h3>
+<ul>
+<li><strong>Dataverse 系</strong>：Power Platform 環境が管理単位。環境あたり Dataverse データベースは 0 または 1。</li>
+<li><strong>finance and operations 系</strong>：従来は Lifecycle Services（LCS）プロジェクト配下の環境が管理単位だったが、2026 年 2 月 16 日以降の新規顧客は Power Platform 管理センターで管理する（第9章）。統合環境では 1 つの Power Platform 環境が customer engagement 用 URL（Environment URL）と finance and operations 用 URL（Finance and Operations URL）の 2 つのランタイム URL を持つ。</li>
+<li><strong>Business Central</strong>：Business Central 管理センターのテナント／環境が管理単位。Power Platform 環境との紐づけは 1 対 1（排他）で、同一 Azure Geo かつ同一種別（Production／Sandbox）に限られる。リンク中は Power Platform 環境側の一部ライフサイクル操作がブロックされ、リンクされた Business Central 環境は削除できない。</li>
+</ul>
+
+<h3>2-3. 更新プロセスの独立性</h3>
+<p>One Version FAQ は「アドイン コンポーネント、Power Apps、Dataverse は、finance and operations アプリのサービス更新パッケージおよびプロセスとは独立して更新される」と明記しています。finance and operations の版数（10.0.xx）と Dataverse 側のリリースは同期しません。</p>
+</section>
+
+<section id="ch3">
+<h2 class="ch">第3章　ライセンス体系（Base + Attach モデル）</h2>
+
+<h3>3-1. 3種類のライセンス</h3>
+<table>
+<tr><th style="width:18%">種別</th><th>内容</th></tr>
+<tr><td>ユーザーライセンス</td><td>個人の資格情報を持つ名前付きユーザーに割り当て。任意のデバイスからアクセス可能。共有不可</td></tr>
+<tr><td>デバイスライセンス</td><td>共有デバイス単位。1 台のライセンス付きデバイスを任意の人数が利用できる。共有ログインが有効なのは Sales Device／Customer Service Device／Field Service Device／Operations – Device／Business Central Device。個別ログインが有効なのは Business Central Device と Operations – Device（別途ユーザーライセンス不要）。共有ログイン時は個人単位の利用実績を追跡できない</td></tr>
+<tr><td>テナントライセンス</td><td>ユーザー／デバイスに紐づかず、テナント単位で機能を提供。Customer Insights、Electronic Invoicing、Operations – Order Lines など</td></tr>
+</table>
+
+<h3>3-2. Base ライセンスと Attach ライセンス</h3>
+<ul>
+<li>1 人のユーザーに複数の Dynamics 365 アプリを割り当てる場合、<strong>最初の 1 本は最も価格の高いライセンス（Base ライセンス）</strong>でなければならない。フルアクセスユーザーは必ず Base ライセンスを持つ。</li>
+<li><strong>Attach ライセンス</strong>は、適格な Base ライセンスを持つユーザーにのみ割り当て可能。1 人が複数の Attach を持つことは可能。</li>
+<li>Base と Attach は<strong>中核機能が同一で価格のみが異なる</strong>。Attach には追加のプラットフォーム特典（容量・PPR）は含まれず、Base に付属する特典を利用する。<strong>例外は Customer Insights</strong> で、Attach も Base と同じ既定容量特典を含む。</li>
+<li>システム管理者は、必要な Base ライセンスを持たないユーザーに Attach ライセンスを割り当てられない。</li>
+<li>例外規定：<strong>Business Central Premium を Base（100 USD／ユーザー／月・年間請求）とするユーザーは、Customer Service Enterprise／Field Service／Sales Enterprise を 20 USD／ユーザー／月の Attach 価格で追加できる</strong>。</li>
+<li>Sales Premium や Microsoft Relationship Sales のようなバンドル製品では、容量特典は中核アプリ（この場合 Sales Enterprise）に付随する。</li>
+</ul>
+
+<div class="warn">
+<strong>PPR と容量への影響</strong>：Power Platform リクエスト上限は「base + attach モデルにおける有償の Base ライセンスにのみ付与」されます。Customer Service Enterprise（Base）＋ Sales Enterprise（Attach）の場合、上限は Base 側の 1 本分（40,000 件／24 時間）のみです（第6章）。
+</div>
+
+<h3>3-3. Enterprise 版と Professional 版の同居禁止</h3>
+<p>ライセンスガイドは「Enterprise ユーザーと Professional ユーザーを同一環境に配置してはならない」と明記しています。同一ワークロード（例：Customer Service）について Enterprise と Professional の両方を購入する場合、<strong>別々の環境にインストールする必要があります</strong>。Professional ライセンスのユーザーは、同一ワークロードの Enterprise 環境へ直接・間接を問わずアクセスできません。逆に Enterprise ユーザーは Professional 環境にアクセスできますが、利用できる機能はその環境の Professional 機能に限られます。</p>
+
+<h3>3-4. 二重使用権（Dual use rights）とダウングレード権</h3>
+<ul>
+<li>Dynamics 365 のクラウドライセンス保有者は、同等のオンプレミスワークロードにアクセスするための CAL 相当の使用権を持つ。オンプレミス展開に必要なサーバーライセンスも含まれる。</li>
+<li>二重使用権は<strong>非永続</strong>で、クラウドサブスクリプションの終了とともに失効する。</li>
+<li>ダウングレード権の範囲：Dynamics AX 2012 R3（Dynamics 365 for Operations on-premises サーバー以降）、Dynamics CRM 2016（Dynamics 365 (On-Premises) Server 以降）、Business Central on-premises は現行リリースから 2 バージョン前まで。</li>
+<li>オンプレミス展開に対する Microsoft の技術サポートは含まれない。Windows Server などの補助サーバーライセンスは別途取得が必要。</li>
+<li>Dynamics CAL には、Dynamics 365 ライセンス専用機能へアクセスする相互の権利はない。</li>
+</ul>
+
+<h3>3-5. 外部ユーザー</h3>
+<ul>
+<li>外部ユーザーは Dynamics 365 アプリにアクセスするためのユーザーライセンスを必要としない。ただし <strong>Business Central、Sales、Customer Service、Field Service、Project Operations のグラフィカル UI には外部ユーザーはアクセスできない</strong>。外部公開が必要な場合は Power Pages をライセンスする。</li>
+<li>外部ユーザーの定義：(a) 顧客およびその関連会社の従業員ではない、(b) 通常週平均 30 時間超稼働する契約社員・代理人ではない、(c) 各就業日にオンサイトで稼働する契約社員・代理人ではない、のすべてを満たす者。</li>
+<li>従業員、オンサイト／独立の契約社員、ベンダー、代理人、関連会社は<strong>内部ユーザー</strong>であり、ライセンスが必要。</li>
+<li>Dynamics 365 環境を用いて<strong>アウトソーシング業務サービス（第三者の受注・請求・購買・支払・給与・人事・テレマーケティング・データ記録・ソーシャルメディアマーケティング等の日常運営）を提供することは不可</strong>。ただし内部ユーザーが自社の顧客向けに定期的な財務諸表を作成する用途はアウトソーシング業務サービスに該当しない。</li>
+<li>Business Central に含まれる "External Accountant" ユーザーライセンスは、ここでいう外部ユーザーには該当しない。</li>
+</ul>
+</section>
+
+<section id="ch4">
+<h2 class="ch">第4章　追加ユーザー／デバイス／テナントライセンス</h2>
+
+<h3>4-1. Dynamics 365 Team Members</h3>
+<p>Team Members は「複数の業務ラインを支援し、特定の業務単位に属さない利用者」向けのライセンスで、<strong>本人の用途に限り</strong>（他者の代理としての操作は不可。管理者が直属部下のために同じ操作を行う権利も付与されない）次の権利を持ちます。</p>
+<ul>
+<li>Sales／Customer Service／Project Operations の Team Members アプリモジュールにおける、連絡先・活動・メモの作成／参照／更新／削除、自身の従業員情報の更新、時間・材料・経費の記録、時間／経費／材料／仕入先請求書の承認、レポートとダッシュボードの参照、アンケート回答等の消費者としての参加</li>
+<li>Finance／Supply Chain／Commerce／Human Resources／Project Operations における、各種時間・経費の記録、時間／経費／仕入先請求書の承認、購買依頼の作成、品質管理および部門予算に関する項目の作成・編集、自身の従業員情報の管理、直属部下または自身のレポートラインに属する従業員の人事関連業務、（組織が HR をライセンスしている場合の）HR セルフサービス機能</li>
+<li><strong>Dynamics 365 全データへの読み取りアクセス</strong>（Appendix D「Dynamics 365 Applications: full read across」）</li>
+</ul>
+<p>カスタマイズ制限：<strong>Team Members アプリモジュールあたり最大 15 テーブル</strong>（カスタムテーブルまたは標準 Dataverse テーブル）まで追加可能。16 件以上を参照のみで見る必要がある場合は、ダッシュボードとサブグリッドで代替します。カスタマイズは Appendix D の事前承認シナリオの範囲内に限られます。</p>
+<div class="warn">Team Members は <strong>Power Pages の使用権を持ちません</strong>。Power Apps の使用権も含まれず、含まれるのは Power Automate の限定的な使用権のみです（Power Platform 観点編 第4章）。</div>
+
+<h3>4-2. Business Central Team Members</h3>
+<p>Dynamics 365 Team Members とは別物です。付与される権利は、Business Central 内データの読み取り、既存データ・記入項目の更新（作成済みの得意先・仕入先・品目レコード等。記入項目とは得意先元帳エントリの期日など更新可能な会計情報）、自身に割り当てられた全ワークフローの承認／却下（更新対象は Business Central Team Members がアクセスできるレコードに限定）、販売見積・購買見積の作成／編集／削除、個人情報の作成／編集／削除、承認用ジョブタイムシートの編集、Dynamics 365 ライセンスに付属する Power Apps／Power Automate の使用権。カスタマイズは<strong>最大 15 テーブル</strong>まで。</p>
+
+<h3>4-3. Operations – Activity</h3>
+<p>Commerce、Finance、Human Resources、Project Operations、Supply Chain Management への限定アクセス。<strong>Team Members のすべての使用権を包含</strong>したうえで、次を追加します。</p>
+<ul>
+<li>Operations – Activity 関連の全トランザクションの承認（ライセンスガイド Appendix G に Duty／Privilege 単位で「Activity」か「Enterprise」かが列挙されている）</li>
+<li>倉庫管理、入荷、出荷、受注、仕入先メンテナンス、全予算に関する項目の作成・編集</li>
+<li>POS デバイス、店舗マネージャーデバイス、製造現場デバイス、倉庫デバイスの操作</li>
+</ul>
+<p>カスタムテーブルは <strong>アプリケーションあたり 15 テーブル</strong>まで作成・変更可能（Sales Professional／Customer Service Professional と同条件）。読み取り権に制限はありません。</p>
+<p>Appendix G の代表例：「予算登録エントリのワークフロー承認」「購買契約のワークフロー承認」「発注書の保守」「支払スケジュール仕訳帳のワークフロー承認」「仕入先カタログのレビューと承認」「銀行照合のレビューと承認」「小売カタログ承認ワークフロー」は <strong>Activity</strong>。「固定資産仕訳帳の承認」「総勘定元帳仕訳帳の承認」「仕入先支払仕訳帳の承認」「フリーテキスト請求書の承認」「BOM／ルートの承認」「計画オーダーの承認」などは <strong>Enterprise</strong>（フルユーザー）が必要です。</p>
+
+<h3>4-4. Operations – Device</h3>
+<p>Finance／Supply Chain Management／Commerce／Project Operations の一部機能への限定アクセス。1 台のデバイスで次の機能を任意の組み合わせで提供できます。</p>
+<table>
+<tr><th style="width:18%">デバイス種別</th><th>用途</th></tr>
+<tr><td>Point of Sale</td><td>Commerce ロケーション／店舗に設置し、任意の個人が顧客向けの物品・サービス販売取引を完了するためのデバイス（店舗は固定・移動を問わない物理的ロケーション。フードトラック等も含む）</td></tr>
+<tr><td>Store Manager</td><td>当該ロケーション専用の在庫管理・補充、レジ精算と日次売上処理、メニュー構成の保守、運営に必要な物品・サービスの購買、店舗要員の管理、店舗業績分析レポートの処理、店舗運営関連マスターデータの管理</td></tr>
+<tr><td>Production Floor</td><td>出退勤打刻、製造ジョブの開始・終了（製造現場で行うプロジェクト作業を含む）、進捗報告、材料消費と完了報告、製造ジョブ関連文書・指示の閲覧、作業者の休暇残高の閲覧</td></tr>
+<tr><td>Warehouse Device</td><td>入荷、格納、内部在庫移動、ピッキング、梱包、製品属性の取得、出荷および倉庫管理システム文脈での在庫カウント、倉庫と製造ラインの間の原材料・完成品移動として記録される製造オーダーに対する出来高・材料消費の記帳（それ以外の取引は対象外）</td></tr>
+</table>
+<p>Operations – Device の使用権は Operations – Activity ユーザーも利用できますが、逆は成り立ちません（Device は Activity の全機能を含まない）。1 人が専用デバイスを使う場合は Operations – Activity ユーザーライセンスの方が一般に安価とされています。</p>
+
+<h3>4-5. Operations – Order Lines（テナントライセンス）</h3>
+<p>Commerce／Finance／Project Operations／Supply Chain Management を、ユーザー／デバイス課金の代替として<strong>トランザクション数で</strong>利用するためのテナント単位ライセンスです。内部ユーザー、パートナー、顧客、連携された自動化システム、IoT デバイス、ボットによる特定テーブルの更新を対象とします。</p>
+<p><strong>適格条件</strong>：(1) 間接アクセスであること（アプリケーションの直接利用は対象外）、(2) 更新先が下表の対象テーブルに限られること。これらのテーブル上でカスタムエンティティを使用していても、判定対象は下表のテーブルです。</p>
+<table>
+<tr><th style="width:20%">オーダーライン区分</th><th style="width:26%">種別</th><th>Operations テーブル</th></tr>
+<tr><td>Sales</td><td>Sales Order Lines</td><td><code>SALESLINE</code></td></tr>
+<tr><td>Invoicing</td><td>Free Text Invoice</td><td><code>CUSTINVOICELINE</code></td></tr>
+<tr><td>Invoicing</td><td>Vendor Invoice</td><td><code>VENDINVOICEINFOLINE</code></td></tr>
+<tr><td>Purchasing</td><td>Purchase Order</td><td><code>PURCHLINE</code></td></tr>
+<tr><td>Accounting</td><td>General Journal</td><td><code>LEDGERJOURNALTRANS</code></td></tr>
+<tr><td>Cost Accounting</td><td>Cost Entries</td><td><code>camdatacostobjectcostentry</code></td></tr>
+<tr><td>WMS</td><td>Inbound Transaction</td><td><code>WHSINBOUNDSHIPMENTORDERLINE</code></td></tr>
+<tr><td>TMS</td><td>Inbound Transaction</td><td><code>WHSOUTBOUNDSHIPMENTORDERLINE</code></td></tr>
+<tr><td>Production Management</td><td>Production Order Journal</td><td><code>PRODJOURNALTRANSBOM</code>（原材料消費）／<code>PRODJOURNALTRANSROUTE</code>（工程時間）／<code>PRODJOURNALTRANSJOB</code>（ジョブ時間）／<code>PRODJOURNALTRANSPROD</code>（完成品）</td></tr>
+<tr><td>IoT</td><td>Messages Transmitted</td><td><code>IOTINTCORENOTIFICATION</code></td></tr>
+<tr><td>Maintenance Management</td><td>Work Order</td><td><code>ENTASSETWORKORDERLINE</code></td></tr>
+</table>
+<p><strong>容量</strong>：テナント単位・月次課金で年間コミット。<strong>月間 100,000 トランザクション（年間 120 万件として年次で執行）</strong>。新規オーダーラインの作成と既存オーダーラインの更新が対象で、<strong>削除はカウントされません</strong>。上限到達時もオーダーはブロックされず、警告が表示され、サブスクリプション更新日に追加容量を購入して差分を精算します。オーダーラインを支えるために直接参照される付随レコードは、上表の対象種別でない限り追加カウントされません。</p>
+
+<h3>4-6. Human Resources Self Service</h3>
+<p>従業員・マネージャーのセルフサービス（休暇入力、福利厚生照会等）に限定されたユーザーライセンス。<strong>HR Self Service の使用権は Team Members および全フルユーザーライセンスに包含</strong>され、Commerce、Customer Service、Field Service、Finance、Finance Premium、Human Resources、Supply Chain Management、SCM Premium、Sales の各ワークロードに適用されます。</p>
+
+<h3>4-7. ライセンス階層の考え方</h3>
+<p>ライセンスガイド Appendix F は、finance and operations 系アプリが <strong>10,000 を超えるセキュリティ保護可能オブジェクト（securable objects）</strong>を持ち、それぞれがフルユーザー／Operations – Activity／Team Members／HR Self Service のいずれかに分類されていると説明しています。ユーザーに必要なライセンスは<strong>そのユーザーがアクセスする securable object のうち最上位の分類</strong>で決まります。セキュリティロールをカスタマイズしたり新しい securable object を作成したりした場合も、この原則で必要ライセンスが決まります。</p>
+<p>Operations – Activity と Team Members の使用権はフルユーザーライセンスに包含され、製品をまたいで適用されます。例えば Finance のフルユーザーは、Commerce と Supply Chain Management に対して Operations – Activity レベルのアクセス権を持ち、さらにそれらと Customer Service／Field Service／Project Operations／Sales に対して Team Members レベルのアクセス権を持ちます。</p>
+</section>
+
+<section id="ch5">
+<h2 class="ch">第5章　容量（Dataverse／Operations／Business Central）</h2>
+
+<h3>5-1. 容量の基本原則</h3>
+<ul>
+<li><strong>既定容量（Included／Default）はテナント単位で 1 回だけ付与</strong>される。最初に購入した Base ライセンス（サブスクリプション）が既定容量を確定し、その後ライセンスを追加しても既定容量は増えない。</li>
+<li><strong>累積容量（Accrued）</strong>は Enterprise Base ライセンス 1 本ごとに加算され、テナント全体でプールされる。</li>
+<li>Attach ライセンスには追加の容量特典はない（Customer Insights を除く）。</li>
+<li>Dataverse 容量は Sales／Customer Service／Field Service／Finance／SCM／Commerce／Human Resources／Project Operations／Business Central Essentials／Premium の間で共有される。</li>
+<li><strong>Operations Database／File 容量は Dataverse 容量とは別枠</strong>で、Finance／SCM／Commerce／Human Resources／Project Operations の間でのみ共有される。</li>
+<li>追加容量は Dataverse Database／File／Log とも <strong>1 GB 単位</strong>で購入でき、テナントレベルでプールされる。Operations Database／File も 1 GB 単位。Business Central Database は <strong>1 GB または 100 GB 単位</strong>。</li>
+</ul>
+
+<h3>5-2. アプリ別の既定容量と累積容量（2026年3月版ライセンスガイド）</h3>
+<table>
+<tr><th style="width:24%">アプリケーション</th><th>Dataverse DB<br>既定／USL 累積</th><th>Dataverse File<br>既定／USL 累積</th><th>Dataverse Log<br>既定</th><th>Operations DB<br>既定／USL 累積</th><th>Operations File<br>既定／USL 累積</th></tr>
+<tr><td>Contact Center、Contact Center Voice、Customer Service Premium、Contact Center Digital</td><td>30 GB／250 MB</td><td>40 GB／35 GB</td><td>2 GB</td><td>—</td><td>—</td></tr>
+<tr><td>Customer Service Enterprise、Field Service、Sales Enterprise</td><td>30 GB／250 MB</td><td>40 GB／2 GB</td><td>2 GB</td><td>—</td><td>—</td></tr>
+<tr><td>Sales Premium</td><td>45 GB／500 MB</td><td>60 MB（原文ママ）／2 GB</td><td>2 GB</td><td>—</td><td>—</td></tr>
+<tr><td>Customer Service Professional、Sales Professional</td><td>30 GB／—</td><td>40 GB／—</td><td>2 GB</td><td>—</td><td>—</td></tr>
+<tr><td>Intelligent Order Management</td><td>30 GB／—</td><td>40 GB／—</td><td>2 GB</td><td>—</td><td>—</td></tr>
+<tr><td>Customer Insights</td><td>45 GB／—</td><td>60 GB／—</td><td>4 GB</td><td>—</td><td>—</td></tr>
+<tr><td>Customer Insights – Interacted People アドオン</td><td>—／1 GB</td><td>—／2 GB</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Customer Insights – Unified People アドオン</td><td>—／15 GB</td><td>—／20 GB</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Commerce、Finance、Project Operations、Supply Chain Management</td><td>—</td><td>—</td><td>2 GB</td><td>90 GB／5 GB</td><td>80 GB／5 GB</td></tr>
+<tr><td>Finance Premium、Supply Chain Management Premium</td><td>—</td><td>—</td><td>3 GB</td><td>125 GB／10 GB</td><td>110 GB／10 GB</td></tr>
+<tr><td>Human Resources</td><td>—</td><td>—</td><td>2 GB</td><td>90 GB／1 GB</td><td>80 GB／2 GB</td></tr>
+<tr><td>Operations – Activity</td><td>—</td><td>—</td><td>—</td><td>—／1 GB</td><td>—／2 GB</td></tr>
+<tr><td>Operations – Device</td><td>—</td><td>—</td><td>—</td><td>—／2 GB</td><td>—／3 GB</td></tr>
+</table>
+<p>補足：Customer Insights の Dataverse 特典はテナントあたり 1 回（最初の Customer Insights Base または Attach）のみ付与され、Customer Insights の 0 USD ユーザーライセンスは追加の Dataverse 特典を累積しません。アドオンは「Unified People 100K 追加」または「Interacted People 50K 追加」1 パックあたりの値です。<strong>Field Service Contractor には Dataverse 容量特典が一切ありません</strong>。</p>
+
+<div class="danger">
+<strong>公式ドキュメント間の不一致（要確認事項）</strong><br>
+① ライセンスガイド 2026年3月版の Sales Premium 行は Dataverse File 既定容量を「<strong>60 MB</strong>」と印字していますが、同表の他行（Customer Insights は 60 GB）および単位系から見て <strong>60 GB の誤記である可能性が高い</strong>と考えられます。本書では原文どおり記載し、判断は保留します。<br>
+② Dynamics 365 Customer Service の「Service quotas」ページは、Dataverse ストレージ特典を「テナントあたり基本 <strong>32 GB</strong>（SQL/DB 10 GB＋ファイル 20 GB＋ログ 2 GB）」「Customer Service ライセンス 1 本あたり追加 <strong>2.25 GB</strong>（SQL/DB 250 MB＋ファイル 2 GB）」と記載しており、ライセンスガイドの 30 GB／40 GB／2 GB と<strong>一致しません</strong>。ライセンスガイドの方が新しい（2026年3月更新、Sales Premium の容量増が変更履歴に明記）ため、見積りには<strong>ライセンスガイドの値を優先し、実テナントの Power Platform 管理センター［ライセンス］＞［Dataverse］で実測値を確認する</strong>ことを推奨します。
+</div>
+
+<h3>5-3. Business Central の容量と環境数</h3>
+<table>
+<tr><th style="width:22%">ライセンス</th><th>BC Database 既定（テナント）</th><th>BC Database 累積（USL）</th><th>Production 環境</th><th>Nonproduction 環境</th></tr>
+<tr><td>Business Central Essentials</td><td>80 GB</td><td>3 GB</td><td>1</td><td>3</td></tr>
+<tr><td>Business Central Premium</td><td>80 GB</td><td>5 GB</td><td>1</td><td>3</td></tr>
+<tr><td>Business Central Device</td><td>—</td><td>1.5 GB／デバイス</td><td>—</td><td>—</td></tr>
+</table>
+<p>追加の本番環境を購入すると、<strong>サンドボックス 3 個とテナント全体で 4 GB の Business Central データベース容量</strong>が追加されます。</p>
+
+<h3>5-4. finance and operations の環境本数</h3>
+<table>
+<tr><th style="width:30%">ライセンス</th><th>Production</th><th>Nonproduction</th></tr>
+<tr><td>Commerce、Finance、Project Operations、Supply Chain Management</td><td>1 AOS</td><td>1 Sandbox Tier 2</td></tr>
+<tr><td>Finance Premium、Human Resources、Supply Chain Management Premium</td><td>1 AOS</td><td>1 Sandbox Tier 2</td></tr>
+<tr><td>Customer Insights</td><td colspan="2">Customer Insights - Journeys／Data の両アプリを、本番・サンドボックスとも<strong>無制限</strong>の環境数にインストールする権利を含む</td></tr>
+</table>
+<p>2025年5月1日より前の Human Resources については「同時に本番環境にできるのは 1 つのみだが、両方を非本番にすることは可能」という条件が付いていました。</p>
+
+<h3>5-5. Operations サンドボックスのアドオン（Tier 2〜5）</h3>
+<table>
+<tr><th style="width:8%">Tier</th><th style="width:26%">説明</th><th style="width:30%">用途</th><th style="width:14%">顧客／負荷規模</th><th>含まれる DB 容量</th></tr>
+<tr><td>Tier 2</td><td>標準受入テスト：マルチボックス</td><td>ユーザー受入・統合テスト・トレーニング</td><td>制限なし</td><td>10 GB／環境</td></tr>
+<tr><td>Tier 3</td><td>プレミアム受入テスト：マルチボックス</td><td>大規模ユーザー受入・統合テスト・トレーニング</td><td>小規模／軽負荷</td><td>10 GB／環境</td></tr>
+<tr><td>Tier 4</td><td>標準パフォーマンステスト：マルチボックス</td><td>パフォーマンス・負荷・ステージングとユーザー受入テスト</td><td>小〜中規模負荷</td><td>10 GB／環境 ＋ 128 MB／USL</td></tr>
+<tr><td>Tier 5</td><td>プレミアムパフォーマンステスト：マルチボックス</td><td>パフォーマンス・負荷・ステージングとユーザー受入テスト</td><td>大規模／高負荷</td><td>10 GB／環境 ＋ 128 MB／USL</td></tr>
+</table>
+<p>Tier 4／Tier 5 では、Finance／Commerce／SCM／Human Resources／Project Operations のフルユーザーライセンス 1 本ごとに Operations Database と File の容量が <strong>128 MB ずつ追加</strong>されます。ただし Power Platform 管理センターの finance and operations ストレージ容量レポートでは、この Tier 4／Tier 5 の増分は<strong>現時点で反映されていない</strong>と明記されています（Dynamics AX (Online) ライセンス、中国固有ライセンスも同様）。</p>
+
+<h3>5-6. Dataverse 容量の内訳（何がどの容量に計上されるか）</h3>
+<table>
+<tr><th style="width:18%">容量種別</th><th>計上対象</th></tr>
+<tr><td>File と Database の両方</td><td>Attachment、AnnotationBase、file／image（フルサイズ）列を持つ標準・カスタムテーブル、Insights アプリが使用し "- Analytics" で終わるテーブル、WebResourceBase、RibbonClientMetadataBase</td></tr>
+<tr><td>Log</td><td>AuditBase、PlugInTraceLogBase、エラスティックテーブル</td></tr>
+<tr><td>Database のみ</td><td>上記以外のすべてのテーブル。インデックスファイルも Database 容量に含まれる</td></tr>
+</table>
+<p>Dataverse 検索のインデックスは <strong>DataverseSearch</strong> テーブル（旧 RelevanceSearch）として環境レベルで報告され、すべて Dataverse データベース容量レートで課金されます。</p>
+
+<h3>5-7. 容量超過時の挙動</h3>
+<ul>
+<li><strong>クロス容量種別の借用</strong>：Database → Log → File の一方向のみ許容される。Database の余剰は Log と File の超過を相殺でき、Log の余剰は File の超過を相殺できる。File の余剰で Database／Log の超過を相殺することはできず、Database の超過は相殺できない。</li>
+<li>借用を適用してもなお超過している場合に「超過（overage）」と判定される。</li>
+<li>通知は、いずれかの容量種別の残が <strong>15%未満</strong>で 1 回目、<strong>5%未満</strong>で「管理操作に影響が出る可能性がある」旨の 2 回目、超過時に 3 回目。テナント管理者・Power Platform 管理者・Dynamics 365 管理者に<strong>週次</strong>で送付され、<strong>オプトアウトや委任はできない</strong>。</li>
+<li>環境ライフサイクル操作は借用前の実容量で判定されるため、テナント全体が特典内でも実行できない場合がある。新規環境作成／環境のコピー／復元／試用版から有償への変換／環境の回復は<strong>いずれも最低 1 GB の空き容量</strong>が必要。Dataverse データベースの追加も不可となる。</li>
+<li><strong>容量拡張（capacity extension）</strong>：全体消費 80% 超で申請可能。有効化すると <strong>45 日間</strong>、超過状態でも環境のコピー・復元が可能になる。<strong>直近 365 日で最大 3 回</strong>まで。拡張枠は使用容量に対して 25% で計算され、各容量種別に適用される。</li>
+<li>Dataverse 専用テナントでは、残 15% 未満または超過時に Power Platform 管理センター／Power Apps／Power Automate／Power Pages／Dynamics 365 アプリに通知バナーが表示される。閉じても 7 日後に再表示（モデル駆動型アプリでは画面更新のたびに再表示）。</li>
+<li>環境に事前割り当てした容量を超えた場合、<strong>現時点ではメール通知によるソフト執行のみ</strong>で、割り当て容量の 85% 超過時に Power Platform 管理者と環境管理者へ通知される。</li>
+<li>finance and operations のストレージについては「現時点で特典超過はサービスの可用性に影響せず、超過してもデータは保持される」と明記されている。ただしオンラインサービスの統一ライセンス条項が適用され、超過が続く場合は Microsoft がサービスを停止する可能性がある（事前に合理的な通知を行う）。</li>
+</ul>
+
+<h3>5-8. 容量にカウントされない環境</h3>
+<p>Microsoft Teams 環境、Trial、Preview、Support、Developer の各環境は容量に計上されず 0 GB と表示されます。Default／Production／Sandbox が計上対象です。既定環境（Default）には <strong>Dataverse データベース 3 GB、ファイル 3 GB、ログ 1 GB</strong> が含まれ、新規環境作成時の容量チェックではこの既定環境の含有容量は除外されます。既定環境の保存容量上限は <strong>1 TB</strong> です。</p>
+<div class="note">Power Apps／Power Automate の環境は、データベースの有無にかかわらず <strong>すべて 1 GB を消費</strong>します（公式 FAQ）。</div>
+
+<h3>5-9. 長期保持（Long term retention）による容量削減</h3>
+<ul>
+<li>Dataverse ネイティブの長期保持は、非アクティブデータを Dataverse 内の長期保持ストアへ移動する。<strong>データは Dataverse の外へは出ない</strong>。</li>
+<li><strong>対象環境はマネージド環境であることが必須</strong>。Dynamics 365 顧客も、環境がマネージド環境でなければアップグレードが必要。条件を満たさない場合、ポリシーは作成できても無効状態になる。</li>
+<li>保持後のデータは<strong>ライブ状態に戻せない</strong>。読み取りは Advanced Find、Power Automate クラウドフロー、Dataverse OData API から可能。</li>
+<li>対象は Dataverse の標準テーブル（システムテーブルを除く）、カスタムテーブル、添付ファイル・画像。<strong>監査テーブルとエラスティックテーブルは非対応</strong>。</li>
+<li>圧縮により<strong>平均 50% 前後のデータベース容量削減</strong>。ファイル・画像の添付は容量削減の対象外。</li>
+<li>ポリシー実行には <strong>72〜96 時間</strong>かかり、容量レポートへの反映にさらに <strong>24 時間</strong>。本番環境で削減が完全に反映されるまで数日〜1 週間、非本番環境では最大 2 週間かかる場合がある。</li>
+<li>ポリシー実行時の API リクエストは既存の Power Platform リクエスト枠を消費する。</li>
+<li>保持ポリシーはソリューション対応（Data Life Cycle Config）。ただし<strong>保持済みデータ自体はソリューションで移動できない</strong>。ソリューションインポートで長期保持を有効化した場合、関連する子テーブルは自動で有効化されない。</li>
+</ul>
+</section>
+
+<section id="ch6">
+<h2 class="ch">第6章　Power Platform リクエスト（PPR）と 24 時間上限</h2>
+
+<h3>6-1. Power Platform リクエストの定義</h3>
+<p>Power Platform リクエスト（PPR、旧称 API コールリクエスト）は Power Apps／Power Automate／Copilot Studio／Dynamics 365 を横断して数えられる利用単位です。Dynamics 365 について具体的には次が該当します。</p>
+<ul>
+<li><strong>Dataverse</strong>：作成・読み取り・更新・削除（CRUD）、割り当て（assign）、共有（share）の全操作。CRUD トランザクションを完成させるために必要な内部システム要求も含む。<strong>Dynamics 365 を含む任意のクライアント／アプリケーション</strong>から、SOAP・REST いずれのエンドポイント経由でも計上される。プラグイン、クラシックワークフロー、CRUD を行うカスタムコントロールによる操作も含む。</li>
+<li><strong>Power Apps</strong>：コネクタおよび Dataverse への全 API 要求。</li>
+<li><strong>Power Automate</strong>：コネクタへの全 API 要求、プロセスアドバイザー分析、HTTP アクション、変数初期化や Compose といった組み込みアクション。成功・失敗とも計上され、再試行とページングによる要求も計上される。</li>
+<li><strong>Copilot Studio</strong>：Power Automate フローへの API 要求。</li>
+<li>サインイン、サインアウト、システムメタデータ操作など、ごく一部の内部システム操作は除外される。</li>
+</ul>
+
+<h3>6-2. ライセンス別のユーザー上限（24 時間あたり）</h3>
+<table>
+<tr><th style="width:62%">製品／ライセンス</th><th>有償ライセンス 1 本あたりの 24 時間リクエスト数</th></tr>
+<tr><td>Power Platform の有償ライセンスユーザー（Power Apps per App、Power Automate per flow、Copilot Studio を除く）および <strong>Dynamics 365（Team Member を除く）</strong></td><td><strong>40,000</strong></td></tr>
+<tr><td>Power Apps 従量課金プラン、Power Apps per app 有償ユーザー、Power Platform アクセス付き Microsoft 365 アプリ、<strong>Dynamics 365 Team Member</strong></td><td><strong>6,000</strong></td></tr>
+<tr><td>Power Automate per flow プラン、Copilot Studio 基本オファー、Copilot Studio アドオンパック</td><td><strong>250,000</strong></td></tr>
+<tr><td>有償 Power Apps Portals ログイン</td><td><strong>200</strong></td></tr>
+</table>
+<p>40,000 件のカテゴリに含まれる Dynamics 365 ライセンス：Sales Premium、Sales Enterprise、Sales Professional、Customer Service Enterprise、Customer Service Professional、Field Service、Microsoft Relationship Sales、Microsoft Industry Cloud、Project Service Automation、Commerce、Human Resources、Finance、Project Operations、Supply Chain Management、Customer Engagement plan、Unified Ops plan、Dynamics 365 Plan、Dynamics 365 for Operations Device、Dynamics 365 for Operations Activity、Dynamics AX Online Device、Dynamics AX Online Task、Dynamics CRM Online Enterprise／Professional。</p>
+<p>6,000 件のカテゴリに含まれるもの：Dynamics 365 Team Member、Dynamics CRM Online Basic／Essential、Dynamics AX Self-Serve、Microsoft 365 ライセンス、Project Online（Plan 1／3／5）。</p>
+<ul>
+<li>複数の有償ライセンスを持つユーザーの上限は<strong>合算</strong>される（例：Customer Service Enterprise Base ＋ Power Apps per user ＝ 40,000＋40,000＝80,000）。</li>
+<li>ただし <strong>Attach ライセンスには独自の上限がない</strong>。Base 側の上限のみが適用される。</li>
+<li>上限は<strong>翌日に繰り越されない</strong>。月内で累積もしない。</li>
+</ul>
+
+<h3>6-3. 非ライセンスユーザーのテナントプール</h3>
+<p>アプリケーションユーザー、非対話型ユーザー、管理ユーザー、SYSTEM ユーザーといった、ユーザー操作を伴わない ID 向けに、テナントレベルでプールされた別枠が設定されます。</p>
+<table>
+<tr><th style="width:52%">製品</th><th>テナントレベルのプール（24 時間）</th></tr>
+<tr><td>Dynamics 365 Enterprise ／ Professional アプリケーション</td><td><strong>基本 500,000 件 ＋ USL 1 本あたり 5,000 件を累積（上限 10,000,000 件）</strong></td></tr>
+<tr><td>Power Apps（全ライセンス）</td><td>基本 25,000 件（ライセンス単位の累積なし）</td></tr>
+<tr><td>Power Automate（全ライセンス）</td><td>基本 25,000 件（ライセンス単位の累積なし）</td></tr>
+</table>
+<ul>
+<li>このプールは<strong>非ライセンス ID 専用</strong>で、対話型ユーザーライセンスを持つユーザーは使用できない。</li>
+<li>テナント内の全アプリケーションユーザー／非対話型ユーザー／管理ユーザー／システムユーザーが<strong>この 1 つのプールを共有</strong>する（ID ごとの個別枠ではない）。</li>
+<li>複数の製品ラインを契約している場合、<strong>リクエスト数の大きい方</strong>の製品ラインのプールが適用される（例：Customer Service Enterprise と Power Apps per user を併用 → 500,000＋累積）。</li>
+<li>累積分も <strong>base + attach モデルの有償 Base ライセンスにのみ</strong>付与される。</li>
+<li>10,000,000 件を超える想定がある場合は、リセラーまたは Microsoft アカウントチームにカスタムソリューションを相談するよう案内されている。</li>
+</ul>
+
+<h3>6-4. 執行状況（2026年9月時点）</h3>
+<ul>
+<li>Power Platform 管理センターの PPR 使用状況レポートは<strong>プレビュー</strong>で、現時点では <strong>Power Automate の API 要求のみ</strong>が対象。Dataverse／Copilot Studio／Power Apps の要求は含まれていない。</li>
+<li>高使用量に対する執行は、<strong>レポートが一般提供されてから 6 か月以降</strong>まで開始されない。一般提供時期の ETA は公開されていない。</li>
+<li>Power Automate は「移行期間（transition period）」の緩い上限で現在もスロットリングしている。</li>
+<li>レポートの既知の問題：ライセンスユーザーレポートでは特典が「ユーザー×日×環境」単位で表示されるが、実際の上限は「ユーザー×日」単位である。また Power Apps per app／従量課金メーターのユーザーの特典が 0 と表示されるが、正しくは 6,000 件。</li>
+</ul>
+
+<h3>6-5. Power Platform Request 容量アドオン</h3>
+<p>1 パックあたり <strong>24 時間の上限を 50,000 件引き上げ</strong>、複数割り当てて加算できます。ただし<strong>移行期間中はユーザーやフローへの割り当てができません</strong>（割り当て可能になる時期は高使用量執行の開始時期と揃えられる）。それでも Microsoft はライセンス条件の順守と将来への備えのために購入を推奨しています。</p>
+
+<h3>6-6. PPR が finance and operations の計算資源も決める点</h3>
+<p>統合環境の finance and operations アプリでは、<strong>PPR が AOS インスタンス数（計算能力）そのものを決定します</strong>。PPR は「容量特典（AOS 台数）」と「要求スロットリング上限」という 2 つの独立した役割を持ちます（第10章）。</p>
+</section>
+
+<section id="ch7">
+<h2 class="ch">第7章　サービス保護制限（Dataverse API）</h2>
+
+<h3>7-1. 3 つのファセット</h3>
+<p>Dataverse は、ユーザー単位・<strong>Web サーバー単位</strong>で次の 3 指標を評価します。2 指標は <strong>5 分（300 秒）のスライディングウィンドウ</strong>です。</p>
+<table>
+<tr><th style="width:24%">指標</th><th style="width:40%">説明</th><th>Web サーバーあたりの既定上限</th></tr>
+<tr><td>リクエスト数</td><td>ユーザーが送信した要求の累計</td><td><strong>5 分間のスライディングウィンドウで 6,000 件</strong></td></tr>
+<tr><td>実行時間</td><td>ユーザーの全要求の合計実行時間</td><td><strong>5 分間のスライディングウィンドウで 20 分（1,200 秒）</strong></td></tr>
+<tr><td>同時要求数</td><td>ユーザーの同時実行要求数</td><td><strong>52 以上</strong></td></tr>
+</table>
+<p>これらの上限は変更される可能性があり、環境によって異なる場合があるとされています。環境ごとの Web サーバー台数は Dataverse がマネージドサービスとして決定し、決定要因の 1 つが購入ユーザーライセンス数です。<strong>試用環境は Web サーバー 1 台のみ</strong>です。</p>
+
+<h3>7-2. エラーコード</h3>
+<table>
+<tr><th style="width:20%">種別</th><th style="width:16%">エラーコード</th><th style="width:14%">16 進</th><th>メッセージ</th></tr>
+<tr><td>リクエスト数</td><td><code>-2147015902</code></td><td><code>0x80072322</code></td><td>Number of requests exceeded the limit of 6000 over time window of 300 seconds.</td></tr>
+<tr><td>実行時間</td><td><code>-2147015903</code></td><td><code>0x80072321</code></td><td>Combined execution time of incoming requests exceeded limit of 1,200,000 milliseconds over time window of 300 seconds.</td></tr>
+<tr><td>同時要求</td><td><code>-2147015898</code></td><td><code>0x80072326</code></td><td>Number of concurrent requests exceeded the limit of 52.</td></tr>
+</table>
+<p>Web API では HTTP <strong>429 Too Many Requests</strong> が返り、<code>Retry-After</code> ヘッダーに秒数が入ります。SDK for .NET では <code>OrganizationServiceFault.ErrorDetails</code> にキー <code>Retry-After</code> で <code>TimeSpan</code> が返ります。</p>
+
+<h3>7-3. 挙動と設計上の注意</h3>
+<ul>
+<li>リクエスト数と実行時間の上限は<strong>超過してから</strong>制限が効くが、<strong>同時要求数の超過は即座にエラーを返す</strong>。</li>
+<li>過大な要求を送り続けると Retry-After の待機時間が延長される。低い要求数から始めて徐々に増やし、サーバーの Retry-After に従うのが最大スループットを得る方法とされている。</li>
+<li><strong>プラグインとカスタムワークフローアクティビティから発生するデータ操作にはサービス保護制限は適用されない</strong>（サンドボックスサービス内で実行され、公開 API エンドポイントを使わないため）。ただしその計算時間は、トリガーとなった元の要求の実行時間に加算される。</li>
+<li>バッチ（<code>ExecuteMultipleRequest</code>）は通常最大 <strong>1,000 操作</strong>まで送れるが、リクエスト数制限の回避に使うと実行時間制限に当たりやすくなる。過去にあった「ExecuteMultiple は同時 2 件まで」という制限は撤廃済み。</li>
+<li><strong>バッチは特典（entitlement）上限の回避手段にはならない</strong>。サービス保護制限と特典上限は別々に評価され、CRUD 操作はバッチに含まれていても累積する。</li>
+<li>デバッグ用の応答ヘッダー：<code>x-ms-ratelimit-burst-remaining-xrm-requests</code>（この接続の残要求数）、<code>x-ms-ratelimit-time-remaining-xrm-requests</code>（同一ユーザーアカウントの全接続の残実行時間）。アフィニティ Cookie を外すと別サーバー接続時にリセットされるため、制御に依存してはならない。</li>
+<li><strong>Dataverse 検索（<code>api/search</code>）には別ルールが適用</strong>され、<strong>ユーザーあたり 1 秒あたり 1 要求</strong>のスロットリング上限がある。</li>
+<li>アプリケーションユーザーにも同じ上限が適用される（特別扱いはない）。</li>
+<li>ポータルは匿名ユーザーの要求をサービスプリンシパルで送るため、トラフィック量によってサービス保護制限に当たりやすい。エンドユーザーにエラーを表示せず、Retry-After から算出した再開時刻を案内することが推奨されている。</li>
+<li><code>OrganizationServiceProxy</code> クラスは非推奨。<code>ServiceClient</code> または <code>CrmServiceClient</code>（Xrm.Tooling 9.0.2.16／2019年5月より後のバージョン）は Retry-After を自動で待機・再送する。</li>
+</ul>
+
+<h3>7-4. 特典上限との違い</h3>
+<table>
+<tr><th style="width:50%">サービス保護制限</th><th>Power Platform リクエスト（特典）上限</th></tr>
+<tr><td>超過時は即座に 429 を返す</td><td>Power Automate のフローには執行済み。Dataverse については、執行開始後も一時的な超過に対する配慮が設けられる</td></tr>
+<tr><td>5 分のスライディングウィンドウで評価</td><td>24 時間で評価</td></tr>
+<tr><td>Dataverse Web サービスへの外部要求すべてに適用</td><td>内部・外部を問わず全計算操作と分析に適用</td></tr>
+<tr><td>開発者が再試行を実装する責任を負う</td><td>管理者が割り当て容量を管理する責任を負う（容量アドオンで引き上げ）</td></tr>
+<tr><td>現在製品内で執行済み</td><td>プレビューレポートの一般提供後に執行開始</td></tr>
+</table>
+</section>
+
+<section id="ch8">
+<h2 class="ch">第8章　環境（Power Platform 環境と統合環境 UPE／USE／UDE）</h2>
+
+<h3>8-1. Power Platform 環境の種類</h3>
+<table>
+<tr><th style="width:16%">種類</th><th style="width:52%">内容</th><th>セキュリティ</th></tr>
+<tr><td>Production</td><td>組織の恒久的な業務用。管理者または Power Apps ライセンス保有者が、<strong>1 GB 以上のデータベース容量が空いていれば</strong>作成できる</td><td>完全な制御</td></tr>
+<tr><td>Default</td><td>テナントごとに 1 つ自動作成され、全ユーザーで共有。実験・探索・軽量な試作用。<strong>バックアップの保証がなく、本番ワークロードに使うべきではない</strong>。削除不可、手動バックアップ不可（システムバックアップは継続的に実施）</td><td>限定的。ライセンスを持つ全ユーザーが環境作成者（Maker）ロールを持つ</td></tr>
+<tr><td>Sandbox</td><td>非本番環境。コピー・リセットが可能。開発・テスト用</td><td>完全な制御</td></tr>
+<tr><td>Trial</td><td>短期テスト用。<strong>30 日で期限切れ</strong>、<strong>ユーザーあたり 1 つ</strong>に制限</td><td>完全な制御</td></tr>
+<tr><td>Developer</td><td>Developer Plan ライセンス保有者が作成。所有者専用。Power Apps Developer Plan を能動的に使用している間のみ利用可能</td><td>限定的。<strong>セキュリティグループを割り当てられない</strong></td></tr>
+<tr><td>Dataverse for Teams</td><td>Teams でアプリを初回作成またはアプリカタログからインストールした際に自動作成</td><td>限定的。セキュリティロールのカスタマイズ・割り当て不可。Teams のメンバーシップ種別（所有者・メンバー・ゲスト）に応じてシステムがロールを自動割り当て</td></tr>
+</table>
+<p>環境は Microsoft Entra テナント配下に作成され、リソースは同一テナントのユーザーのみがアクセスできます。環境は地理的ロケーションに紐づき、そのマクロリージョン内のデータセンターにルーティングされます。アプリは<strong>同一環境に展開されたデータソースにのみ接続</strong>できます。</p>
+<p>既定環境のロケーションはテナントのホームロケーション（Dataverse for Teams も同様）、Production／Sandbox／Trial は作成時にユーザーが指定します。Developer は管理ポータル経由なら指定可能、サインアップ経由ならテナントのホームロケーションになります。</p>
+
+<h3>8-2. 環境ロール</h3>
+<ul>
+<li><strong>Environment Admin</strong>：ユーザー／グループの環境ロール割り当て、Dataverse データベースのプロビジョニング、環境内全リソースの参照と管理、DLP ポリシーの設定。環境にデータベースを作成した後は Environment Admin ロールの代わりに System Administrator ロールを使用できる。</li>
+<li><strong>Environment Maker</strong>：環境内でのアプリ・接続・カスタムコネクタ・フローの作成。作成したアプリを個人・セキュリティグループ・組織全員に共有できる。</li>
+<li>これらの環境ロールを割り当てても<strong>データベースへのアクセス権は自動付与されない</strong>。別途付与が必要。</li>
+<li>Microsoft 365 の Power Platform 管理者は、<strong>既定環境の Dataverse システム管理者セキュリティロールを自動では付与されなくなった</strong>。管理者ロックアウトを避けるため、Power Platform 管理者ロールを持たない少数の信頼できるユーザーにシステム管理者ロールを割り当てることが推奨されている。</li>
+</ul>
+
+<h3>8-3. 統合環境（Unified environments）</h3>
+<p>finance and operations アプリを Power Platform 環境上のアプリケーションとして扱う構成です。Sales／Marketing などの Dynamics 365 アプリ、finance and operations アプリ、ローコードアプリ・フロー・Web サイトを<strong>同一の Power Platform 環境（Dataverse データベース付き）</strong>に同居させられます。</p>
+<table>
+<tr><th style="width:14%">種別</th><th style="width:12%">略称</th><th style="width:16%">Power Platform 環境種別</th><th style="width:26%">エラスティックコンピュート</th><th>用途</th></tr>
+<tr><td>統合本番環境</td><td>UPE</td><td>Production</td><td>フルスケーリング、最大 80 AOS（対話型 40＋バッチ 40）</td><td>本番ワークロード</td></tr>
+<tr><td>統合サンドボックス環境</td><td>USE</td><td>Sandbox</td><td>フルスケーリング、最大 80 AOS（対話型 40＋バッチ 40）</td><td>テスト、UAT、ステージング、トレーニング</td></tr>
+<tr><td>統合開発者環境</td><td>UDE</td><td>Sandbox</td><td><strong>1 AOS 固定（スケーリングなし）</strong></td><td>単独開発者による X++ 開発</td></tr>
+</table>
+<div class="danger">
+<strong>UDE は Power Platform の「Developer」環境種別とは別物</strong>です。Power Platform の Developer 環境種別は現時点でいかなる Dynamics 365 ワークロードもサポートせず、キャンバスアプリ・フロー・エージェントなどローコードアーティファクト向けの限定的な Dataverse スキーマしか提供しません。UDE は <strong>Sandbox 種別に開発ツールを有効化（PowerShell の <code>DevToolsEnabled=true</code>）したもの</strong>で、完全な Dataverse スキーマと finance and operations ランタイムを持ちます。<strong>USE として作成した環境を UDE に変更すること、およびその逆はできません。</strong>
+</div>
+
+<h3>8-4. 展開方法（2 とおり）</h3>
+<ul>
+<li><strong>オプション A：テンプレートで新規環境を作成</strong> — 環境作成時に Dataverse データストアを追加し「Dynamics 365 アプリを有効にする」を選択すると、環境テンプレートが表示される。テンプレート一覧は<strong>環境を作成する管理者に割り当てられたライセンスに応じて動的に変化</strong>する。</li>
+<li><strong>オプション B：既存環境にプロビジョニングアプリをインストール</strong> — 既存の Dynamics 365 対応環境に「Dynamics 365 Finance and Operations Provisioning App」をインストールする。<strong>最新 GA 版以外のサポート対象バージョンを選択できる</strong>点が特徴。</li>
+</ul>
+<p>いずれの方法でも、環境は customer engagement 用（Environment URL）と finance and operations 用（Finance and Operations URL）の 2 つのランタイム URL を持ちます。</p>
+
+<h3>8-5. ERP テンプレートと導入されるアプリ</h3>
+<table>
+<tr><th style="width:34%">テンプレート ID</th><th style="width:30%">表示名</th><th>必要ライセンス</th></tr>
+<tr><td><code>D365_FinOps_Finance</code></td><td>Finance（プレビュー）</td><td>Dynamics 365 Finance</td></tr>
+<tr><td><code>D365_FinOps_SCM</code></td><td>Supply Chain Management（プレビュー）</td><td>Dynamics 365 Supply Chain Management</td></tr>
+<tr><td><code>D365_FinOps_ProjOps</code></td><td>Project Operations Integrated（プレビュー）</td><td>Dynamics 365 Project Operations または Dynamics 365 Operations Application Partner Sandbox</td></tr>
+<tr><td><code>D365_FinOps_Commerce</code></td><td>Commerce（プレビュー）<strong>※試用版のみ</strong></td><td>Dynamics 365 Commerce</td></tr>
+</table>
+<p><strong>Finance／SCM テンプレートが導入するアプリ（12 件）</strong>：Finance and Operations Virtual Entity（MicrosoftOperationsVEAnchor）、Dual-write core solution（DualWriteCoreAnchor）、Dual-write Application Core Solutions（msdyn_DualWriteAppCoreAnchor）、Dynamics 365 Finance and Operations Provisioning App、Dynamics 365 Finance and Operations Platform Tools、Globalization Solution、Copilot for finance and operations apps、Dynamics 365 Commerce Application、Dynamics 365 Demand Planning Application、Copilot in SCM、Copilot in Finance、Planning Optimization Add-in for SCM。</p>
+<p><strong>Project Operations テンプレート</strong>は上記に加えて、Dual Write Finance and Extended Solutions、Dual-Write Asset Management Solutions、Dual-write Dynamics 365 Human Resources、Dynamics 365 HR Common Tables、Dual Write Supply Chain Extended Solution、Microsoft Dynamics 365 Project Operations、Project Operations Demo Data を導入します。<strong>Commerce テンプレート（試用版のみ）</strong>はさらに Power Pages portal base、Intelligent Order Management、Commerce Scale Unit を追加します。</p>
+
+<h3>8-6. 環境スロット購入モデルから容量モデルへの移行</h3>
+<ul>
+<li>従来の LCS では、サンドボックス・本番の環境「スロット」を個別に購入する必要があった。</li>
+<li>統合環境では <strong>環境数の厳密な上限がなく</strong>、Operations／Dataverse の<strong>データベース容量が両方とも 1 GB 以上空いていれば</strong>もう 1 環境をプロビジョニングできる。</li>
+<li>finance and operations アプリの作成・インストールにはライセンスが必要。</li>
+</ul>
+
+<h3>8-7. LCS と Power Platform 管理センターの用語対応</h3>
+<table>
+<tr><th style="width:18%">ライフサイクル操作</th><th style="width:22%">LCS の用語</th><th style="width:24%">Power Platform の用語</th><th>相違点</th></tr>
+<tr><td>作成</td><td>Deploy</td><td>Provision</td><td>—</td></tr>
+<tr><td>コピー</td><td>Database refresh</td><td>Copy</td><td>Power Platform では<strong>コードも常にデータと一緒にコピー</strong>され、ソース環境の完全コピーになる。LCS はデータのみコピー</td></tr>
+<tr><td>バックアップ</td><td>Database export</td><td>Backup（カスタム／システム定義）</td><td>Power Platform のバックアップは<strong>クラウド内に保持され、SQL の .bak／.bacpac としてダウンロードできない</strong></td></tr>
+<tr><td>復元</td><td>Point-in-time restore</td><td>Restore（カスタム／システム定義）</td><td>—</td></tr>
+<tr><td>リセット</td><td>該当なし</td><td>Reset</td><td>Provisioning App がインストールされた環境では<strong>未実装</strong></td></tr>
+<tr><td>本番への変換</td><td>該当なし</td><td>Convert to production</td><td>統合環境でサポート</td></tr>
+<tr><td>削除</td><td>Deallocate／delete</td><td>Delete</td><td>Provisioning App がインストールされた削除済み環境の復元は<strong>未実装</strong></td></tr>
+</table>
+
+<h3>8-8. 統合環境で利用できる finance and operations 対応リージョン</h3>
+<p>Dataverse がサポートするすべての Azure リージョンで finance and operations アプリが使えるわけではありません。公式表では、<strong>Japan（japaneast／japanwest）は UPE／USE／UDE／Trial のすべてに対応</strong>しています。一方、Australia Southeast、Canada East、France South、South India、Norway West、South Africa West、Switzerland West、UK West は <strong>UDE と Trial のみ</strong>で、UPE／USE には対応していません。米国は centralus／eastus／eastus2／westus の 4 リージョンが全種別に対応しています。</p>
+
+<h3>8-9. 統合環境の既知の制限</h3>
+<ul>
+<li><strong>環境名は 20 文字を超えられない</strong>（finance and operations ランタイム側の制約）。</li>
+<li>既存組織に Provisioning App をインストールする際、組織がサポート対象外のリージョンまたはサポート対象外の Azure リージョンにある場合、"The selected region does not support the FnO app deployment" というエラーになる。回避にはサポートチケットでの環境移動、またはサポート対象リージョンでの新規プロビジョニングが必要。</li>
+<li>開発者環境では製品データベースへの直接アクセスを要求できるが、サンドボックス・本番ではできない。</li>
+</ul>
+
+<h3>8-10. 環境履歴</h3>
+<p>Power Platform 管理センターの「履歴」で、作成から削除までの全ライフサイクル操作（アクション名、開始・終了時刻、実行者、状態）を確認できます。ただし<strong>環境を削除すると環境履歴も削除される</strong>ため、ハード削除後に誰が削除したかを知ることができない場合があります。</p>
+</section>
+
+<section id="ch9">
+<h2 class="ch">第9章　finance and operations の管理基盤移行（LCS → Power Platform 管理センター）</h2>
+
+<h3>9-1. LCS プロジェクト作成の凍結</h3>
+<div class="danger">
+<strong>2026 年 2 月 16 日以降、Dynamics 365 Finance／Supply Chain Management／Project Operations について、Microsoft Dynamics Lifecycle Services での新規クラウド実装プロジェクトを作成できません。</strong>新規顧客は Power Platform 管理センターで環境およびプロジェクトを管理します。
+</div>
+<table>
+<tr><th style="width:24%">日付</th><th>マイルストーン</th></tr>
+<tr><td>2026 年 1 月</td><td>LCS プロジェクト作成凍結に向けたコードフリーズ</td></tr>
+<tr><td>2026 年 2 月 16 日</td><td>新規顧客向けの LCS 新規プロジェクト作成を凍結</td></tr>
+<tr><td>2026 年半ば</td><td>既存 LCS 顧客向けのセルフサービス移行ツールのプレビュー</td></tr>
+</table>
+
+<h3>9-2. 影響を受けない範囲</h3>
+<ul>
+<li><strong>既存顧客</strong>：稼働中の LCS プロジェクトはそのまま継続利用できる。</li>
+<li><strong>Dynamics 365 Commerce</strong>：引き続き LCS でプロジェクトを作成する。</li>
+<li><strong>AX 2012 アップグレード</strong>プロジェクト、<strong>オンプレミス実装</strong>、<strong>テナント間移行</strong>は引き続き LCS プロジェクトを必要とする。</li>
+</ul>
+<p>業務上どうしても新規 LCS プロジェクトが必要な場合は例外申請フォーム（aka.ms/LCSProjectCreationException）があり、ケースバイケースで審査されます（承認は保証されません）。</p>
+
+<h3>9-3. Power Platform 管理センターに実装されていない LCS 機能</h3>
+<table>
+<tr><th style="width:26%">LCS の機能</th><th style="width:14%">PPAC 実装</th><th>代替手段</th></tr>
+<tr><td>Methodology</td><td>なし</td><td>Dynamics Implementation ポータルまたは Azure DevOps でフェーズと期間を管理</td></tr>
+<tr><td>プロジェクト設定とユーザー</td><td>なし</td><td>Dynamics Implementation ポータル</td></tr>
+<tr><td>組織ユーザー</td><td>なし</td><td>Microsoft 365 管理センター</td></tr>
+<tr><td>翻訳サービス</td><td>なし</td><td>Dynamics translation connector</td></tr>
+<tr><td>Asset library</td><td>なし</td><td>ソフトウェアパッケージは Azure DevOps に格納し Dataverse へ直接インポート。<strong>オフライン用のデータベースバックアップは提供されない</strong></td></tr>
+<tr><td>ソリューション管理</td><td>なし</td><td>Microsoft Marketplace</td></tr>
+<tr><td>ビルド環境</td><td>なし</td><td>Azure DevOps の Microsoft ホステッドエージェント</td></tr>
+<tr><td>Alert service</td><td>なし</td><td>サポートチケットの作成</td></tr>
+<tr><td>Business process modeler</td><td>なし</td><td>Business process catalog</td></tr>
+<tr><td>Task recorder</td><td>なし</td><td>ファイルをローカルに保存</td></tr>
+</table>
+
+<h3>9-4. 開発方式の変化</h3>
+<p>従来は Azure サブスクリプションを設定し、SQL Server・AOS・Visual Studio・X++ ソースをすべて含むオールインワンの開発 VM を Azure 上に展開していました。統合環境ではオールインワン VM を展開せず、次の手順になります。</p>
+<ol>
+<li>Visual Studio がインストールされた PC に Power Platform および X++ の開発者ツールをダウンロードする</li>
+<li>プラットフォーム全体の機能にまたがる新しいソリューションを構築する</li>
+<li>Power Platform 管理センターでプロビジョニングしたサンドボックス環境にソリューションを展開する</li>
+</ol>
+<p>UDE は Visual Studio デバッガーが特定の AOS プロセスにアタッチする必要があるという技術的制約から、<strong>最小・最大とも 1 AOS に固定</strong>されています。複数 AOS が必要な開発・テストにはサンドボックス環境を使用します。</p>
+
+<h3>9-5. プロアクティブ品質更新（PQU）</h3>
+<p>finance and operations 環境へのプロアクティブ品質更新のスケジュールは、統合環境か LCS 管理環境かにかかわらず<strong>差がありません</strong>。</p>
+</section>
+
+<section id="ch10">
+<h2 class="ch">第10章　エラスティックコンピュート（AOS スケーリング）</h2>
+
+<h3>10-1. 基本モデル</h3>
+<p>統合環境の finance and operations アプリでは、購入時に固定サイズの環境ティアを選ぶのではなく、<strong>サンドボックスと本番のすべての環境が共有の容量プールから引き出し、実利用に応じて自動スケール</strong>します。</p>
+<ul>
+<li>AOS インスタンスは X++ ビジネスロジックをホストし、ユーザー要求・OData／カスタムサービス呼び出し・統合トラフィック・バッチワークロードを処理する。</li>
+<li>AOS はステートフルでユーザーセッション状態をメモリに保持する。内部 Azure ロードバランサーが要求を分散し、セッションアフィニティで同一 AOS に振り分ける。メタデータ・トランザクション状態などの永続データは Azure SQL、キャッシュ層、Blob ストレージに外部保存される。</li>
+<li><strong>スケールアップ（AOS 追加）はダウンタイムなし</strong>で、稼働中ユーザーに影響しない。</li>
+<li><strong>スケールダウンはアクティブセッションのドレインが必要</strong>なため、計画メンテナンス期間またはカスタマイズ展開時（自然にダウンタイムが発生するタイミング）に限定される。スケールダウンはベースライン topology までで、それ以下には下がらない。</li>
+</ul>
+<p>プロビジョニング時は<strong>中規模のベースライン topology</strong>（最小でも最大でもない）で配置され、コールドスタート型のスケーリングイベントを最小化します。</p>
+
+<h3>10-2. PPR と AOS の換算式</h3>
+<table>
+<tr><th style="width:30%">項目</th><th>値</th></tr>
+<tr><td>AOS 1 インスタンスに必要な PPR</td><td><strong>650,000 PPR</strong></td></tr>
+<tr><td>環境あたりの最小 AOS</td><td><strong>2（対話型 1＋バッチ 1）</strong>。利用可能な PPR にかかわらず保証される</td></tr>
+<tr><td>環境あたりの最大 AOS</td><td><strong>80（対話型 40＋バッチ 40）</strong>。80 AOS は 52,000,000 PPR（650,000×80）に相当</td></tr>
+<tr><td>UDE の AOS</td><td><strong>最小・最大とも 1</strong>（スケーリングなし）</td></tr>
+<tr><td>換算式</td><td><code>AOS = max(2, min(80, floor(PPR ÷ 650,000)))</code></td></tr>
+</table>
+
+<h3>10-3. PPR の累積方法（AOS 換算の観点）</h3>
+<table>
+<tr><th style="width:26%">ソース</th><th style="width:20%">数量</th><th>備考</th></tr>
+<tr><td>テナント全体の基本枠</td><td>500,000 PPR</td><td>Dynamics 365 を購入すれば自動的に含まれる</td></tr>
+<tr><td>ユーザーライセンス累積</td><td>ライセンス 1 本あたり 5,000 PPR</td><td>割り当て済みユーザーライセンスがテナント合計プールに加算</td></tr>
+<tr><td>アドオンパック</td><td>1 パックあたり 50,000 PPR</td><td>Microsoft 365 管理センターから購入</td></tr>
+</table>
+<p>Power Apps Premium、Dynamics 365 customer engagement アプリ、Dynamics 365 finance and operations アプリなど複数のライセンス種別が PPR を付与し、<strong>すべてテナントレベルの単一プール</strong>に累積されます。このプールから Dataverse と finance and operations の両方が基盤インフラの規模を決定します。</p>
+
+<h3>10-4. 規模別の AOS 容量（公式の例示）</h3>
+<table>
+<tr><th style="width:18%">ユーザーライセンス数</th><th style="width:34%">PPR の計算</th><th style="width:20%">合計 PPR</th><th>AOS 容量</th></tr>
+<tr><td>20（最小）</td><td>500,000 ＋ (20 × 5,000)</td><td>600,000</td><td>2 AOS（下限）</td></tr>
+<tr><td>100</td><td>500,000 ＋ (100 × 5,000)</td><td>1,000,000</td><td>2 AOS</td></tr>
+<tr><td>250</td><td>500,000 ＋ (250 × 5,000)</td><td>1,750,000</td><td>2 AOS</td></tr>
+<tr><td>500</td><td>500,000 ＋ (500 × 5,000)</td><td>3,000,000</td><td>4 AOS</td></tr>
+<tr><td>1,000</td><td>500,000 ＋ (1,000 × 5,000)</td><td>5,500,000</td><td>8 AOS</td></tr>
+<tr><td>2,500</td><td>500,000 ＋ (2,500 × 5,000)</td><td>13,000,000</td><td>20 AOS</td></tr>
+<tr><td>5,000</td><td>500,000 ＋ (5,000 × 5,000)</td><td>25,500,000</td><td>39 AOS</td></tr>
+<tr><td>10,000 以上</td><td>500,000 ＋ (10,000 × 5,000)</td><td>50,500,000</td><td>77 AOS</td></tr>
+</table>
+<div class="warn">
+20 ライセンス（600,000 PPR）の顧客が AOS を 4 台にしたい場合、50,000 PPR のアドオンパックを <strong>40 パック（2,000,000 PPR）</strong>購入して合計 2,600,000 PPR にする必要がある、という例が公式に示されています。AOS 台数は<strong>現在および将来作成するすべての環境</strong>に対する最大許容値として適用され、環境数は利用可能なストレージ容量で制限されます。
+</div>
+
+<h3>10-5. テナントの AOS 容量の確認方法</h3>
+<p>Power Platform API の <code>licensing/tenantCapacity</code> 操作が、PPR 容量（<code>ApiCallCount</code> 容量種別）を PPR を累積するライセンスソースとともに返します。公式ドキュメントには MSAL.PS モジュールと Power Platform API 用のアプリ登録を使う PowerShell スクリプトが掲載されています。</p>
+
+<h3>10-6. LCS 方式との差分</h3>
+<table>
+<tr><th style="width:26%">観点</th><th style="width:34%">Lifecycle Services</th><th>統合環境</th></tr>
+<tr><td>計算モデル</td><td>購入時に固定ティアを選択</td><td>エラスティック。PPR に基づき自動スケール</td></tr>
+<tr><td>サンドボックス＝本番か</td><td>いいえ。ティア・SQL・AOS 台数が異なる</td><td>はい。同じ容量モデルと最大スケール</td></tr>
+<tr><td>容量の変更</td><td>EA／CSP の契約修正またはサポートチケット</td><td>Microsoft 365 管理センターで PPR アドオンパックを購入</td></tr>
+<tr><td>スケーリング挙動</td><td>ダウンタイムを伴う手動ティア変更</td><td>自動スケールアップ（ダウンタイムなし）、メンテナンス中にスケールダウン</td></tr>
+<tr><td>環境作成</td><td>ティアごとのアドオンスロットを購入</td><td>利用可能なストレージ（1 GB 必要）</td></tr>
+<tr><td>複数の本番環境</td><td>新しい LCS プロジェクトが必要</td><td>テナント容量プールから直接プロビジョニング</td></tr>
+<tr><td>環境あたりの最大 AOS</td><td>ティアにより 3〜12 AOS</td><td>最大 80 AOS（対話型 40＋バッチ 40）</td></tr>
+<tr><td>開発環境</td><td>クラウドホステッド Azure VM</td><td>統合開発者環境（単一 AOS）</td></tr>
+</table>
+</section>
+
+<section id="ch11">
+<h2 class="ch">第11章　One Version サービス更新と版数ライフサイクル</h2>
+
+<h3>11-1. 年 4 回のサービス更新</h3>
+<ul>
+<li>サービス更新は年 <strong>7 回から 4 回に削減</strong>され、10.0.39（2024 年 4 月リリース）から完全実施。</li>
+<li><strong>自動更新は 2 月・4 月・7 月・10 月</strong>にのみ実施。5 月・8 月・11 月のリリースはセルフ更新・自動更新の対象外となった。</li>
+<li>顧客は年間<strong>最大 4 回</strong>のサービス更新を適用でき、<strong>最低 2 回</strong>の適用が必須。</li>
+<li>1 リリースのライフサイクルは <strong>404〜414 日</strong>。サービス提供期間（servicing window）は <strong>186〜214 日</strong>。</li>
+<li>各リリースにはプレビュービルドの更新が 1 回スケジュールされる。</li>
+<li><strong>連続して一時停止できるサービス更新は 1 回のみ</strong>（従来は 3 回）。リリース期間が延長されたため、年間最低 2 回という要件は維持される。</li>
+<li>10.0.39 以降、各サービス更新に<strong>約 4 週間間隔の 2 つの自動更新ウィンドウ</strong>が設けられた。</li>
+</ul>
+<div class="danger">
+<strong>一時停止の落とし穴</strong>：リリースを一時停止するには、<strong>2 つの自動更新ウィンドウの両方を明示的に一時停止する必要があります</strong>。第 1 ウィンドウを一時停止しても第 2 ウィンドウは自動的には一時停止されません。
+</div>
+
+<h3>11-2. 対象リリーススケジュール（2026年6月4日更新の公式表）</h3>
+<table>
+<tr><th style="width:15%">リリース版</th><th>プレビュー提供</th><th>プレビュー最終更新</th><th>一般提供（セルフ更新）</th><th>自動更新 第1ウィンドウ（本番開始）</th><th>自動更新 第2ウィンドウ</th><th>サービス終了</th></tr>
+<tr><td>CY27Q2: 10.0.51<strong>*</strong></td><td>2027-01-25</td><td>2027-02-15</td><td>2027-03-12</td><td>2027-04-02</td><td>2027-04-30</td><td>2027-11-19</td></tr>
+<tr><td>CY27Q1: 10.0.50</td><td>2026-10-23</td><td>2026-11-17</td><td>2026-12-22</td><td>2027-01-31</td><td>2027-02-28</td><td>2027-08-20</td></tr>
+<tr><td>CY26Q4: 10.0.49<strong>*</strong></td><td>2026-07-27</td><td>2026-08-17</td><td>2026-09-11</td><td>2026-10-02</td><td>2026-11-01</td><td>2027-05-21</td></tr>
+<tr><td>CY26Q3: 10.0.48</td><td>2026-04-24</td><td>2026-05-11</td><td>2026-06-05</td><td>2026-07-03</td><td>2026-07-31</td><td>2027-02-16</td></tr>
+<tr><td>CY26Q2: 10.0.47<strong>*</strong></td><td>2026-01-26</td><td>2026-02-16</td><td>2026-03-13</td><td>2026-04-03</td><td>2026-05-01</td><td>2026-11-20</td></tr>
+<tr><td>CY26Q1: 10.0.46</td><td>2025-10-24</td><td>2025-11-17</td><td>2025-12-26</td><td>2026-02-01</td><td>2026-03-01</td><td>2026-08-21</td></tr>
+<tr><td>CY25Q4: 10.0.45<strong>*</strong></td><td>2025-07-28</td><td>2025-08-08</td><td>2025-09-12</td><td>2025-10-03</td><td>2025-10-31</td><td>2026-05-22</td></tr>
+</table>
+<p><strong>*</strong> はメジャーリリース。命名規則は 10.0.38 以降「自動更新の本番開始日が属する暦年・四半期 ＋ LCS 上の製品バージョン」で、例えば CY25Q4: 10.0.45* は「2025 年第 4 四半期に自動更新される製品バージョン 10.0.45 のメジャー更新（10 月リリース）」を意味します。</p>
+<div class="warn"><strong>2026 年 9 月 20 日時点で、10.0.45（CY25Q4）は 2026 年 5 月 22 日にサービス終了済み、10.0.46（CY26Q1）も 2026 年 8 月 21 日にサービス終了済みです。</strong>サービス終了した版で報告された問題について Microsoft サポートはケースを受け付けません。最新サービス更新を適用し、さらに最新品質更新を適用したうえで、なお事象が続く場合にのみ報告できます。</div>
+
+<h3>11-3. 更新の運用仕様</h3>
+<ul>
+<li>メジャー更新は年 2 回（4 月と 10 月）。新しい体験はメジャー更新で有効化できる。メジャー更新でもコード・データのアップグレードは不要。<strong>破壊的変更は 12 か月前に通知され、メジャー更新でのみ導入される</strong>。</li>
+<li>すべての新機能は <strong>12 か月間オプトイン</strong>で提供される。</li>
+<li>後方互換性はバイナリ互換性（再コンパイル・再構成・再展開なしに適用可能。X++ の public／protected API とメタデータを変更・削除しない）と機能互換性（新体験は 12 か月間オプトイン）を含む。<strong>X++／メタデータ以外の API は後方互換性の対象外</strong>で、Microsoft は依存ライブラリのバージョン更新・削除を事前警告なしに行う権利を留保している。</li>
+<li>コンパイル時のみに影響する破壊的変更（サンドボックス・本番とはバイナリ互換）の非推奨期間は 12 か月未満。</li>
+<li>更新の日時ウィンドウは LCS で設定し、設定に基づき <strong>15 分以内</strong>に開始される。</li>
+<li><strong>UAT サンドボックスは本番の 7 日前</strong>に更新され、検証期間は <strong>7 暦日</strong>。その他のサンドボックスは本番と同日に更新される。</li>
+<li>成功時の想定ダウンタイムは<strong>約 15 分</strong>。ただし問題発生に備えて <strong>3 時間</strong>のダウンタイムを要求される。</li>
+<li>サービス更新適用後の<strong>ロールバックはできない</strong>。Microsoft はフライティングと機能管理でリスクを緩和する。展開失敗時は元の状態にロールバックされる。</li>
+<li>バッチジョブはメンテナンスウィンドウ中は中断され、完了後に再開される。</li>
+<li>個別ホットフィックスは 8.1 以降サポートされない。累積更新のみ。</li>
+<li>プラットフォームのみ／アプリケーションのみの更新はできない。常に結合パッケージ。</li>
+<li>サービス終了したバージョンの環境では、LCS の一部機能（メンテナンスモードの有効化、環境内外のデータベース移動機能、SQL Server データベースへのファイアウォールアクセス有効化、RSAT 証明書のダウンロード・再生成）が利用できなくなる。</li>
+</ul>
+
+<h3>11-4. プレビューと First Release</h3>
+<ul>
+<li>10.0.26 以降、全サービス更新のプレビューパッケージが LCS の共有アセットライブラリ（Software deployable package）で全顧客に提供される。開発・テスト環境にのみ展開可能で、<strong>本番には使用できない</strong>。旧 PEAP（Preview Early Access Program）のサインアップは不要になった。</li>
+<li><strong>First Release プログラム</strong>には 2 通りの参加方法がある。①Microsoft Managed Updates：Microsoft が UAT サンドボックスへ自動展開し 7 日後に本番へ展開。<strong>一時停止はできない</strong>。②Customer Initiated Updates：顧客が LCS から First Release ビルドを自分で取得して展開。</li>
+<li>通常 First Release ビルドは GA ビルドと同一。ホットフィックスで解決できない重大問題が発生した場合に新しい First Release ビルドが宣言される。</li>
+</ul>
+
+<h3>11-5. Commerce のコンポーネント更新ルール</h3>
+<ul>
+<li>Commerce のクラウドコンポーネントは Dynamics 365 本社と同じダウンタイムを必要とする。Retail Cloud Scale Unit（RCSU）により影響を低減・スケジュールできる。</li>
+<li>Commerce の修正・更新はすべて累積型。個別ホットフィックスの選択適用はできない。</li>
+<li><strong>サポートを維持するため、すべての店舗内コンポーネントは 1 年未満のリリース済みソフトウェアで稼働している必要がある。</strong>自己ホスト型コンポーネント（Modern POS、Commerce Scale Unit、Hardware Station）の更新は顧客の責任。</li>
+<li>クラウドホステッドコンポーネントの更新は、自己ホスト型コンポーネントのバージョンに対して<strong>そのバージョンのリリース日から 12 か月間</strong>後方互換性を維持する。</li>
+<li>Modern POS のオフライン機能と Commerce Scale Unit により、クラウドメンテナンス中も中核 POS 操作を継続できる。</li>
+</ul>
+</section>
+
+<section id="ch12">
+<h2 class="ch">第12章　リリースサイクルの変更（リリースウェーブの終了）</h2>
+
+<div class="danger">
+<strong>2026 年 9 月以降、リリースプランは公開されません。</strong>Microsoft Learn のリリースプランハブは「Release Plans are retiring」として、<strong>2026 年 9 月開始でリリースプランの公開を停止し、Dynamics 365・Power Platform・Dataverse の新機能は AI at Work ロードマップに掲載する</strong>と明記しています。既存のリリースプランは当面、履歴参照用に残されます。<br>
+すなわち <strong>2026 リリースウェーブ 1（2026 年 4 月〜9 月）が最後のリリースウェーブ</strong>であり、2026 リリースウェーブ 2 は存在しません。
+</div>
+
+<h3>12-1. これまでのリリースウェーブ体系</h3>
+<table>
+<tr><th style="width:22%">マイルストーン</th><th style="width:20%">ウェーブ 1 の例</th><th style="width:20%">ウェーブ 2 の例</th><th>内容</th></tr>
+<tr><td>リリースプラン公開（英語）</td><td>3 月 18 日</td><td>9 月 16 日</td><td>3 週間後に日本語を含む 11 言語で翻訳版を公開</td></tr>
+<tr><td>一般提供</td><td>4 月 1 日</td><td>10 月 1 日</td><td>該当ウェーブの本番展開開始</td></tr>
+</table>
+<p>2026 リリースウェーブ 1 の実績：リリースプラン公開 2026 年 3 月 18 日、追加言語版 2026 年 4 月 3 日、一般提供 2026 年 4 月 1 日。翻訳対象言語はデンマーク語、オランダ語、フィンランド語、フランス語、ドイツ語、イタリア語、<strong>日本語</strong>、ノルウェー語、ポルトガル語（ブラジル）、スペイン語、スウェーデン語。</p>
+
+<div class="warn">
+<strong>公式ドキュメント間の不一致</strong>：Dynamics 365 の「リリーススケジュールとアーリーアクセス」ページ（2026 年 2 月 4 日更新）は<strong>現在も年 2 回のリリースウェーブ体制を説明しており</strong>、リリースプランハブ（2026 年 8 月 27 日更新）の「リリースプラン廃止」告知と整合していません。<strong>新しい方（リリースプランハブ）が実態</strong>と判断されますが、社内資料に反映する際は AI at Work ロードマップ側の運用が確立しているかを実地で確認してください。
+</div>
+
+<h3>12-2. アーリーアクセスの取得方法（アプリ別）</h3>
+<table>
+<tr><th style="width:32%">対象アプリ</th><th>方法</th></tr>
+<tr><td>Sales、Customer Service、Marketing、Field Service</td><td>Power Platform 管理センターでプレビュー機能を有効化する</td></tr>
+<tr><td>Finance、Supply Chain Management、Human Resources、Commerce</td><td>Lifecycle Services の共有アセットライブラリからプレビューパッケージを環境に適用する</td></tr>
+<tr><td>Business Central</td><td>一般提供直前のサンドボックス環境でプレビューを確認するか、再販パートナーに問い合わせる</td></tr>
+</table>
+<p>アーリーアクセスから本番への移行時、Sales／Customer Service／Field Service では一般提供時に Microsoft が新バージョンを適用し、プレビューにオプトインしていた環境はプレビューフラグが自動的に外れます。4 月末・10 月末までに全インスタンスへ適用されます。</p>
+
+<h3>12-3. 更新の品質担保</h3>
+<ul>
+<li>Sales／Customer Service／Field Service：自動・手動テストの後、複数リージョンの First Release プログラム参加顧客が FastTrack と連携して主要シナリオを検証。その後、数週間かけて段階的に全顧客へ展開する Safe Deployment Process を実施する。</li>
+<li>月次のマイナー更新は複数の Azure リージョンにわたり数日〜数週間かけて展開される。</li>
+</ul>
+
+<h3>12-4. オンプレミス展開への影響</h3>
+<table>
+<tr><th style="width:36%">対象</th><th>影響</th></tr>
+<tr><td>Dynamics 365 Customer Engagement（オンプレミス）</td><td>リリースウェーブは<strong>適用されない</strong>。グローバル・ローカル・ソブリンの各クラウドサービスに属する顧客にのみ適用</td></tr>
+<tr><td>Finance + Operations（オンプレミス）</td><td>リリースウェーブの機能は<strong>適用される</strong>。オンラインと同様にプレビューへオプトイン可能。サービス更新のポリシー（1 回の延期を含む）とスケジュールも同一だが、適用プロセスは異なる</td></tr>
+<tr><td>Business Central オンプレミス</td><td>月次更新を受領するが、<strong>一部の機能はオンプレミスに実装されない</strong></td></tr>
+</table>
+</section>
+
+<section id="ch13">
+<h2 class="ch">第13章　Dataverse のデータモデルとメタデータ</h2>
+
+<h3>13-1. メタデータの考え方</h3>
+<p>Dataverse ではメタデータ自体がテーブルの集合として保持されます。テーブル・列・リレーションシップをカスタマイズツールで編集する行為は、このメタデータを編集する行為です。クライアントはテーブルメタデータに依存し、カスタマイズに追随します。表示要素・カスタムロジック・セキュリティ適用を制御する別のシステムデータもテーブルに保持されますが、そのテーブル自体はカスタマイズできません。</p>
+<p>環境内の全テーブルとメタデータプロパティを確認するには、<strong>Metadata Browser</strong> というモデル駆動型アプリをインストールします。</p>
+
+<h3>13-2. 標準テーブルの扱い</h3>
+<ul>
+<li>標準テーブル・列・リレーションシップは<strong>削除できない</strong>（システムソリューションの一部）。非表示にしたい場合はセキュリティロールの読み取り権を外す。不要なシステム列はフォームとビューから外し、<strong>Searchable</strong> の値を変更して詳細検索に出さないようにする。</li>
+<li>テーブルの表示名は挙動を変えずに変更できる（Account → Company、Contact → Individual など）。</li>
+<li>ソリューション開発者は標準テーブル・属性を前提に実装しているため、システムテーブル・属性を置き換えるカスタムテーブルを作ると既存ソリューションが動作しなくなる可能性がある。</li>
+</ul>
+
+<h3>13-3. メタデータ項目の上限</h3>
+<table>
+<tr><th style="width:26%">項目</th><th>公式記載</th></tr>
+<tr><td>作成できるテーブル数</td><td>上限は存在する。数値は公開されていないが、管理者は Power Platform 管理センターの ［Manage］＞［Environments］＞対象環境＞［Settings］＞［Resources］＞［All legacy settings］＞［Administration］＞［Resources In Use］（レガシー設定ページ）で<strong>テーブル数と上限に対する使用率</strong>を確認できる</td></tr>
+<tr><td>1 テーブルあたりの列数</td><td>上限は存在するが<strong>参照できない</strong>。Dataverse テーブルの 1 行に格納できるデータ量の技術的制約に基づくため、列の型ごとに消費量が異なり具体的な数値は示されていない。数百列規模の追加を計画している場合は設計の見直しを推奨、と明記</td></tr>
+<tr><td>選択肢（Choice）列のオプション数</td><td>数千のオプションをサポートするが、これを上限とみなすべきではない。多数の候補はルックアップ列＋テーブルで表現することが推奨</td></tr>
+</table>
+<div class="warn">Dataverse のテーブル数・列数の具体的上限値は、2026 年 9 月時点の公式ドキュメントに<strong>明示されていません</strong>（<span class="unconfirmed">未確認</span>）。設計時は実環境の Resources In Use ページで実測してください。</div>
+
+<h3>13-4. レコード所有区分</h3>
+<p>Dataverse は <strong>組織所有（Organization owned）</strong>と <strong>ユーザー／チーム所有（User or Team owned）</strong>の 2 種類をサポートします。これはテーブル作成時に決定し、<strong>後から変更できません</strong>。組織所有レコードの権限は「できる／できない」の二択で、ユーザー／チーム所有レコードでは大半の特権について「組織／事業部門／事業部門と子事業部門／自分のみ」の 4 段階でアクセスレベルを設定できます。</p>
+
+<h3>13-5. データ容量に関する技術的上限</h3>
+<p>Power Platform 管理センターの公式注記に「<strong>Dataverse 環境のサイズに技術的な上限はない</strong>。このページに記載する上限は購入した製品ライセンスに基づく特典（entitlement）上限である」と明記されています。</p>
+</section>
+
+<section id="ch14">
+<h2 class="ch">第14章　セキュリティモデル（Dataverse 系）</h2>
+
+<h3>14-1. 構成要素</h3>
+<p>Dataverse のセキュリティモデルは、環境に Dataverse データベースがある場合にのみ機能します。アクセス権は<strong>すべて加算的</strong>で、複数の経路から得た権限のうち<strong>最も広いものが有効</strong>になります。組織レベルの読み取りを一度与えると、特定の 1 レコードだけを隠すことはできません。</p>
+<table>
+<tr><th style="width:20%">構成要素</th><th>内容</th></tr>
+<tr><td>セキュリティロール</td><td>特権の集合。ユーザーに直接、またはチーム・事業部門に関連付ける</td></tr>
+<tr><td>事業部門（Business Unit）</td><td>セキュリティ境界を定義するモデリング要素。<strong>すべての Dataverse データベースはルート事業部門を 1 つ持ち、これは変更できない</strong>。子事業部門を作成して階層化できる。全ユーザーはいずれかの事業部門に属する</td></tr>
+<tr><td>チーム（Team）</td><td>事業部門が所有する。事業部門作成時に<strong>既定チームが自動作成</strong>され、そのメンバーは Dataverse が管理し手動で追加・削除できない（ユーザーの事業部門関連付けに応じて自動調整）。所有チーム（Owning Team）と アクセスチーム（Access Team）の 2 種類</td></tr>
+<tr><td>レコード共有</td><td>個別レコードをユーザーまたはチームに共有。パフォーマンス面で劣り、トラブルシュートが難しいため<strong>例外的な用途に限るべき</strong>とされる。アクセスチームテンプレートによる自動作成・共有も可能</td></tr>
+<tr><td>列レベルセキュリティ</td><td>すべてのカスタム列と大半のシステム列で有効化可能。列セキュリティプロファイルを作成し、Create／Update／Read を列単位で制御してユーザーまたはチームに関連付ける。<strong>レコードレベルのアクセス権とは無関係</strong>で、既にレコードへのアクセス権を持つユーザーにのみ作用する。過度な使用はオーバーヘッドになる</td></tr>
+</table>
+<p>テーブルごとの標準特権は <strong>Create／Read／Write／Delete／Append／Append To／Assign／Share</strong> の 8 種類です。</p>
+
+<h3>14-2. 階層型データアクセス構造とマトリクス型（モダン事業部門）</h3>
+<ul>
+<li><strong>階層型</strong>：ユーザーは 1 つの事業部門に所属し、その事業部門のセキュリティロールを割り当てられる。ユーザーが作成したレコードはその事業部門が所有する。</li>
+<li><strong>マトリクス型（Modernized Business Units）</strong>：ユーザーは自身が所属する事業部門にかかわらず、任意の事業部門のデータを扱える。アクセスが必要な事業部門ごとにその事業部門のセキュリティロールを割り当てる。レコード作成時に所有事業部門を指定できる。</li>
+</ul>
+<p><strong>有効化手順</strong>：Power Platform 管理センターの 環境 ＞［Settings］＞［Product］＞［Features］で「Record ownership across business units」をオンにします。設定は <code>EnableOwnershipAcrossBusinessUnits</code> に保存され、OrgDBOrgSettings ツールでも設定可能です。</p>
+<div class="warn">
+<strong>有効化前にすべてのカスタマイズを公開（publish）する必要があります。</strong>未公開テーブルが機能しない場合は <code>RecomputeOwnershipAcrossBusinessUnits</code> を true に設定します。この設定を true にするとシステムがロックされ、再計算に<strong>最大 5 分</strong>かかります。<br>
+プレビュー期間中に本番環境で有効化していた場合は、Organization Settings editor をインストールし、<code>RecomputeOwnershipAcrossBusinessUnits</code> を true、<code>AlwaysMoveRecordToOwnerBusinessUnit</code> を false に設定する必要があります（非本番環境では後者のみ）。<br>
+機能をオフに戻すか <code>RecomputeOwnershipAcrossBusinessUnits</code> を false にすると、<strong>Owning Business Unit 列を設定・更新できなくなり、所有者の事業部門と異なる全レコードが所有者の事業部門に更新されます</strong>（不可逆な影響）。
+</div>
+
+<h3>14-3. Owning Business Unit 列の注意点</h3>
+<ul>
+<li>各レコードは Owning Business Unit 列を持ち、既定では作成者の事業部門になる。機能スイッチがオンのときのみ変更できる。</li>
+<li>ユーザーがこの列を設定できるようにするには、セキュリティロールに<strong>Business Unit テーブルの Append To 特権（ローカルレベル）</strong>を付与する必要がある。フォーム（本体とヘッダー）、ビュー、列マッピングで列を有効化する。</li>
+<li>環境間でデータを同期するジョブでスキーマに Owning Business Unit が含まれる場合、ターゲット環境に同じ値が存在しないと<strong>外部キー制約違反でジョブが失敗</strong>する。ソースから列を除外するか、値をターゲットの事業部門に合わせる必要がある。</li>
+<li>Power BI など外部リソースへコピーする場合も、受け取れるかどうかで列の選択・除外を判断する。</li>
+<li>所有事業部門を変更する際は、リレーションシップのカスケード動作の影響を確認する必要がある。</li>
+</ul>
+
+<h3>14-4. Entra セキュリティグループとの連携</h3>
+<p>事業部門ごとに Microsoft Entra セキュリティグループを作成し、対応する Dataverse グループチームを作成して、その事業部門のセキュリティロールを各グループチームに割り当てる構成が推奨されています。ユーザーとグループチームがルート事業部門にあっても問題なく、セキュリティロールが割り当てられた事業部門のデータにのみアクセスできます。マトリクス型では、複数の事業部門に対応する複数の Entra セキュリティグループにユーザーを追加します。</p>
+
+<h3>14-5. 環境間でのセキュリティ管理</h3>
+<p>セキュリティロールと列セキュリティプロファイルは Dataverse ソリューションでパッケージ化して環境間を移動できます。一方、<strong>事業部門とチームは各環境で個別に作成・管理する必要があります</strong>（ユーザーのセキュリティコンポーネントへの割り当ても同様）。</p>
+</section>
+
+<section id="ch15">
+<h2 class="ch">第15章　セキュリティモデル（finance and operations 系）</h2>
+
+<h3>15-1. ロールベースセキュリティ</h3>
+<p>Commerce、Finance、Finance Premium、Human Resources、Project Operations、Supply Chain Management、SCM Premium のセキュリティロールは、各ロールに関連する操作を行うために必要な機能とアクセス権のパッケージです。ユーザーに 1 つ以上のセキュリティロールを割り当てることでアクセス権を与えます。</p>
+<p>これらのアプリには <strong>10,000 を超える securable object</strong>（テーブル／エンティティ、フォーム、フィールド、レポートなど）があり、それぞれがフルユーザー／Operations – Activity／Team Members／HR Self Service のいずれかのライセンス種別に分類されています。ユーザーに必要なライセンスは、そのユーザーがアクセスする securable object のうち<strong>最上位の分類</strong>で決まります。</p>
+
+<h3>15-2. カスタマイズとライセンスの関係（3 つの方法）</h3>
+<table>
+<tr><th style="width:26%">方法</th><th>内容とライセンスへの影響</th></tr>
+<tr><td>1 人に複数ロールを割り当てる</td><td>例：Buying agent（Activity 分類）＋ Accounts payable（Finance 分類）を割り当てると、<strong>より上位の Finance フルユーザーライセンスが 1 本必要</strong>。両ロールの操作を行える</td></tr>
+<tr><td>ロールに紐づく securable object を変更する</td><td>例：カスタマイズした Buying agent ロールに「仕入先支払仕訳帳の承認」（フルユーザー分類）を追加すると、<strong>そのロールを割り当てた全ユーザーがフルユーザーライセンスを必要とする</strong></td></tr>
+<tr><td>個人に securable object を割り当てる</td><td>例：フィールド技術者ロールの 20 名のうち 5 名にだけ「サービスオーダーの記帳」を割り当てると、<strong>その 5 名のみフルユーザー、残り 15 名は Team Members</strong> で済む</td></tr>
+</table>
+<p>新しい securable object を作成する場合は、ライセンスガイドのユーザーライセンス定義に基づき、利用形態に最も合致するユーザーライセンス種別にマッピングする必要があります。</p>
+
+<h3>15-3. 財務レポート機能のライセンス</h3>
+<p>財務レポートの<strong>デザイナーには Finance ユーザーライセンス</strong>、<strong>閲覧者には Team Members ライセンス</strong>が必要と明記されています。</p>
+
+<h3>15-4. 開発環境のライセンス</h3>
+<ul>
+<li>Commerce、Finance、Finance Premium、Supply Chain Management、SCM Premium の開発（標準的な開発・カスタマイズ・拡張）には <strong>Visual Studio Professional</strong> ライセンスが必要。</li>
+<li><strong>パフォーマンステスト・負荷テストを行う場合は Visual Studio Enterprise</strong> が必要。</li>
+<li>Visual Studio ライセンスは Dynamics 365 のライセンスに<strong>含まれておらず、別途取得が必要</strong>。</li>
+</ul>
+</section>
+
+<section id="ch16">
+<h2 class="ch">第16章　制限テーブルとマルチプレキシング</h2>
+
+<h3>16-1. 制限テーブル（Restricted tables）の考え方</h3>
+<p>Dataverse の大半のテーブルは Power Apps／Power Automate ライセンスだけで利用できますが、Dynamics 365 アプリ（Sales、Customer Service、Field Service、Marketing、Project Service Automation）に紐づく一部のテーブルは、<strong>行の作成・更新・削除を行う場合に</strong>対応する Dynamics 365 アプリのライセンスをアプリ利用者に要求します。</p>
+<ul>
+<li>制限される理由は、(1) 製品固有の構成データを保持しアプリ外での利用を想定していない、(2) Dynamics 365 製品内で特定の方法でデータを作成・維持する高度なロジックを伴う、のいずれか。</li>
+<li><strong>読み取りのみであれば Dynamics 365 ライセンスは不要</strong>で、適切な Power Apps／Power Automate ライセンスがあれば足りる。</li>
+<li>ライセンスが必要なのは<strong>アプリ／フローの利用者</strong>であり、作成者・開発者ではない。</li>
+<li>制限テーブルを<strong>新規に作成できるユーザーは存在しない</strong>（Microsoft が Dynamics 365 アプリ向けに作成・定義する権利を留保）。</li>
+</ul>
+
+<h3>16-2. 制限テーブル一覧（2026年4月27日更新の公式表）</h3>
+<table>
+<tr><th style="width:26%">テーブル</th><th style="width:30%">論理名</th><th>必要ライセンス</th></tr>
+<tr><td>Actual</td><td><code>msdyn_actual</code></td><td>Field Service または Project Service Automation</td></tr>
+<tr><td>Agreement Business Process</td><td><code>msdyn_bpf_baa0a411a239410cb8bded8b5fdd88e3</code></td><td>Field Service</td></tr>
+<tr><td>Booking journal</td><td><code>msdyn_bookingjournal</code></td><td>Field Service</td></tr>
+<tr><td>Booking Setup Metadata</td><td><code>msdyn_bookingsetupmetadata</code></td><td>Field Service／Project Service Automation／Customer Service Enterprise</td></tr>
+<tr><td>Booking timestamp</td><td><code>msdyn_bookingtimestamp</code></td><td>Field Service</td></tr>
+<tr><td><strong>Case</strong></td><td><code>incident</code></td><td>Customer Service Professional または Customer Service Enterprise</td></tr>
+<tr><td>Case to Work Order Business Process</td><td><code>msdyn_bpf_989e9b1857e24af18787d5143b67523b</code></td><td>Field Service</td></tr>
+<tr><td>Configuration</td><td><code>msdyn_configuration</code></td><td>Field Service または Project Service Automation</td></tr>
+<tr><td>Entitlement</td><td><code>entitlement</code></td><td>Customer Service Enterprise</td></tr>
+<tr><td>Estimate／Estimate Line</td><td><code>msdyn_estimate</code>／<code>msdyn_estimateline</code></td><td>Project Service Automation</td></tr>
+<tr><td>Fact</td><td><code>msdyn_fact</code></td><td>Project Service Automation</td></tr>
+<tr><td>Field service setting</td><td><code>msdyn_fieldservicesetting</code></td><td>Field Service</td></tr>
+<tr><td>Field Service System Job</td><td><code>msdyn_fieldservicesystemjob</code></td><td>Field Service</td></tr>
+<tr><td>Goal</td><td><code>goal</code></td><td>Sales Professional または Sales Enterprise</td></tr>
+<tr><td>Inventory Journal</td><td><code>msdyn_inventoryjournal</code></td><td>Field Service</td></tr>
+<tr><td>Invoice Process</td><td><code>msdyn_bpf_d8f9dc7f099f44db9d641dd81fbd470d</code></td><td>Project Service Automation</td></tr>
+<tr><td>Journey</td><td><code>journey</code></td><td>Dynamics 365 for Marketing</td></tr>
+<tr><td>Knowledge article</td><td><code>knowledgearticle</code></td><td>Customer Service Enterprise</td></tr>
+<tr><td>Organizational Unit</td><td><code>msdyn_organizationalunit</code></td><td>Field Service または Project Service Automation</td></tr>
+<tr><td>Product Inventory</td><td><code>msdyn_productinventory</code></td><td>Field Service</td></tr>
+<tr><td>Project Parameter／Project Stages／Project Task／Project Task Dependency／Project Team Member</td><td><code>msdyn_projectparameter</code> ほか</td><td>Project Service Automation</td></tr>
+<tr><td>Purchase Order Business Process</td><td><code>msdyn_bpf_2c5fe86acc8b414b8322ae571000c799</code></td><td>Field Service</td></tr>
+<tr><td>Resource Assignment／Resource Assignment Detail（非推奨）</td><td><code>msdyn_resourceassignment</code> ほか</td><td>Project Service Automation</td></tr>
+<tr><td>Resource Restriction（非推奨）</td><td><code>msdyn_workorderresourcerestriction</code></td><td>Field Service</td></tr>
+<tr><td>Routing rule set</td><td><code>routingrule</code></td><td>Customer Service Enterprise</td></tr>
+<tr><td>Schedule Board Setting／Scheduling Parameter／System User Scheduler Setting</td><td><code>msdyn_scheduleboardsetting</code> ほか</td><td>Field Service または Project Service Automation</td></tr>
+<tr><td>SLA</td><td><code>sla</code></td><td>Customer Service Professional または Customer Service Enterprise</td></tr>
+<tr><td>Transaction Connection／Transaction Origin／Transaction Type</td><td><code>msdyn_transactionconnection</code> ほか</td><td>Project Service Automation</td></tr>
+<tr><td>Unique Number</td><td><code>msdyn_uniquenumber</code></td><td>Field Service</td></tr>
+<tr><td><strong>Work Order</strong></td><td><code>msdyn_workorder</code></td><td>Field Service</td></tr>
+<tr><td>Work Order Details Generation Queue（非推奨）</td><td><code>msdyn_workorderdetailsgenerationqueue</code></td><td>Field Service</td></tr>
+</table>
+<p>上表のすべてのテーブルについて、Dynamics 365 Customer Engagement plan または Dynamics 365 plan（いずれも新規購入不可・既存顧客向け）でも代替できます。</p>
+
+<h3>16-3. Case と Work Order の例外規定</h3>
+<div class="note">
+<strong>Case テーブル</strong>：Power Apps／Power Automate／Power Pages／Copilot Studio のライセンスだけでも、<strong>ケースの「作成」</strong>、および<strong>自分が作成したケースの「読み取り」「更新」「削除」</strong>が許可されます（従業員セルフサービス、顧客の代理でのケース作成などを想定）。他ユーザーが作成したケースに対しては<strong>読み取りのみ</strong>で、更新・解決・ルーティング・クローズ・削除・割り当て・重複処理・マージ・子ケース作成・その他のカスタム操作はできません。カスタマーサービス担当者として振る舞うこと、ケースを管理することはできません。<br><br>
+<strong>Work Order テーブル</strong>：大半のシナリオで Field Service ライセンスが必要ですが、<strong>従業員が自ら不具合を報告するシナリオ</strong>（例：設備の不具合報告）については、Power Apps または Power Pages ライセンスで作業指示書の作成・読み取り・更新・削除が許可されます。ただし作業指示書の完了／クローズや、サービスの実施・完了に相当する振る舞いはできません。
+</div>
+
+<h3>16-4. 複雑なビジネスロジックを持つテーブル</h3>
+<p>次のサーバー側ロジックを含むテーブルは、そのテーブルを使うアプリ／フローの利用者に Power Apps または Power Automate のライセンスを要求します。</p>
+<ul>
+<li>コードプラグイン</li>
+<li>リアルタイムワークフロー（<strong>リアルタイムに変換されたワークフローのみ</strong>が対象。バックグラウンド実行のワークフローは適切な Power Apps プランで利用でき、追加ライセンスを要求しない）</li>
+</ul>
+<p>アプリ作成者が既存テーブルにプラグインやリアルタイムワークフローを追加すると、<strong>既に展開済みのアプリの利用者のライセンス要件が変わる可能性があります</strong>。追加前にそのテーブルを使うアプリと利用者のライセンスを確認する必要があります。</p>
+
+<h3>16-5. マルチプレキシング</h3>
+<ul>
+<li>マルチプレキシング（接続のプーリング、情報の再ルーティング、直接アクセスするデバイス／ユーザー数の削減）は<strong>必要ライセンス数を減らさない</strong>。</li>
+<li>Dynamics 365 にデータを直接入力・照会・表示するユーザー／デバイスにはライセンスが必要。<strong>プーリングデバイス経由で入力・照会・表示する場合も同様</strong>。プールされた接続は Web サービス層のみでアクセスする非対話型 Dynamics 365 ユーザーアカウント（Business Central ではアプリケーションアクセス）を使用する。</li>
+<li>Web サイト経由、または別サービス（Microsoft Outlook など）への API 経由で間接的にデータを扱う内部ユーザー・デバイスにもライセンスが必要（Dynamics 365 ユーザーとして設定されているかどうかを問わない）。</li>
+<li>自動化プロセスを通じて提供されるサービス・ファイル・データ・コンテンツにアクセスするユーザー／デバイスにはライセンスが必要。<strong>Dynamics 365 と最終利用者の間にあるハードウェア／ソフトウェアの階層数は必要ライセンス数に影響しない</strong>。</li>
+<li>Power Apps ライセンスを持つユーザーは、カスタムアプリから Dynamics 365 の<strong>非制限テーブル</strong>を CRUD できる。<strong>制限テーブルの作成・更新・削除には Dynamics 365 ライセンスが必要</strong>。</li>
+<li>ライセンス保有者が非ライセンスユーザーから受け取った情報を<strong>手作業で</strong>Dynamics 365 に入力する行為はマルチプレキシングに該当しない。</li>
+<li>適格な間接取引については、Operations – Order Lines ライセンスをユーザー／デバイスライセンスなしで利用できる。</li>
+</ul>
+
+<h3>16-6. dual-write とライセンス</h3>
+<p>dual-write の有効化そのものに専用ライセンスは不要で、<strong>非制限テーブルに対して構成する場合も追加ライセンスは不要</strong>です。ただし<strong>制限テーブルに対して dual-write を構成した場合、Dynamics 365 側の更新が当該制限テーブルの更新を引き起こすユーザーは適切にライセンスされている必要があります</strong>（例：Finance のユーザーが dual-write で Invoice Process（Dataverse の制限テーブル）を統合する場合）。</p>
+</section>
+
+<section id="ch17">
+<h2 class="ch">第17章　データ連携（dual-write／仮想テーブル／OData／Synapse Link）</h2>
+
+<h3>17-1. dual-write</h3>
+<p>dual-write は customer engagement アプリと finance and operations アプリの間の<strong>ニアリアルタイム・双方向</strong>連携を提供する標準インフラです。finance and operations 側の変更が Dataverse への書き込みを引き起こし、Dataverse 側の変更が finance and operations への書き込みを引き起こします。</p>
+<table>
+<tr><th style="width:24%">側面</th><th>内容</th></tr>
+<tr><td>インフラ面</td><td>同期・双方向のデータフロー、オンライン／オフライン（非同期）モードに対応する play／pause／catchup モード、アプリケーション間の初期データ同期、データ管理者向けの活動・エラーログの統合ビュー、カスタムアラートとしきい値の設定と通知購読、フィルターと変換の UI、テーブル依存関係とリレーションシップの設定・表示、標準テーブル／カスタムテーブル・マップの両方に対する拡張性、ALM 対応</td></tr>
+<tr><td>アプリケーション面</td><td>顧客マスターの統合、顧客ロイヤルティカードとポイントへのアクセス、製品マスター体験の統合、組織階層の認識、仕入先マスターの統合、財務・税務参照データへのアクセス、オンデマンド価格エンジン、prospect-to-cash 統合、社内資産と顧客資産の両方への現場対応、procure-to-pay 統合、顧客データと文書に関する活動・メモの統合、手持在庫の可用性と詳細のルックアップ、project-to-cash、パーティ概念による複数住所・複数役割の処理</td></tr>
+</table>
+<p><strong>Dataverse スキーマへの主要な変更</strong>：</p>
+<ul>
+<li>dual-write マーケットプレースパッケージのインストールにより、Dataverse に <strong>company</strong> と <strong>party</strong> の概念が追加される。</li>
+<li>活動とメモが統合・拡張され、C1（システム利用者）と C2（システムの顧客）の両方をサポートする。</li>
+<li>通貨データ型の小数桁を拡張できる（<strong>オプトイン</strong>）。有効化するとメタデータ層で既存行が自動変換され、通貨値が money データではなく decimal データに変換されて<strong>小数 10 桁</strong>をサポートする。小数 4 桁を超える精度が不要な組織はオプトインしなくてよい。</li>
+<li><strong>Date effectivity</strong> が Dataverse に追加され、同一テーブルで過去・現在・未来のデータをサポートする。</li>
+<li>製品の単位変換が製品・見積・受注・請求書でサポートされる。</li>
+</ul>
+<p>dual-write は Dataverse 上にインストールする<strong>2 つのマーケットプレースソリューション</strong>で構成され、テーブルスキーマ・プラグイン・ワークフローを ERP 規模にスケールするよう拡張します。</p>
+
+<h3>17-2. finance and operations 仮想テーブル</h3>
+<p>統合環境の ERP テンプレートには「Finance and Operations Virtual Entity（MicrosoftOperationsVEAnchor）」が含まれます。仮想テーブルは finance and operations のデータを Dataverse にコピーせずに参照させる仕組みで、Field Service の在庫参照（Finance／SCM を在庫のシステムオブレコードとする）などに使われます。</p>
+<p>エラスティックコンピュートの公式ページは「<strong>Dataverse の仮想テーブル経由で finance and operations アプリへ向かう大量のトラフィックは、要求上限とは別の機構であるにもかかわらず、負荷対応のためのエラスティックスケールアップを引き起こしうる</strong>」と明記しています。設計時は仮想テーブル経由のトラフィック量を AOS 容量の観点でも評価する必要があります。</p>
+
+<h3>17-3. finance and operations の OData サービス</h3>
+<table>
+<tr><th style="width:26%">項目</th><th>内容</th></tr>
+<tr><td>エンドポイント</td><td><code>[組織のルート URL]/data</code>。<code>/data/$metadata</code> がアノテーションを提供し、<code>EnumType</code> をサポート</td></tr>
+<tr><td>公開対象</td><td>AOT で <strong>IsPublic</strong> を TRUE にした更新可能ビュー（updatable view）が最上位 OData エンティティとして公開される</td></tr>
+<tr><td>サポートするクエリオプション</td><td><code>$filter</code>、<code>$count</code>、<code>$orderby</code>、<code>$skip</code>、<code>$top</code>、<code>$expand</code>（<strong>第 1 レベルの展開のみ</strong>）、<code>$select</code></td></tr>
+<tr><td>ページング</td><td>サーバー駆動ページングをサポート。<strong>最大ページサイズ 10,000</strong></td></tr>
+<tr><td>$filter の演算子</td><td>eq／ne／gt／ge／lt／le／and／or／not／add／sub／mul／div／divby／mod／グループ化。<strong>Contains はワイルドカードとして実装</strong>（例：<code>$filter=StringField eq '*retail*'</code>）。<strong><code>has</code> と <code>in</code> は非対応</strong></td></tr>
+<tr><td>enum</td><td>名前空間は <code>Microsoft.Dynamics.DataEntities</code>。<strong>サポートする演算は eq と ne のみ</strong></td></tr>
+<tr><td>クロス会社</td><td>既定ではユーザーの既定会社のデータのみ返す。<code>?cross-company=true</code> で、ユーザーがアクセスできる全会社のデータを返す</td></tr>
+<tr><td>バッチ</td><td>サポート。changeset 内の要求は<strong>単一のアトミック単位</strong>として扱われる（<code>SaveChangesOptions.BatchWithSingleChangeset</code>）</td></tr>
+<tr><td>非サポート</td><td><strong>拡張機能で追加した OData アクションは現在サポートされない</strong>。<strong>配列フィールドはエンティティで非サポート</strong></td></tr>
+<tr><td>キー</td><td>OData 呼び出しを成功させるには<strong>エンティティキーの全フィールドを指定</strong>する必要がある</td></tr>
+</table>
+<p>OData が暗黙的に呼び出す検証メソッドの順序は次のとおりです。</p>
+<table>
+<tr><th style="width:14%">操作</th><th>呼び出し順</th></tr>
+<tr><td>Create</td><td>Clear() → Initvalue() → PropertyInfo.SetValue()（要求で指定した全フィールド）→ Validatefield() → Defaultrow → Validatewrite() → Write()</td></tr>
+<tr><td>Update</td><td>Forupdate() → Reread() → Clear() → Initvalue() → PropertyInfo.SetValue() → Validatefield() → Defaultrow() → Validatewrite() → Write()</td></tr>
+<tr><td>Delete</td><td>Forupdate() → Reread() → checkRestrictedDeleteActions() → Validatedelete() → Delete()</td></tr>
+</table>
+<div class="warn">
+<strong>運用上の注意</strong>：AOS を再起動した後の最初の OData 呼び出しは、メタデータがキャッシュされていないため<strong>非常に時間がかかる場合があります</strong>。AOS 起動時に OData をウォームアップする設定で回避します。<br>
+また、OData クライアントで新規レコードを作成すると、<strong>設定していないプロパティも要求本文に含められ既定値が割り当てられます</strong>。明示的に設定したプロパティのみ送るには <code>SaveChangesOptions.PostOnlySetProperties</code> を使います。<br>
+enum とエンティティが同名になるケースがあり、OData クライアントのコード生成エラーの原因になります。
+</div>
+
+<h3>17-4. Azure Synapse Link for Dataverse</h3>
+<ul>
+<li>旧称「Export to data lake」。2021 年 5 月に改称され、Azure Data Lake Storage Gen2 と Azure Synapse Analytics の両方への継続的エクスポートに対応。</li>
+<li>データは <strong>Common Data Model 形式</strong>で保存される。</li>
+<li>標準テーブルとカスタムテーブルの両方、および CUD（作成・更新・削除）トランザクションを複製する。Dataverse で行を削除すると、その削除がリンク先にも複製される。</li>
+<li>初回書き込みと増分書き込みの両方に対応。テーブルデータとメタデータの変更が<strong>プッシュ型</strong>で自動的に反映されるため、<strong>更新間隔の設定は不要</strong>。</li>
+<li>効率的な同期のため、Dataverse の<strong>変更追跡（change tracking）属性</strong>を利用する。</li>
+</ul>
+</section>
+
+<section id="ch18">
+<h2 class="ch">第18章　Sales／Customer Service／Contact Center</h2>
+
+<h3>18-1. Sales のエディション</h3>
+<table>
+<tr><th style="width:24%">エディション</th><th>特徴（ライセンスガイドおよび容量表より）</th></tr>
+<tr><td>Sales Professional</td><td>Dataverse DB 既定 30 GB、File 40 GB、Log 2 GB。USL 累積なし。カスタムテーブルはアプリあたり 15 まで。<strong>Power Apps／Power Pages の使用権なし</strong>（Power Automate のみ）</td></tr>
+<tr><td>Sales Enterprise</td><td>Dataverse DB 既定 30 GB／USL 250 MB、File 40 GB／USL 2 GB、Log 2 GB。カスタムテーブル無制限。Power Apps／Power Automate／Power Pages の限定使用権あり</td></tr>
+<tr><td>Sales Premium</td><td>Dataverse DB 既定 45 GB／USL 500 MB、File 既定 60 MB（原文ママ・誤記の可能性）／USL 2 GB、Log 2 GB。<strong>Copilot Credits をユーザーあたり月 1,000 含む</strong></td></tr>
+<tr><td>Microsoft Relationship Sales</td><td>バンドル製品。容量特典は中核アプリ（Sales Enterprise）に付随する</td></tr>
+<tr><td>Sales Device</td><td>共有ログインが有効なデバイスライセンス</td></tr>
+</table>
+<p>Sales Premium は 2026 年 3 月版ライセンスガイドの変更履歴で「Dataverse Database（Default および Accrued）と Dataverse File（Default）の容量増加」が明記された唯一の変更点です。</p>
+
+<h3>18-2. Customer Service と Contact Center の構成</h3>
+<table>
+<tr><th style="width:26%">ライセンス</th><th>Dataverse DB 既定／累積</th><th>File 既定／累積</th><th>Log 既定</th><th>Copilot Credits</th></tr>
+<tr><td>Customer Service Professional</td><td>30 GB／—</td><td>40 GB／—</td><td>2 GB</td><td>含まれない（別売）</td></tr>
+<tr><td>Customer Service Enterprise</td><td>30 GB／250 MB</td><td>40 GB／2 GB</td><td>2 GB</td><td>含まれない（別売）</td></tr>
+<tr><td>Customer Service Premium</td><td>30 GB／250 MB</td><td>40 GB／35 GB</td><td>2 GB</td><td><strong>ユーザーあたり月 1,000</strong></td></tr>
+<tr><td>Contact Center（Digital／Voice／Digital+Voice）</td><td>30 GB／250 MB</td><td>40 GB／35 GB</td><td>2 GB</td><td>含まれない（別売）</td></tr>
+</table>
+<p>File 累積の 35 GB は <strong>Voice Channel アドオン 1 ユーザーあたりの追加ファイルストレージ</strong>に相当します。</p>
+
+<h3>18-3. 統合ルーティングの構成上限（Service quotas）</h3>
+<p>Dynamics 365 Contact Center（埋め込み型・スタンドアロン）および Dynamics 365 Customer Service に適用される公式のサービスクォータです。特記のない限り<strong>組織レベル</strong>の上限です。</p>
+<table>
+<tr><th style="width:26%">指標</th><th style="width:34%">説明</th><th style="width:26%">既定上限</th><th>調整可否</th></tr>
+<tr><td>取り込みルール（Intake rules）</td><td>取り込みルールの最大数</td><td>レコードに対して 100</td><td>不可</td></tr>
+<tr><td>キュー振り分けルール</td><td>ワークストリームあたりのルールセットとルールの最大数</td><td>ルール 200</td><td>不可</td></tr>
+<tr><td>分類ルール</td><td>ワークストリームあたりのルールセットとルールの最大数</td><td>ルールセット 10、ルールセットあたりルール 100</td><td>不可</td></tr>
+</table>
+
+<h3>18-4. 割り当てスケールの上限</h3>
+<table>
+<tr><th style="width:26%">割り当て方式</th><th>キュー横断で割り当て待ちの最大会話数</th><th>着信会話レート</th><th>最大キュー数</th><th>キューあたり最大ユーザー数</th><th>キュー横断のユーザー数</th></tr>
+<tr><td>既定 — キュー間優先度なし</td><td>最大 50,000 作業項目</td><td>最大 5,000 会話／分</td><td>該当なし</td><td>最大 5,000 ユーザー</td><td>最大 10,000 ユーザー</td></tr>
+<tr><td>既定 — キュー間優先度あり</td><td>最大 50,000 作業項目</td><td>最大 5,000 会話／分</td><td>最大 100 キュー</td><td>最大 5,000 ユーザー</td><td>最大 10,000 ユーザー</td></tr>
+<tr><td>カスタム割り当て — キュー間優先度なし</td><td>最大 10,000 作業項目</td><td>最大 500 会話／分</td><td>該当なし</td><td>最大 2,000 ユーザー</td><td>最大 10,000 ユーザー</td></tr>
+<tr><td>カスタム割り当て — キュー間優先度あり</td><td>最大 10,000 作業項目</td><td>最大 500 会話／分</td><td>最大 20 キュー</td><td>最大 2,000 ユーザー</td><td>最大 10,000 ユーザー</td></tr>
+</table>
+<div class="warn"><strong>カスタム割り当てを使うと、割り当てスケールの上限が既定方式の 1/5（会話レートは 1/10）に落ちます。</strong>大規模コンタクトセンターの設計では、カスタム割り当ての採用可否がスケール上限を直接決めます。</div>
+
+<h3>18-5. 会話の上限</h3>
+<table>
+<tr><th style="width:24%">指標</th><th style="width:36%">説明</th><th style="width:26%">既定上限</th><th>調整可否</th></tr>
+<tr><td>メッセージサイズ</td><td>タイムスタンプ・タグ・リンク等のメタデータを含む単一メッセージペイロードの最大サイズ</td><td><strong>約 28 KB</strong>（任意のメッセージングチャネル）</td><td>不可</td></tr>
+<tr><td>着信会話／作業項目</td><td>チャネル横断の合計、およびチャネル別の 1 分あたり最大着信レート</td><td><strong>音声・ライブチャット・デジタルメッセージ・レコードチャネルの合計で 100 件／分</strong>。音声 100／分、ライブチャット 100／分、レコード 100／分、ソーシャル・Direct Line 100／分</td><td>可</td></tr>
+</table>
+<p>公式の注記：「複数チャネルを併用する場合、合計の会話数は 100 件／分未満に保つ必要がある。例えば音声 50 件／分、ライブチャット 35 件／分、デジタルメッセージ 15 件の場合、合計 100 件とみなされる。<strong>101 件目以降はチャネルを問わずサービス品質が低下する可能性がある</strong>」。また、キュー内作業項目のオーバーフロー処理を使用していて<strong>1 分あたり 20 件超がオーバーフローした場合、作業項目はバッチで処理</strong>され、待ち時間の短いキューから順に処理されます（すべて同じ待ち時間なら round robin）。</p>
+
+<h3>18-6. その他の上限</h3>
+<table>
+<tr><th style="width:30%">指標</th><th style="width:34%">説明</th><th>既定上限</th></tr>
+<tr><td>一括ユーザープロビジョニング</td><td>ロールアタッチで 1 回の更新に追加できるユーザー数</td><td><strong>500 ユーザー／15 分</strong>（推奨上限）</td></tr>
+<tr><td>一括ユーザー更新</td><td>スキル・キャパシティプロファイル・キューメンバーシップ等の属性を 1 回の一括更新で編集できるユーザー数</td><td><strong>25 ユーザー／一括更新</strong>（推奨上限）</td></tr>
+<tr><td>一括カレンダー／スケジュール更新</td><td>一括でカレンダーを更新できるユーザー数</td><td><strong>500／15 分</strong>（推奨上限）</td></tr>
+<tr><td>構成変更の反映時間</td><td>チャネル・ルーティング設定、スキル・キャパシティプロファイル・カレンダーの更新が UI に反映されるまでの最大時間</td><td><strong>15 分</strong>（調整不可）</td></tr>
+<tr><td>ルーティング対象レコードの更新</td><td>ケース解決、キュー転送、担当者転送、キュー項目削除などの 1 分あたりアクション数</td><td>組織に適用される <strong>Dataverse の上限</strong>に従う（調整可）</td></tr>
+</table>
+<p>負荷テストを行う場合は Microsoft Cloud Penetration Testing Rules of Engagement に従う必要があり、クォータに接近・超過するテストは事前に Microsoft サポートでレビューを受けることが推奨されています。</p>
+</section>
+
+<section id="ch19">
+<h2 class="ch">第19章　Field Service</h2>
+
+<h3>19-1. サービス提供モデル</h3>
+<table>
+<tr><th style="width:22%">モデル</th><th>内容</th></tr>
+<tr><td>Reactive（break-fix）</td><td>顧客が問題を報告 → エージェントが作業指示書を作成 → ディスパッチャーが技術者をスケジュール。計画外の修理とオンデマンドのサービス要求</td></tr>
+<tr><td>Preventive（agreement-based）</td><td>契約（agreement）により定期的な保守を実施。<strong>事前定義の間隔に基づきシステムが作業指示書を自動生成</strong></td></tr>
+<tr><td>Predictive（IoT-driven）</td><td>接続デバイスが異常を検知し、Connected Field Service を通じてアラートまたは作業指示書を自動作成。スケジュール保守から状態基準保守への移行</td></tr>
+<tr><td>Project-based（multistage）</td><td>複数日・複数専門職にまたがる案件。Project Operations 連携でプロジェクトマネージャーがタスクを計画し、ディスパッチャーが関連作業指示書を管理</td></tr>
+</table>
+
+<h3>19-2. 主要機能とロール</h3>
+<ul>
+<li><strong>作業指示書（Work orders）</strong>：サービスケース、受注、メール、電話、サービス契約、Web ポータル、IoT データから生成。地理的テリトリーと業務ラインでグルーピングされることが多い。タスクのチェックリスト、使用部品、請求対象労務、必要な特性（characteristics）で構成。</li>
+<li><strong>スケジュールボード</strong>：ロケーション・空き状況・スキルセット・優先度で最適な資源を割り当てる。手動ドラッグ＆ドロップ、半自動のスケジュールアシスタント、<strong>完全自動の Resource Scheduling Optimization</strong> の 3 方式。従業員・請負業者・設備のいずれも資源として扱え、地図上でルートとリアルタイム交通状況を表示。作業指示書だけでなく受注・プロジェクト・カスタムエンティティのスケジューリングにも使える。</li>
+<li><strong>モバイルアプリ</strong>：iOS／Android／Windows。ロケーション、手順、顧客資産、サービス履歴の参照、写真・動画撮影、デジタル署名の取得、<strong>オフライン作業のための事前ダウンロード</strong>に対応。</li>
+<li><strong>Copilot in Field Service</strong>：作業指示書のカスタマイズ可能な要約生成、Web アプリのサイドペインでの自然言語質問応答、技術者向けの作業指示書更新支援。</li>
+<li><strong>資産管理・予防保守・在庫／購買／返品・請求・時間追跡・分析</strong>を標準機能として持つ。</li>
+<li>ロール：カスタマーサービスエージェント、サービスマネージャー、ディスパッチャー、フィールド技術者（モバイル）、在庫マネージャー。</li>
+</ul>
+
+<h3>19-3. ライセンス上の注意</h3>
+<ul>
+<li>Field Service は Dataverse DB 既定 30 GB／USL 250 MB、File 既定 40 GB／USL 2 GB、Log 2 GB。</li>
+<li><strong>Field Service Contractor には Dataverse 容量特典が一切ない</strong>。</li>
+<li>Resource Scheduling Optimization は別ライセンス（Dynamics 365 Resource Scheduling Optimization）。</li>
+<li>Field Service と Finance／Supply Chain Management の標準統合では、Field Service ライセンスユーザーに Finance／SCM 側のセキュリティロールを割り当てられる。対象ユースケースは (1) Field Service の作業指示書の作成・更新が Finance／SCM のプロジェクトとプロジェクト仕訳を作成・更新する、(2) Field Service での在庫レベル参照（Finance／SCM を在庫のシステムオブレコードとする仮想テーブル）。<strong>Finance／SCM アプリケーションへの直接アクセスにはライセンスが必要</strong>。</li>
+<li>Field Service と Project Operations の統合では、Field Service でプロジェクトを作成・更新し、プロジェクトに対して作業指示書を作成して見積・実績・材料使用ラインを計上できる。<strong>この統合は Project Operations 機能を無license で使う権利を与えるものではない</strong>。</li>
+<li>Work Order テーブルは制限テーブルだが、従業員の自己申告シナリオに限り Power Apps／Power Pages ライセンスで CRUD できる（第16章）。</li>
+</ul>
+</section>
+
+<section id="ch20">
+<h2 class="ch">第20章　Customer Insights</h2>
+
+<h3>20-1. 構成</h3>
+<p>Customer Insights は <strong>Customer Insights - Data</strong>（顧客データ統合・セグメント・メジャー・予測）と <strong>Customer Insights - Journeys</strong>（旧 Dynamics 365 Marketing）で構成され、<strong>テナントライセンス</strong>として提供されます。</p>
+<ul>
+<li>Dataverse DB 既定 45 GB、File 既定 60 GB、Log 既定 4 GB。USL 単位の累積はなし。</li>
+<li><strong>Attach ライセンスも Base と同じ既定容量特典を含む</strong>（Dynamics 365 の中で唯一の例外）。ただし Dataverse 特典はテナントあたり<strong>最初の Customer Insights Base または Attach 1 本に対してのみ</strong>付与される。</li>
+<li><strong>Customer Insights の 0 USD ユーザーライセンスは追加の Dataverse 特典を累積しない。</strong></li>
+<li>アドオンパック：Unified People 100K 追加パックあたり DB 15 GB・File 20 GB、Interacted People 50K 追加パックあたり DB 1 GB・File 2 GB。</li>
+<li>環境数：Customer Insights - Journeys と Customer Insights - Data の両アプリを<strong>本番・サンドボックスとも無制限の環境数</strong>にインストールする権利を含む。</li>
+</ul>
+
+<h3>20-2. Customer Insights - Data のサービス制限（2026年9月1日更新）</h3>
+<table>
+<tr><th style="width:24%">領域</th><th style="width:22%">上限</th><th>備考</th></tr>
+<tr><td>セグメントとメジャー</td><td><strong>1,000</strong></td><td>アクティブなセグメントとアクティブなメジャーの<strong>合計</strong>が 1,000 を超えると、パフォーマンス低下の可能性がある</td></tr>
+<tr><td>計算メジャー</td><td><strong>Dataverse へコピーするメジャーで 1,000 万行</strong></td><td>Dataverse に格納する計算メジャーが 1,000 万行を超える場合は、メジャーを複数に分割する必要がある</td></tr>
+<tr><td>リレーションシップ</td><td><strong>テーブルパスのリレーションシップ深さ 20 レベル</strong></td><td>ビルダー UI でセグメント／メジャーを作成する際、開始テーブルとターゲットテーブルの間のリレーションシップホップは最大 20</td></tr>
+<tr><td>データ取り込み</td><td>Power Query データソースの同時評価数が制限される</td><td>PowerBI.com の Dataflows と<strong>同じ更新制限</strong>が適用される</td></tr>
+</table>
+<p>Customer Insights - Data は共有 Azure リソースを使う SaaS であり、データ統合・セグメント更新・メジャー計算等のジョブは<strong>公平順（fair scheduling）</strong>で実行されます。キューに投入したジョブがすべて並列処理されることは保証されません。</p>
+
+<h3>20-3. データ所在地に関する留意点</h3>
+<p>Customer Insights は、<strong>メールとコンテンツ配信がグローバルに動作する場合があります</strong>。カスタムスキーマ／表示名がグローバルに参照される可能性がありますが、フィールドの値は選択したジオ内に留まります。</p>
+</section>
+
+<section id="ch21">
+<h2 class="ch">第21章　Finance／SCM／Commerce／HR／Project Operations</h2>
+
+<h3>21-1. Finance と Supply Chain Management</h3>
+<ul>
+<li>いずれも Premium エディションがあり、Premium は Operations DB 既定 125 GB／USL 10 GB、Operations File 既定 110 GB／USL 10 GB、Dataverse Log 3 GB と容量が上積みされる（標準版は DB 90 GB／5 GB、File 80 GB／5 GB、Log 2 GB）。</li>
+<li>Finance Premium と SCM Premium は<strong>ユーザーあたり月 1,000 Copilot Credits</strong> を含む。</li>
+<li>Supply Chain Management の同梱容量：資産 100 件／テナント／月、電子請求書トランザクション 100 件／テナント／月、請求書キャプチャトランザクション 100 件／テナント／月、オーダーライン 1,000 件／テナント／月。<strong>SCM Premium は電子請求書 200 件／請求書トランザクション 200 件</strong>に増える（資産とオーダーラインは同じ）。</li>
+<li>アドオン容量：Asset Management 追加は 100 資産／テナント／月、Electronic Invoicing は電子請求書 1,000 件・請求書キャプチャ 1,000 件／テナント／月、Intelligent Order Management は 1,000 オーダーライン／テナント／月。</li>
+<li><strong>Asset Management の特例</strong>：追加の Asset Management 容量ライセンスを 50 本（＝5,000 資産分）購入すると、それ以降は<strong>追加購入なしで無制限の資産</strong>を管理できる。カウント対象は「Asset Management で管理することを選択した資産」と「保守・原価・ロケーションを追跡することを選択した親レベルの資産」のみ。<strong>有効・無効いずれの資産も履歴データを持つため容量上限にカウントされる</strong>。</li>
+</ul>
+
+<h3>21-2. Commerce のアーキテクチャ</h3>
+<table>
+<tr><th style="width:24%">コンポーネント</th><th>役割</th></tr>
+<tr><td>Commerce headquarters</td><td>バックオフィス。製品・従業員・業務プロセスの構成。コールセンター業務もここで行う</td></tr>
+<tr><td>Commerce Scale Unit（CSU）</td><td><strong>ヘッドレスコマースエンジン</strong>をホストし、全コマースビジネスロジックの中央統合点となる。クラウド（Microsoft 管理の SaaS）と自己ホスト型（店舗内・自社データセンター）の両方があり、<strong>1 つの環境に両者を混在できる</strong>。各 CSU は独立してサービス・更新でき、1 つ以上のチャネル／法人にサービスを提供する。任意のサポート対象 Azure リージョンに展開でき、同一リージョンに複数展開も可能</td></tr>
+<tr><td>Store Commerce アプリ</td><td>Windows／iOS／Android／macOS のクロスプラットフォーム、デスクトップ／タブレット／スマートフォン対応。<strong>オフライン機能を持つアプリ</strong>として、またはクラウド展開してブラウザーからアクセスする形態で展開できる。本社から完全に構成可能でロールベース。Retail SDK で拡張・統合できる</td></tr>
+<tr><td>E コマースストアフロント</td><td><strong>React.js フレームワーク</strong>上に構築。サーバーサイドとクライアントサイドのレンダリングを組み合わせる</td></tr>
+<tr><td>Site builder</td><td>CMS とストアフロントの Web オーサリング UI。WYSIWYG のビジュアルページビルダー、アクセシビリティレポート、URL 管理、サイトマップ生成、画像フォーカルポイント管理</td></tr>
+<tr><td>デジタルアセット管理</td><td>画像・動画・ダウンロードファイルを管理。画像リサイザーサービスがデバイス・コンテキストごとに最適化。Azure Media Services と統合</td></tr>
+</table>
+<div class="danger"><strong>クラウドホステッド CSU のアウトバウンド IP アドレスに依存することはサポートされません。</strong>IP アドレスはいつでも変更される可能性があり、ネットワークトラフィックの安定した識別子として使用してはならないと公式に明記されています。</div>
+<p>周辺サービス：Dynamics 365 Customer Insights（POS でのチャーン確率・next best action の表示）、Azure Cognitive Search（全チャネル共通の商品探索）、Product recommendations、Ratings and reviews（Azure Cognitive Services による <strong>40 言語</strong>の不適切語自動モデレーション）。統合データ基盤として Azure Data Lake Storage と Dataverse を利用します。</p>
+
+<h3>21-3. Human Resources</h3>
+<ul>
+<li>Operations DB 既定 90 GB／USL 1 GB、Operations File 既定 80 GB／USL 2 GB、Dataverse Log 2 GB。<strong>Finance／SCM（DB 5 GB／File 5 GB）と比べて USL 累積が小さい</strong>点に注意。</li>
+<li>環境本数：1 AOS（本番）＋ 1 Sandbox Tier 2。<strong>2025 年 5 月 1 日より前</strong>は「同時に本番にできるのは 1 つのみだが、両方を非本番にすることは可能」という条件だった。</li>
+<li>Human Resources Self Service ライセンスが別途あり、その使用権は Team Members と全フルユーザーライセンスに包含される。</li>
+<li>Power BI 連携は finance and operations の Entity store を使用し、ワークスペースごとに集計メジャーを有効化する（Personnel management／Employee development／Compensation management／Benefits → Workforce、Leave and Absence → Leave、Recruiting → Recruiting、Learning → Training）。</li>
+<li>データ所在地：<strong>プロビジョニングサービスは環境一覧を米国に保存する</strong>。Teams 統合により Teams サービスのリージョンへデータが転送される場合がある。</li>
+</ul>
+
+<h3>21-4. Project Operations の展開タイプ</h3>
+<table>
+<tr><th style="width:26%">展開タイプ</th><th>主な機能</th></tr>
+<tr><td>Project Operations Core<br>（旧 lite deployment）</td><td>Dynamics 365 Sales を拡張したプロジェクト向け販売プロセス、Microsoft Project for the Web によるプロジェクト計画、多次元価格設定、統合リソース管理、時間追跡、<strong>基本経費</strong>、材料使用、プロジェクト予算とタイムフェーズド予測、外注、プロジェクトマネージャーがレビュー・編集するプロフォーマ請求</td></tr>
+<tr><td>Project Operations Integrated with ERP</td><td>Core の全機能に加え、<strong>レシート OCR 付きのフル経費</strong>、プロフォーマおよび顧客向け請求、<strong>プロジェクトの収益認識</strong></td></tr>
+<tr><td>Project Operations for manufacturing</td><td>WBS によるプロジェクト計画、リソース管理、時間追跡、フル経費、レシート OCR、フル請求、収益認識、<strong>製造オーダー</strong>、<strong>在庫を伴う在庫品材料のサポート</strong></td></tr>
+</table>
+<p>Project Operations は、在庫品／製造オーダーのシナリオと非在庫品／リソースベースのシナリオを<strong>同一環境で法人（legal entity）単位の構成により両立</strong>できます。</p>
+<div class="danger"><strong>展開タイプ間のデータ移行には標準サポートがありません。</strong>ある展開タイプから別の展開タイプへデータを移す場合、カスタムスクリプトの作成、概念のカスタムマッピング、場合によっては手作業が必要になります。展開タイプの選定は事実上不可逆な決定として扱う必要があります。</div>
+<p>展開タイプの決定には Microsoft の Guided installation flow（aka.ms/provisionprojectoperations）を使用し、完了後に適切な管理ポータルへ誘導されます。既存の Project Service Automation 顧客向けのアップグレードパスは 2021 リリースウェーブ 1 で提供されました。既存の Finance の「プロジェクト管理と会計」機能の利用者は、現行のまま継続利用できます。</p>
+</section>
+
+<section id="ch22">
+<h2 class="ch">第22章　Business Central</h2>
+
+<h3>22-1. 環境とデータベース</h3>
+<table>
+<tr><th style="width:30%">項目</th><th>値</th></tr>
+<tr><td>Essentials／Premium に含まれる環境</td><td><strong>本番 1 個 ＋ サンドボックス 3 個</strong>（追加費用なし）</td></tr>
+<tr><td>追加本番環境の購入</td><td>CSP パートナー経由。1 本追加ごとに<strong>サンドボックス 3 個とテナント全体で 4 GB の BC データベース容量</strong>が追加される</td></tr>
+<tr><td>BC データベース容量（テナント既定）</td><td>Essentials／Premium とも <strong>80 GB</strong></td></tr>
+<tr><td>BC データベース容量（USL 累積）</td><td>Essentials <strong>3 GB</strong>、Premium <strong>5 GB</strong>、BC Device <strong>1.5 GB／デバイス</strong></td></tr>
+<tr><td>環境あたりの総データサイズ</td><td><strong>3 TB</strong>（キー／インデックスと BLOB を含む圧縮後データ）</td></tr>
+<tr><td>環境あたりの最大会社数</td><td><strong>300</strong>（2023 リリースウェーブ 1 で発効）。超過すると一部の環境操作ができなくなる</td></tr>
+<tr><td>BC データベース容量アドオン</td><td><strong>1 GB または 100 GB 単位</strong></td></tr>
+</table>
+<p>環境は Business Central が利用可能な任意の国／地域で、利用可能な任意のバージョンで作成できます。環境クォータは新規作成時、コピー時、復元時に適用されます。国の選択が<strong>ローカライズと Azure リージョンの両方</strong>を決定します。新規環境には既定の更新ウィンドウが設定され、環境の国／地域のローカル時刻で <strong>20:00〜06:00 に更新が走らない</strong>ことが保証されます。</p>
+
+<h3>22-2. 本番環境とサンドボックス環境の違い</h3>
+<ul>
+<li>本番環境は高可用性を保証する Azure のパフォーマンスティアに展開され、<strong>自動的かつ頻繁にバックアップ</strong>される。</li>
+<li>サンドボックスは<strong>本番とは異なるパフォーマンスティア</strong>で動作するため、パフォーマンステストやベンチマークには使えない。本番同等の性能を測るには Production 種別の専用環境を作る。</li>
+<li><strong>サンドボックス環境のデータベースはエクスポートできない</strong>。データを取り出すには Excel／RapidStart を使うか、いったん本番環境にコピーする。</li>
+<li>サンドボックスはデバッグエンドポイントが既定で開いており、VS Code を実行中システムにアタッチしてデバッグできる。</li>
+<li>開発環境や Designer から発行したアプリはサービスノードのスコープ内に発行されるため、<strong>サンドボックスのアップグレード時に削除される</strong>（データは削除されない）。「Upload Extension」でアップロードしたアプリはグローバルスコープで発行され、アップグレード・移動時に再インストールされるため消えない。</li>
+<li><strong>アプリ／拡張機能からのアウトバウンド HTTP 呼び出しは既定でブロック</strong>される。拡張機能ごとに「Allow HttpClient Requests」を有効化する必要があり、ライブラリアプリを含むすべてのアプリで設定が必要。</li>
+<li>本番環境は、サブスクリプションが停止された場合または長期間アクセスされなかった場合に <strong>suspended</strong> 状態になり得る。評価会社のみの場合を除き、実運用会社を含む停止環境には拡張機能を発行できない。</li>
+</ul>
+
+<h3>22-3. Power Platform 環境とのリンク</h3>
+<ul>
+<li>Business Central 環境は、<strong>同一 Azure Geo 内・同一種別（本番／サンドボックス）</strong>の Power Platform 環境 1 つとリンクできる。リンクは<strong>排他</strong>で、複数の BC 環境を 1 つの Power Platform 環境に同時リンクすることも、その逆もできない。</li>
+<li>リンク中は Power Platform 環境側の一部ライフサイクル操作がブロックされ、<strong>リンクされた BC 環境は削除できない</strong>。</li>
+<li>コピー・復元で新規環境を作る操作では、<strong>ターゲット環境はリンクされない</strong>。操作完了後に別の Power Platform 環境へリンクできる。</li>
+<li>リンク解除しても、BC 環境が継承していた設定は無効になるが、両者間に構成済みの連携（BC 環境から作成した Power Automate フロー、Sales／Field Service とのデータ統合など）は無効化されない。</li>
+<li>リンク操作には、Business Central 管理センターへのアクセス権と、対象 Power Platform 環境のプロパティ更新権限（環境管理者など）を持つ内部管理者が必要。<strong>Entra の管理者ロールを持っていても Power Platform 環境の環境管理者ロールが自動付与されるとは限らない。</strong></li>
+</ul>
+
+<h3>22-4. 操作上限（主要なもの）</h3>
+<table>
+<tr><th style="width:26%">区分</th><th style="width:30%">設定</th><th>上限</th></tr>
+<tr><td>クライアント接続</td><td>再接続可能期間</td><td>10 分</td></tr>
+<tr><td>データ処理</td><td>最大ファイルサイズ</td><td><strong>350 MB</strong></td></tr>
+<tr><td>データ処理</td><td>ストリーム 1 回読み取りの最大バイト数</td><td>1,000,000 バイト</td></tr>
+<tr><td>データ処理</td><td>アップロードタイムアウト</td><td>65 秒</td></tr>
+<tr><td>データベース</td><td>クライアントのリスト検索タイムアウト</td><td>10 秒</td></tr>
+<tr><td>データベース</td><td>SQL コマンドタイムアウト</td><td>30 分</td></tr>
+<tr><td>データベース</td><td>SQL 接続アイドルタイムアウト／接続タイムアウト</td><td>5 分／1.5 分</td></tr>
+<tr><td>データベース</td><td>長時間実行 SQL クエリの警告しきい値</td><td>750 ms</td></tr>
+<tr><td>非同期タスク</td><td>バックグラウンドセッションの既定待機タイムアウト</td><td>8 時間</td></tr>
+<tr><td>非同期タスク</td><td>環境あたりのバックグラウンドセッション最大同時実行数／最大キュー長</td><td>10／100</td></tr>
+<tr><td>非同期タスク</td><td>親セッションあたりの子セッション最大同時実行数／最大キュー長</td><td>5／100</td></tr>
+<tr><td>非同期タスク</td><td>最大セッション再帰深度</td><td>14</td></tr>
+<tr><td>非同期タスク</td><td>ページバックグラウンドタスクの既定／最大タイムアウト</td><td>2 分／10 分</td></tr>
+<tr><td>スケジュールタスク</td><td>ユーザーあたりの最大同時実行数</td><td><strong>5</strong>（従来は環境あたり 3 だったがユーザー単位に変更）</td></tr>
+<tr><td>レポート</td><td>Word レイアウトでマージできる文書数（既定／最大）</td><td>200／500</td></tr>
+<tr><td>レポート</td><td>実行タイムアウト（既定／最大）</td><td>6 時間／12 時間</td></tr>
+<tr><td>レポート</td><td>処理行数（既定／最大）</td><td>500,000／10,000,000</td></tr>
+<tr><td>クエリ</td><td>実行タイムアウト／最大行数</td><td>30 分／1,000,000</td></tr>
+</table>
+
+<h3>22-5. OData／SOAP の上限</h3>
+<table>
+<tr><th style="width:26%">設定</th><th style="width:28%">環境単位</th><th>ユーザー単位（2023年12月下旬より段階展開）</th></tr>
+<tr><td>OData 最大同時要求数</td><td>5</td><td>5</td></tr>
+<tr><td>OData 最大接続数</td><td>100</td><td>100</td></tr>
+<tr><td>OData 最大キューサイズ</td><td>95</td><td>95</td></tr>
+<tr><td>OData 速度（レート）</td><td>サンドボックス 300／分、本番 600／分</td><td><strong>5 分スライディングウィンドウで 6,000</strong></td></tr>
+<tr><td>OData 最大ボディサイズ</td><td>350 MB</td><td>—</td></tr>
+<tr><td>OData 最大ページサイズ</td><td><strong>20,000 エンティティ</strong>（超過で 413）</td><td>—</td></tr>
+<tr><td>OData 最大バッチサイズ</td><td><strong>$batch 要求あたり 100 操作</strong></td><td>—</td></tr>
+<tr><td>OData 操作タイムアウト</td><td>8 分（超過で 408、セッションはキャンセル）</td><td>—</td></tr>
+<tr><td>Webhook サブスクリプション最大数</td><td>200</td><td>—</td></tr>
+<tr><td>SOAP 最大同時要求数／接続数／キューサイズ</td><td>5／100／95</td><td>—</td></tr>
+<tr><td>SOAP 最大メッセージサイズ</td><td>65,536 KB</td><td>—</td></tr>
+<tr><td>SOAP 速度（レート）</td><td>サンドボックス 300／分、本番 600／分</td><td><strong>5 分スライディングウィンドウで 6,000</strong></td></tr>
+</table>
+<div class="warn">
+<strong>SOAP は将来的に非推奨化される予定</strong>と明記されています（スループットも引き下げられる）。新規実装では API または OData を使用してください。<br>
+また、単一ユーザーまたはサービスプリンシパルで大量の操作を行う統合は<strong>ユーザー単位の上限に急速に到達します</strong>。複数のユーザー／サービスプリンシパルにラウンドロビンで分散させることが公式に推奨されています（ユーザーが増えれば環境のスループットも増える設計）。
+</div>
+
+<h3>22-6. 管理操作ログ</h3>
+<p>Business Central 管理センターの「Operations」に、管理者が行った操作（環境のコピー・作成・ソフト削除・復旧・完全削除・変更・移動・改名・再起動・更新、アプリのホットフィックス／インストール／アンインストール／更新）のログが記録されます。<strong>保持期間は 180 日</strong>で、その後削除されます。</p>
+</section>
+
+<section id="ch23">
+<h2 class="ch">第23章　Copilot と Dynamics 365 エージェント</h2>
+
+<h3>23-1. Dynamics 365 エージェントの位置づけ</h3>
+<p>Dynamics 365 エージェントは、次のアプリケーションに組み込まれたインテリジェントサービスです。<strong>利用には対応するアプリケーションの有効なライセンスが必要</strong>です。</p>
+<ul>
+<li>Dynamics 365 Customer Service</li>
+<li>Dynamics 365 Contact Center</li>
+<li>Dynamics 365 Field Service</li>
+<li>Dynamics 365 Sales</li>
+<li>Dynamics 365 Business Central</li>
+<li>Dynamics 365 Enterprise Resource Planning（ERP）</li>
+</ul>
+
+<h3>23-2. Copilot Credits</h3>
+<p><strong>Copilot Credits は Copilot Studio の各機能を横断する共通通貨</strong>であり、Dynamics 365 エージェントの実行と拡張に必要です。1 回の応答・アクションで消費されるクレジット数は、エージェントが完了したタスクの複雑さに依存します。提供経路は (1) Copilot Studio の従量課金メーター、(2) Copilot Studio Copilot Credit パックのサブスクリプションライセンス、(3) Copilot Credit 事前購入プランの 3 つです。</p>
+<table>
+<tr><th style="width:40%">Dynamics 365 USL</th><th>Copilot Credits</th></tr>
+<tr><td>Contact Center Digital／Voice／Digital + Voice</td><td>含まれない（別売）</td></tr>
+<tr><td>Customer Service Professional／Enterprise</td><td>含まれない（別売）</td></tr>
+<tr><td><strong>Customer Service Premium</strong></td><td><strong>1,000 Copilot Credits／ユーザー／月</strong></td></tr>
+<tr><td>Finance</td><td>含まれない（別売）</td></tr>
+<tr><td><strong>Finance Premium</strong></td><td><strong>1,000 Copilot Credits／ユーザー／月</strong></td></tr>
+<tr><td>Sales Professional／Enterprise</td><td>含まれない（別売）</td></tr>
+<tr><td><strong>Sales Premium</strong></td><td><strong>1,000 Copilot Credits／ユーザー／月</strong></td></tr>
+<tr><td>Supply Chain Management</td><td>含まれない（別売）</td></tr>
+<tr><td><strong>Supply Chain Management Premium</strong></td><td><strong>1,000 Copilot Credits／ユーザー／月</strong></td></tr>
+</table>
+<div class="danger">
+<strong>Copilot Credits はテナントレベルで累積されるため、環境に割り当てて他ワークロードでの消費を防ぐ必要があります。</strong>公式ガイドは「Sales Premium ライセンスから累積したクレジットで財務エージェントが動くことを防ぐ」例を挙げています。<br>
+また Copilot Studio の容量は<strong>月次で執行され、未使用の Copilot Credits は翌月に繰り越されません</strong>。
+</div>
+
+<h3>23-3. Model Context Protocol（MCP）for Dynamics 365</h3>
+<p>MCP サーバーは、AI エージェントが自然言語で企業データにアクセスし操作するための標準化された安全な手段を提供します。</p>
+<ul>
+<li><strong>Microsoft Copilot Studio 内で MCP ツールを利用する場合、MCP ツール実行に対する追加課金は発生しません</strong>（エージェント／ツール呼び出しに対する通常のオーケストレーション課金は公開レートどおり適用）。</li>
+<li>Copilot Studio 以外で作成したエージェントから MCP ツールへアクセスする場合は、認証と MCP サーバーへのアクセスに有効なライセンスが必要です。
+<ul>
+<li><strong>Dynamics 365 データへのアクセスは Dynamics 365 Premium ライセンス（Sales Premium／Finance Premium／Supply Chain Premium／Customer Service Premium）に含まれる</strong></li>
+<li><strong>Dynamics 365 以外のデータへのアクセスは Microsoft 365 Copilot USL に含まれる</strong></li>
+<li>その他のライセンスでのアクセスは課金対象。MCP ツールは AI ツール（basic）と同じレートで Copilot Credit を消費し、Dataverse のグラウンディングリソース呼び出し（Search／Fetch ツール呼び出し等）はテナントグラフグラウンディングと同じレートで課金される</li>
+</ul></li>
+<li>Microsoft Foundry、Anthropic Claude など他プラットフォームに関する構成とオーケストレーションコストは<strong>顧客の負担</strong>と明記されています。</li>
+</ul>
+
+<h3>23-4. Business Central のエージェント</h3>
+<p>いずれも利用には Dynamics 365 Business Central ライセンスが必要です。</p>
+<table>
+<tr><th style="width:24%">エージェント</th><th>機能</th></tr>
+<tr><td>Sales Order Agent</td><td>受注入力の自動化。メールで受け取った顧客要求を AI が解析し、Business Central 内で顧客を特定、重要な詳細が欠けている場合や選択肢がある場合はマルチターンのメール会話で確認する。対象品目の在庫可否を確認して顧客に通知し、販売見積でフォローアップする</td></tr>
+<tr><td>Payables Agent</td><td>請求書のキャプチャ・検証・発注書／入荷との突合を行い、手作業の入力とミスを削減。構成可能なルールで適切な承認者にルーティングし、承認を迅速化。未払残高のダッシュボードとアラートを提供する</td></tr>
+</table>
+
+<h3>23-5. Copilot in Field Service</h3>
+<p>Field Service には Copilot が統合されており、作業指示書の<strong>カスタマイズ可能な形式での要約生成</strong>、Web アプリのサイドペインでのデータに関する自然言語質問応答、技術者向けの作業指示書更新支援を提供します。</p>
+
+<h3>23-6. Copilot Studio のライセンス（Dynamics 365 との関係）</h3>
+<ul>
+<li>Copilot Studio はテナント単位でライセンスされ、<strong>月あたり 25,000 メッセージ</strong>を付与する。</li>
+<li>消費レート：通常（非生成 AI）メッセージ＝1 メッセージ、<strong>データに対する生成 AI 回答＝2 メッセージ</strong>。</li>
+<li>Copilot Studio のユーザーライセンスは <strong>0 USD／ユーザー／月</strong>で、ボットをオーサリングする各ユーザーに必要。</li>
+<li>Copilot Studio の Dataverse 既定容量：<strong>データベース 5 GB、ファイル 20 GB、ログ 2 GB</strong>。</li>
+<li>Copilot Studio の PPR 上限は 250,000 件／24 時間（初期セッションパックと追加セッションパックは同じ上限）。Copilot Studio のリクエストは、<strong>Copilot Studio のチャットボット／エージェントからトリガーされた Power Automate フロー</strong>からカウントされる。</li>
+<li>Microsoft 365／Office 365 ライセンスに含まれる Copilot Studio for Teams は Dataverse for Teams を使用し、チャットセッションはテナント／月で無制限だが、<strong>テナント内の全ボット横断でユーザーあたり 24 時間 10 セッション</strong>のサービス制限が適用される。</li>
+</ul>
+</section>
+
+<section id="ch24">
+<h2 class="ch">第24章　データ所在地・廃止予定・未確認事項</h2>
+
+<h3>24-1. データ所在地の基本</h3>
+<p>Dynamics 365 と Power Platform は、顧客データを世界各地の Microsoft Azure データセンターに保存します。顧客は<strong>マクロリージョンジオグラフィ</strong>を選択でき、Microsoft はパフォーマンス・スケール・耐久性のために、そのマクロリージョン内の他のデータセンターリージョンへ複製する場合があります。</p>
+<p>データ所在地ドキュメントの対象製品には、Sales、Customer Service、Field Service、Finance、Supply Chain Management、Intelligent Order Management、Commerce、Business Central、Project Operations、Human Resources、Customer Insights、Project Service Automation、Guides、Contact Center、Remote Assist、Customer Voice、および Power Automate／Power Apps／Power Pages／Copilot Studio、Microsoft 365 Copilot for Sales が含まれます。</p>
+
+<h3>24-2. 選択したジオの外に出る可能性がある要素</h3>
+<ul>
+<li><strong>Dynamics 365／Power Platform のホームページと管理センターポータル</strong>：アプリケーション名・説明・ロゴをパフォーマンスのためにグローバルに保存。</li>
+<li><strong>Microsoft Entra ID</strong>：Active Directory データをグローバルに保存する場合がある。<strong>Azure 多要素認証</strong>も同様。</li>
+<li><strong>Microsoft 365 管理センターのオンボーディング時に収集する顧客データ</strong>。</li>
+<li><strong>CDN</strong>：世界中のエッジロケーションに顧客データをキャッシュ。</li>
+<li><strong>Dataverse のテーブル名と列名</strong>：サポート・トラブルシューティングのためグローバルに複製される。ただし<strong>テーブル内のコンテンツはジオ内に留まる</strong>。</li>
+<li><strong>プレビュー・ベータ・その他のプレリリースサービス</strong>：通常は米国、場合によりグローバルに保存。</li>
+<li><strong>Machine Learning Cognitive Services</strong>：製品レコメンデーション、需要予測等の機能を有効化すると、顧客データが構成リージョン外に同期される場合がある（利用は任意）。</li>
+<li><strong>Microsoft Dynamics Lifecycle Services</strong>：管理ポータルは一部の顧客データを<strong>米国のサーバー</strong>に保存する（コード／メタデータ／データパッケージ、ビジネスプロセスモデルとタスクガイド、アプリケーションライフサイクル中の使用状況・診断ログ、Microsoft に提出したサポート要求関連のコンテンツ）。</li>
+<li><strong>Power Apps／Power Automate</strong>：Dynamics 365 に接続した場合、これらのサービスが展開されている場所へ顧客データが送出される場合がある。</li>
+<li>ブラジルはリージョンが 1 つしかないため、<strong>Brazil South の顧客データは災害復旧目的で South Central US（テキサス）へ複製される場合がある</strong>。</li>
+</ul>
+
+<h3>24-3. 製品固有のデータ所在地の差分</h3>
+<table>
+<tr><th style="width:28%">製品</th><th>主な差分</th></tr>
+<tr><td>Customer Insights</td><td>メールとコンテンツ配信がグローバルに動作する場合がある。カスタムスキーマ／表示名がグローバルに参照される場合があるが、フィールドの値はジオ内に留まる</td></tr>
+<tr><td>Finance</td><td><strong>電子インボイスがジオを跨ぐ転送を伴う場合がある</strong></td></tr>
+<tr><td>Commerce</td><td>CSU のデータは本番インスタンスへ同期される</td></tr>
+<tr><td>Human Resources</td><td>プロビジョニングサービスが環境一覧を<strong>米国</strong>に保存。Teams 統合により Teams サービスのリージョンへデータが転送される場合がある</td></tr>
+<tr><td>Power Pages</td><td>Web サイト名と URL がグローバルに保存される</td></tr>
+<tr><td>Copilot Studio</td><td>テナントのロケーションが一覧にない場合は<strong>米国</strong>に保存。<strong>フランスの場合は欧州</strong>に保存。外部構成（Customer Service ハンドオフ、Facebook、Teams 等）によりデータが転送される場合がある</td></tr>
+<tr><td>Contact Center</td><td>電話・メッセージングに Azure Communication Services を使用。<strong>文字起こしと録音の一時保存場所は顧客が選択できる</strong>が、恒久保存は Contact Center が稼働するジオに留まる</td></tr>
+<tr><td>Remote Assist／Guides</td><td>通話・コラボレーション機能により、顧客の Teams サービスが展開されているジオへデータが送出される場合がある</td></tr>
+</table>
+<p>どこにデータが保存されていても、<strong>Microsoft は顧客およびそのエンドユーザーが顧客データにアクセスする場所を制御・制限しません</strong>。</p>
+
+<h3>24-4. Dataverse／モデル駆動型アプリの主な廃止予定</h3>
+<table>
+<tr><th style="width:18%">時期</th><th style="width:34%">対象</th><th>代替／影響</th></tr>
+<tr><td>2025年4月18日</td><td>クラシックリッチテキストエディター</td><td>モダンリッチテキストエディターへ自動アップグレード。対応不要</td></tr>
+<tr><td>2025年10月1日</td><td>Dynamics 365 App for Outlook の連絡先追跡（Outlook クラシックデスクトップ）</td><td>新しい Outlook 体験では利用不可。Dynamics 365 Sales へ手動で連絡先を追加する運用へ</td></tr>
+<tr><td>2026年1月6日</td><td><strong>BYOK（Bring-Your-Own-Key）Dataverse サービスの提供終了</strong></td><td>2026年1月6日以降、環境は Microsoft 管理キーに戻る。2025年6月1日以降は本番への適用不可。<strong>CMK（Customer-Managed Keys）への移行が必要</strong></td></tr>
+<tr><td>2026年1月</td><td>モデル駆動型アプリの Copilot チャット（Dynamics 365 非有効環境のプレビュー機能）</td><td>Microsoft 365 Copilot へ置き換え。移行期間中は両方が利用可能</td></tr>
+<tr><td>2026年3月</td><td><strong>編集可能グリッドと Power Apps 読み取り専用グリッドのコントロール</strong></td><td>新機能の追加は停止し、重大なセキュリティ修正のみ。<strong>Power Apps グリッドコントロール</strong>へ移行（インライン編集、無限スクロール、入れ子グリッド、グループ化と集計、強化されたフィルター・ソート）</td></tr>
+<tr><td>2026年4月</td><td>モデル駆動型アプリの「クラシックルック」</td><td>全アプリがモダンルックに統一され、切り替えオプションが削除される。アプリのロジック・データ・権限には影響なし</td></tr>
+<tr><td>2026年4月</td><td>Test Engine</td><td>ドキュメントと GitHub リポジトリの保守停止。<strong>Power Platform Playwright サンプル</strong>へ移行</td></tr>
+<tr><td>2026年5月</td><td><strong>Microsoft Purview 監査イベントからの変更前後フィールド値の削除</strong></td><td>Purview へ送られる Dataverse 監査イベントからフィールドレベルの値変更が除外される（メタデータは残る）。変更前後の値に依存する監視・アラート、異常検知ルール、カスタムコンプライアンスチェックが動作しなくなる。<strong>Dataverse の監査 API／テーブルから直接取得する方式へ変更が必要</strong></td></tr>
+<tr><td>2026年7月14日<br>（Current Channel は 2026年6月30日）</td><td>Microsoft Visio からの Power Automate エクスポート</td><td>BPMN 図のクラウドフローエクスポートボタン等が削除。既存の図やエクスポート済みフローには影響なし</td></tr>
+<tr><td>2026年8月31日</td><td>Power Automate モバイルアプリ</td><td>App Store／Google Play から削除。プッシュ通知とホーム画面ウィジェットが機能しなくなる。承認は Teams の Approvals アプリ、フロー管理は Power Automate ポータル（モバイルブラウザー）へ。「Send me a mobile notification」アクションは Teams またはメールアクションへ置き換えが必要</td></tr>
+<tr><td>2026年9月9日</td><td>Power Automate メーカーポータルのヘルプチャットボット（PVA）</td><td>右上の Help（?）メニューへ</td></tr>
+</table>
+
+<h3>24-5. finance and operations の非推奨プロセス</h3>
+<ul>
+<li>非推奨の告知は、機能削除の <strong>12 か月前</strong>に製品ドキュメントで行われる。</li>
+<li>コンパイル時のみに影響する（サンドボックス・本番とはバイナリ互換の）破壊的変更は、非推奨期間が 12 か月未満になる。</li>
+<li>非推奨機能はリリースごとに文書化される（「Removed or deprecated features」）。</li>
+<li>拡張性要求（Extensibility requests）は Lifecycle Services で登録する。</li>
+</ul>
+
+<h3>24-6. 本調査で確認できなかった事項（未確認）</h3>
+<table>
+<tr><th style="width:36%">項目</th><th>状況</th></tr>
+<tr><td>Dataverse 環境あたりの最大カスタムテーブル数</td><td><span class="unconfirmed">未確認</span>。上限が存在することのみ公式に記載され、数値は公開されていない。環境の「Resources In Use」レガシー設定ページで実測する</td></tr>
+<tr><td>Dataverse テーブルあたりの最大列数</td><td><span class="unconfirmed">未確認</span>。1 行に格納できるデータ量の技術的制約に基づき、列の型ごとに消費量が異なるため数値は示されていない</td></tr>
+<tr><td>Dynamics 365 各アプリの円建て価格</td><td><span class="unconfirmed">未確認</span>。ライセンスガイドの価格はすべて USD で、変更の可能性がある旨が明記されている。日本円価格は Microsoft の価格ページまたは販売パートナーで確認が必要</td></tr>
+<tr><td>Dynamics 365 の SLA（稼働率保証値）</td><td><span class="unconfirmed">未確認</span>。本調査で取得した Learn ページには具体的な稼働率保証の数値記載がなかった。Microsoft のオンラインサービス SLA 文書で確認が必要</td></tr>
+<tr><td>プラグインのサンドボックス実行タイムアウト等の開発上限</td><td><span class="unconfirmed">未確認</span>。調査時点で該当する Learn ページ（plug-in limitations）が 404 を返した。Dataverse 開発者向けドキュメントで再確認が必要</td></tr>
+<tr><td>Dynamics 365 の 2026年10月以降の機能提供計画</td><td><span class="unconfirmed">未確認</span>。リリースプランが 2026 年 9 月で公開停止となり、AI at Work ロードマップへ移行したため、従来の形式での事前計画は参照できない</td></tr>
+<tr><td>Copilot Credits の 1 アクションあたり消費レートの具体値</td><td><span class="unconfirmed">未確認</span>。「タスクの複雑さに依存する」とのみ記載。Copilot Credits Guide および Copilot Studio ライセンスガイドでの確認が必要</td></tr>
+<tr><td>Power Platform Request 使用状況レポートの一般提供時期</td><td><span class="unconfirmed">未確認</span>。公式に「現時点で GA の ETA はない」と明記されている</td></tr>
+<tr><td>Sales Premium の Dataverse File 既定容量</td><td>ライセンスガイドの印字は「60 MB」だが誤記の可能性が高い。<span class="unconfirmed">要再確認</span></td></tr>
+</table>
+</section>
+
+<footer>Dynamics 365 技術仕様書 ／ 調査基準日 2026年9月20日 ／ 出典は別冊「Dynamics 365 仕様調査 出典一覧表」を参照</footer>
+</main>
+</body>
+</html>

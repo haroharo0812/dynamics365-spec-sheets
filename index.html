@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamics 365 仕様調査 成果物一覧</title>
+<style>
+:root{--ink:#1b1f23;--sub:#5a6672;--line:#d8dee4;--bg:#f6f8fa;--d365:#5b2d8e;--pp:#0b6b5b;}
+*{box-sizing:border-box;}
+body{margin:0;font-family:"Segoe UI","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink);background:var(--bg);line-height:1.8;font-size:15px;}
+header{background:linear-gradient(135deg,#3b1a63,#0b6b5b);color:#fff;padding:40px 24px;}
+header h1{margin:0 0 8px;font-size:26px;}
+header p{margin:0;font-size:14px;opacity:.92;}
+main{max-width:1060px;margin:0 auto;padding:28px 24px 90px;}
+.group{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px 24px;margin-bottom:24px;}
+.group h2{margin:0 0 4px;font-size:20px;padding-bottom:8px;border-bottom:3px solid;}
+.group.d365 h2{color:var(--d365);border-color:var(--d365);}
+.group.pp h2{color:var(--pp);border-color:var(--pp);}
+.group .lead{font-size:13.5px;color:var(--sub);margin:8px 0 16px;}
+.card{display:block;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:12px;text-decoration:none;color:var(--ink);transition:.15s;}
+.card:hover{background:#fafbfc;box-shadow:0 2px 10px rgba(0,0,0,.06);}
+.card .t{font-weight:700;font-size:16px;}
+.group.d365 .card .t{color:var(--d365);}
+.group.pp .card .t{color:var(--pp);}
+.card .d{font-size:13px;color:#333;margin-top:4px;}
+.card .m{font-size:12px;color:var(--sub);margin-top:6px;}
+.fmt{margin-top:9px;font-size:12.5px;}
+.fmt a{display:inline-block;margin-right:10px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:#fbfcfd;}
+.fmt a:hover{border-color:currentColor;}
+.fmt .w{color:#2b579a;font-weight:600;}
+.fmt .x{color:#217346;font-weight:600;}
+.fmt .h{color:#6b6b6b;}
+.summary{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px 24px;margin-bottom:24px;}
+.summary h2{margin:0 0 10px;font-size:19px;}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0;}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top;}
+th{background:#f1f3f5;}
+ul{margin:8px 0 8px 20px;padding:0;}
+li{margin:4px 0;}
+.hi{background:#fff8e6;border-left:4px solid #8a5a00;padding:12px 16px;border-radius:0 6px 6px 0;margin:14px 0;font-size:13.5px;}
+footer{text-align:center;color:var(--sub);font-size:12.5px;padding:24px;}
+</style>
+</head>
+<body>
+<header>
+<h1>Dynamics 365 仕様調査　成果物一覧</h1>
+<p>調査基準日 2026年9月20日 ／ 本編（Dynamics 365）3 冊 ＋ 別編（Power Platform 観点）3 冊</p>
+</header>
+<main>
+
+<div class="summary">
+<h2>成果物の構成</h2>
+<table>
+<tr><th style="width:26%">冊子</th><th style="width:22%">形式</th><th>規模</th></tr>
+<tr><td>Dynamics 365 技術仕様書</td><td>技術仕様書（HTML／Word）</td><td>全 24 章</td></tr>
+<tr><td>Dynamics 365 パラメータシート</td><td>パラメータシート（HTML／Excel）</td><td>18 区分・438 項目</td></tr>
+<tr><td>Dynamics 365 仕様調査 出典一覧表</td><td>出典一覧表（HTML）</td><td>41 件</td></tr>
+<tr><td>Dynamics 365 技術仕様書（Power Platform 観点編）</td><td>技術仕様書（HTML／Word）</td><td>全 18 章</td></tr>
+<tr><td>Dynamics 365 パラメータシート（Power Platform 観点編）</td><td>パラメータシート（HTML／Excel）</td><td>14 区分・290 項目</td></tr>
+<tr><td>Dynamics 365 仕様調査 出典一覧表（Power Platform 観点編）</td><td>出典一覧表（HTML）</td><td>28 件</td></tr>
+</table>
+<p style="font-size:13.5px;color:#5a6672;margin-top:12px;">技術仕様書は Word（.docx）、パラメータシートは Excel（.xlsx）でも提供しています。Word 版には表紙・改訂履歴・目次（自動生成フィールド）・ヘッダー／フッターのページ番号を備え、付録Aとして出典一覧表を収録しています。Excel 版は表紙・目次・全項目一覧（オートフィルター）・区分別シート・出典一覧シートで構成し、印刷設定（A4横・横方向に収める・見出し行の繰り返し）を設定済みです。<br>記載値はすべて Microsoft の一次情報（Microsoft Learn および Microsoft 公開のライセンスガイド PDF）を 2026 年 9 月 20 日に取得して確認した内容に限定しています。公式に数値の記載がない項目は「未確認」と明示し、推測値は記載していません。公式ドキュメント間で記載が食い違う項目は、両方の値を併記したうえで不一致である旨を明記しています。</p>
+</div>
+
+<div class="group d365">
+<h2>本編：Dynamics 365</h2>
+<p class="lead">Dynamics 365 全体（ライセンス体系、2 つの技術基盤、容量、更新サイクル、セキュリティ、アプリ別仕様）を対象とします。</p>
+<div class="card">
+<div class="t">01　Dynamics 365 技術仕様書</div>
+<div class="d">アプリ構成／2 つの技術基盤／Base+Attach ライセンス／容量／PPR／サービス保護制限／環境／LCS→PPAC 移行／エラスティックコンピュート／One Version／リリースウェーブ終了／Dataverse データモデル／セキュリティ／制限テーブル／データ連携／各アプリ仕様／Copilot とエージェント／データ所在地と廃止予定</div>
+<div class="m">全 24 章</div>
+<div class="fmt"><a class="h" href="01_d365_technical_spec.html" target="_blank" rel="noopener">HTML</a><a class="w" href="01_Dynamics365_技術仕様書.docx" target="_blank" rel="noopener">Word</a></div>
+</div>
+<div class="card">
+<div class="t">02　Dynamics 365 パラメータシート</div>
+<div class="d">A ライセンス体系／B 追加ライセンス／C Dataverse 容量／D Operations 容量・環境／E Business Central 容量／F PPR／G サービス保護制限／H 環境／I 更新・版数／J LCS→PPAC 移行／K エラスティックコンピュート／L セキュリティ／M 制限テーブル／N データ連携／O Customer Service／P Business Central 操作／Q 個別アプリ／R Copilot・所在地・日付</div>
+<div class="m">18 区分・438 項目 ／ キーワード絞り込み機能つき</div>
+<div class="fmt"><a class="h" href="02_d365_parameter_sheet.html" target="_blank" rel="noopener">HTML</a><a class="x" href="02_Dynamics365_パラメータシート.xlsx" target="_blank" rel="noopener">Excel</a></div>
+</div>
+<div class="card">
+<div class="t">03　Dynamics 365 仕様調査 出典一覧表（別冊）</div>
+<div class="d">全件について取得日・確認内容・参照区分を記載。ライセンスガイド PDF 2 件を含む</div>
+<div class="m">41 件 ／ 全件 2026年9月20日に本文取得・確認済み</div>
+<div class="fmt"><a class="h" href="03_d365_sources.html" target="_blank" rel="noopener">HTML</a></div>
+</div>
+</div>
+
+<div class="group pp">
+<h2>別編：Power Platform 観点</h2>
+<p class="lead">Dynamics 365 を導入・拡張するときに Power Platform 側で発生する制約・使用権・容量・統制の論点に絞って整理しています。</p>
+<div class="card">
+<div class="t">04　Dynamics 365 技術仕様書（Power Platform 観点編）</div>
+<div class="d">Dataverse という共通基盤／環境設計／マネージド環境／Dynamics 365 同梱の Power Platform 使用権／Power Apps・Power Automate・Power Pages・Copilot Studio の各観点／Dataverse 容量の統合管理／PPR 配分設計／サービス保護制限／ALM／データ連携／セキュリティとガバナンス／長期保持／finance and operations の Power Platform 統合／管理・監視／設計時の注意点</div>
+<div class="m">全 18 章</div>
+<div class="fmt"><a class="h" href="04_pp_technical_spec.html" target="_blank" rel="noopener">HTML</a><a class="w" href="04_Dynamics365_技術仕様書_PowerPlatform観点編.docx" target="_blank" rel="noopener">Word</a></div>
+</div>
+<div class="card">
+<div class="t">05　Dynamics 365 パラメータシート（Power Platform 観点編）</div>
+<div class="d">A 同梱使用権／B 環境／C マネージド環境／D Power Apps 観点／E Power Automate 観点／F Power Pages 観点／G Copilot Studio・エージェント／H Dataverse 容量／I PPR 配分／J サービス保護制限／K ALM／L データ連携／M セキュリティ・ガバナンス／N 長期保持・管理・日付</div>
+<div class="m">14 区分・290 項目 ／ キーワード絞り込み機能つき</div>
+<div class="fmt"><a class="h" href="05_pp_parameter_sheet.html" target="_blank" rel="noopener">HTML</a><a class="x" href="05_Dynamics365_パラメータシート_PowerPlatform観点編.xlsx" target="_blank" rel="noopener">Excel</a></div>
+</div>
+<div class="card">
+<div class="t">06　Dynamics 365 仕様調査 出典一覧表（Power Platform 観点編・別冊）</div>
+<div class="d">Power Platform 観点編で参照した出典。番号は本冊子内で独立</div>
+<div class="m">28 件 ／ 全件 2026年9月20日に本文取得・確認済み</div>
+<div class="fmt"><a class="h" href="06_pp_sources.html" target="_blank" rel="noopener">HTML</a></div>
+</div>
+</div>
+
+<div class="summary">
+<h2>調査で判明した主要な前提変更（2026年9月時点）</h2>
+<ul>
+<li><strong>リリースプランが 2026 年 9 月で公開停止</strong>。Dynamics 365・Power Platform・Dataverse の新機能は AI at Work ロードマップへ移行。<strong>2026 リリースウェーブ 1 が最後のリリースウェーブ</strong></li>
+<li><strong>2026 年 2 月 16 日以降、Finance／SCM／Project Operations の新規顧客は LCS で新規プロジェクトを作成できない</strong>。Power Platform 管理センターへ移行（Commerce・AX 2012 アップグレード・オンプレミス・テナント間移行は対象外）</li>
+<li>統合環境では <strong>Power Platform リクエスト（PPR）が AOS 台数を決める</strong>。AOS 1 台＝650,000 PPR、最小 2／最大 80（対話型 40＋バッチ 40）。環境スロット購入モデルは容量モデルへ移行</li>
+<li>finance and operations のサービス更新は<strong>年 4 回（2/4/7/10 月）、一時停止は連続 1 回まで</strong>。10.0.45 と 10.0.46 は 2026 年 9 月時点でサービス終了済み</li>
+<li><strong>Dataverse の長期保持はマネージド環境が必須</strong>。Dynamics 365 顧客も環境のアップグレードが必要で、満たさない場合ポリシーは無効状態のまま</li>
+<li><strong>BYOK Dataverse は 2026 年 1 月 6 日に提供終了</strong>。CMK への移行にはマネージド環境と特定の Microsoft 365 サブスクリプションが必要</li>
+<li><strong>2026 年 5 月以降、Purview 監査イベントから Dataverse の変更前後フィールド値が削除される</strong>。監視・アラート・異常検知・コンプライアンスチェックの改修が必要</li>
+<li><strong>編集可能グリッドは 2026 年 3 月、クラシックルックは 2026 年 4 月、Test Engine は 2026 年 4 月</strong>に非推奨／廃止</li>
+<li><strong>Power Apps 使用権を持たない Dynamics 365 ライセンスが 5 種</strong>（BC Team Members、Customer Service Professional、Operations – Activity、Sales Professional、Team Members）。Power Pages 使用権は Enterprise／Premium アプリのみ</li>
+<li><strong>Attach ライセンスには PPR 上限も容量特典も付与されない</strong>（Customer Insights を除く）</li>
+<li>Case と Work Order には<strong>例外規定</strong>があり、従業員セルフサービス用途は Power Apps／Power Pages ライセンスで成立する</li>
+<li>Operations – Order Lines は<strong>月間 100,000 トランザクション（年間 120 万件）</strong>で、削除はカウントされない</li>
+<li>Project Operations の<strong>展開タイプ間のデータ移行に標準サポートはない</strong>（事実上不可逆な決定）</li>
+</ul>
+<div class="hi">
+<strong>公式ドキュメント間で値が一致しない項目</strong>（実テナントでの実測を推奨）<br>
+① Power Apps Premium の Dataverse DB 既定容量：ライセンスガイドの表は 20 GB、同ガイド本文の計算例は 10 GB<br>
+② Customer Service の Dataverse 容量：Service quotas ページは 32 GB（10／20／2）＋2.25 GB／ライセンス、ライセンスガイド 2026年3月版は 30 GB／40 GB／2 GB＋250 MB／2 GB<br>
+③ Sales Premium の Dataverse File 既定容量：ライセンスガイドの印字は「60 MB」（60 GB の誤記の可能性）<br>
+④ リリースウェーブ体制：リリーススケジュールページ（2026年2月更新）は年 2 回体制を説明、リリースプランハブ（2026年8月更新）は廃止を告知
+</div>
+</div>
+
+<footer>Dynamics 365 仕様調査 成果物一覧 ／ 調査基準日 2026年9月20日</footer>
+</main>
+</body>
+</html>
