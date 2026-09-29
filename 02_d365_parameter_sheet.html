@@ -38,7 +38,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
 <body>
 <header>
 <h1>Dynamics 365 パラメータシート</h1>
-<p>18区分 ／ 調査基準日 2026年9月20日 ／ 出典番号は別冊「Dynamics 365 仕様調査 出典一覧表」に対応</p>
+<p>第1.1版 ／ 18区分・447項目 ／ 調査基準日 2026年9月29日 ／ 出典番号は別冊「Dynamics 365 仕様調査 出典一覧表」に対応</p>
 </header>
 <main>
 
@@ -244,13 +244,13 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
 </section>
 
 <section id="F">
-<h2>F. Power Platform リクエスト（PPR）（26項目）</h2>
+<h2>F. Power Platform リクエスト（PPR）（32項目）</h2>
 <table>
 <thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
 <tbody>
 <tr><td class="no">F-1</td><td class="item">Dynamics 365（Team Member を除く）の上限</td><td class="val"><strong>40,000 件／24 時間</strong></td><td class="note">Power Platform の有償ライセンス（per App／per flow／Copilot Studio を除く）も同じ</td><td class="src">3</td></tr>
 <tr><td class="no">F-2</td><td class="item">Dynamics 365 Team Member の上限</td><td class="val"><strong>6,000 件／24 時間</strong></td><td class="note">Power Apps per app、従量課金、Microsoft 365 ライセンスも同じ</td><td class="src">3</td></tr>
-<tr><td class="no">F-3</td><td class="item">Power Automate per flow／Copilot Studio の上限</td><td class="val">250,000 件／24 時間</td><td class="note">Copilot Studio の初期セッションパックと追加セッションパックは同じ上限</td><td class="src">3</td></tr>
+<tr><td class="no">F-3</td><td class="item">Power Automate per flow／Copilot Studio の上限</td><td class="val">250,000 件／24 時間</td><td class="note">Copilot Studio の初期セッションパックと追加セッションパックは同じ上限。<strong>per flow プランはレガシーとなり後継は Process ライセンス（F-26〜F-28）</strong></td><td class="src">3</td></tr>
 <tr><td class="no">F-4</td><td class="item">有償 Power Apps Portals ログインの上限</td><td class="val">200 件／24 時間</td><td class="note">—</td><td class="src">3</td></tr>
 <tr><td class="no">F-5</td><td class="item">複数ライセンス保有時</td><td class="val">合算される</td><td class="note">例：Customer Service Enterprise 40,000 ＋ Power Apps per user 40,000 ＝ 80,000</td><td class="src">3</td></tr>
 <tr><td class="no">F-6</td><td class="item">Attach ライセンスの PPR</td><td class="val"><strong>独自の上限を持たない</strong></td><td class="note">Base 側の上限のみが適用される</td><td class="src">3</td></tr>
@@ -267,13 +267,19 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
 <tr><td class="no">F-17</td><td class="item">バックグラウンドプロセスの帰属</td><td class="val">プロセス所有者の上限を使用</td><td class="note">インスタントフロー（オンデマンド実行）は開始したアカウントの上限を使用</td><td class="src">3</td></tr>
 <tr><td class="no">F-18</td><td class="item">非 Microsoft データ統合ツール</td><td class="val">スケジュール／インスタント／自動フローと<strong>同じ上限</strong>が適用</td><td class="note">Power Automate から Dataverse への要求は二重計上されない</td><td class="src">3</td></tr>
 <tr><td class="no">F-19</td><td class="item">容量アドオンの効果</td><td class="val">1 パックあたり 24 時間の上限を <strong>50,000 件</strong>引き上げ</td><td class="note">複数割り当てて加算可能</td><td class="src">3</td></tr>
-<tr><td class="no">F-20</td><td class="item">容量アドオンの割り当て可否</td><td class="val"><strong>移行期間中はユーザー／フローに割り当てできない</strong></td><td class="note">割り当て可能になる時期は高使用量執行の開始時期と揃えられる</td><td class="src">3</td></tr>
+<tr><td class="no">F-20</td><td class="item">容量アドオンの割り当て可否</td><td class="val"><strong>現時点でユーザーにもクラウドフローにも割り当てできない</strong></td><td class="note"><strong>移行期間の終了後も割り当て可能にする計画は示されていない</strong>。特定フローのスロットリング対策は Process ライセンスを使う（第1.1版で修正）</td><td class="src">3</td></tr>
 <tr><td class="no">F-21</td><td class="item">高使用量執行の開始</td><td class="val">PPR 使用状況レポートの一般提供から <strong>6 か月以降</strong></td><td class="note">GA の ETA は公開されていない</td><td class="src">3</td></tr>
 <tr><td class="no">F-22</td><td class="item">使用状況レポートの対象範囲</td><td class="val">現時点で <strong>Power Automate の API 要求のみ</strong></td><td class="note">Dataverse／Copilot Studio／Power Apps の要求は含まれない（プレビュー）</td><td class="src">3</td></tr>
 <tr><td class="no">F-23</td><td class="item">レポートの既知の問題（1）</td><td class="val">ライセンスユーザーレポートの特典が「ユーザー×日×環境」単位で表示される</td><td class="note">実際の上限は「ユーザー×日」単位</td><td class="src">3</td></tr>
 <tr><td class="no">F-24</td><td class="item">レポートの既知の問題（2）</td><td class="val">Power Apps per app／従量課金メーターのユーザーの特典が 0 と表示される</td><td class="note">正しくは 6,000 件</td><td class="src">3</td></tr>
 <tr><td class="no">F-25</td><td class="item">Power Automate の 5 分上限</td><td class="val"><strong>100,000 件</strong>（ライセンスに依存しない）</td><td class="note">Process ライセンスでも 5 分間で 100,000 件を超えられない</td><td class="src">3</td></tr>
-<tr><td class="no">F-26</td><td class="item">Process ライセンスのスタッキング</td><td class="val">1 クラウドフローに複数割り当て可。<strong>1 本ごとに 250,000 PPR／日を追加</strong></td><td class="note">フローはソリューション内にある必要がある。フローグループではスタッキング不可</td><td class="src">3, 39</td></tr>
+<tr><td class="no">F-26</td><td class="item">Process ライセンスのスタッキング</td><td class="val">1 クラウドフローに<strong>最大 10 本</strong>まで割り当て可。<strong>1 本ごとに 250,000 PPR／日を追加</strong></td><td class="note">フローはソリューション内にある必要がある。フローグループにはスタックできない</td><td class="src">3, 39</td></tr>
+<tr><td class="no">F-27</td><td class="item">フローグループでの共有</td><td class="val">ソリューション対応のクラウドフローを<strong>最大 25 本</strong>までグループ化し、250,000 件／24 時間を共有</td><td class="note">グループにライセンスをスタックすることはできない</td><td class="src">3</td></tr>
+<tr><td class="no">F-28</td><td class="item">子フローへの継承</td><td class="val"><strong>継承しない</strong></td><td class="note">親子で共有するには双方をフローグループに追加する</td><td class="src">3</td></tr>
+<tr><td class="no">F-29</td><td class="item">移行期間中の上限の適用先</td><td class="val"><strong>クラウドフロー単位</strong>（Premium 系・シード済みライセンス）</td><td class="note">移行期間の終了後は<strong>ユーザー単位</strong>に切り替わる。Process／per flow は前後ともフロー単位</td><td class="src">3</td></tr>
+<tr><td class="no">F-30</td><td class="item">移行期間中の上限値（代表）</td><td class="val">Premium 系 200,000／クラウドフロー、Process 系 500,000／ライセンス、Free・Office 365・Team Member 10,000／クラウドフロー</td><td class="note">正式上限はそれぞれ 40,000／ユーザー、250,000／ライセンス、6,000／ユーザー</td><td class="src">3</td></tr>
+<tr><td class="no">F-31</td><td class="item">エージェントフロー・AI ランタイム</td><td class="val">PPR の対象外</td><td class="note">エージェントフローは Copilot Studio 側で計量。エージェントや Work IQ API は Copilot Credits を消費</td><td class="src">3</td></tr>
+<tr><td class="no">F-32</td><td class="item">Cowork で作成したアプリ</td><td class="val">Power Apps Premium の 40,000 件／ユーザー／24 時間に計上</td><td class="note">Power Apps per app、従量課金、Power Apps 機能付き Dynamics 365 ライセンスには含まれない</td><td class="src">3</td></tr>
 </tbody>
 </table>
 </section>
@@ -376,13 +382,13 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
 </section>
 
 <section id="J">
-<h2>J. LCS → Power Platform 管理センター移行（16項目）</h2>
+<h2>J. LCS → Power Platform 管理センター移行（17項目）</h2>
 <table>
 <thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
 <tbody>
 <tr><td class="no">J-1</td><td class="item">LCS 新規プロジェクト作成の凍結日</td><td class="val"><strong>2026年2月16日</strong></td><td class="note">Finance／SCM／Project Operations の新規顧客が対象</td><td class="src">9</td></tr>
 <tr><td class="no">J-2</td><td class="item">凍結に向けたコードフリーズ</td><td class="val">2026年1月</td><td class="note">—</td><td class="src">9</td></tr>
-<tr><td class="no">J-3</td><td class="item">セルフサービス移行ツールのプレビュー</td><td class="val">2026年半ば</td><td class="note">既存 LCS 顧客向け</td><td class="src">9</td></tr>
+<tr><td class="no">J-3</td><td class="item">セルフサービス環境移行のパブリックプレビュー</td><td class="val"><strong>2026年9月に提供開始</strong></td><td class="note">既存 LCS 顧客向け。第1.0版では「2026年半ばにツールのプレビュー」と記載（第1.1版で更新）</td><td class="src">9</td></tr>
 <tr><td class="no">J-4</td><td class="item">既存 LCS プロジェクト</td><td class="val">継続利用可能</td><td class="note">—</td><td class="src">9</td></tr>
 <tr><td class="no">J-5</td><td class="item">Commerce の扱い</td><td class="val"><strong>引き続き LCS でプロジェクトを作成</strong></td><td class="note">凍結の対象外</td><td class="src">9</td></tr>
 <tr><td class="no">J-6</td><td class="item">その他の対象外</td><td class="val">AX 2012 アップグレード、オンプレミス実装、テナント間移行</td><td class="note">いずれも LCS プロジェクトが必要</td><td class="src">9</td></tr>
@@ -396,6 +402,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
 <tr><td class="no">J-14</td><td class="item">Business process modeler の代替</td><td class="val">Business process catalog</td><td class="note">—</td><td class="src">10</td></tr>
 <tr><td class="no">J-15</td><td class="item">開発方式</td><td class="val">オールインワン開発 VM を廃止。Visual Studio ＋ Power Platform／X++ 開発者ツールをローカル PC に導入</td><td class="note">サンドボックス環境へ展開</td><td class="src">10</td></tr>
 <tr><td class="no">J-16</td><td class="item">SQL への直接アクセス</td><td class="val">開発者環境でのみ可能</td><td class="note">「Request credentials to product database」の手順による</td><td class="src">10</td></tr>
+<tr><td class="no">J-17</td><td class="item">セルフサービス移行の単位と方向</td><td class="val"><strong>環境単位・一方向（不可逆）</strong></td><td class="note">対象環境の管理を LCS から Power Platform 管理センターへ移す。移行順序と切り戻し不可を計画に織り込む</td><td class="src">9</td></tr>
 </tbody>
 </table>
 </section>
@@ -426,7 +433,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
 </section>
 
 <section id="L">
-<h2>L. セキュリティ（22項目）</h2>
+<h2>L. セキュリティ（24項目）</h2>
 <table>
 <thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
 <tbody>
@@ -452,6 +459,8 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
 <tr><td class="no">L-20</td><td class="item">ソリューションで移動できるもの</td><td class="val">セキュリティロール、列セキュリティプロファイル</td><td class="note"><strong>事業部門とチームは各環境で個別に作成・管理が必要</strong></td><td class="src">28</td></tr>
 <tr><td class="no">L-21</td><td class="item">finance and operations のライセンス決定則</td><td class="val">アクセスする securable object のうち最上位の分類</td><td class="note">10,000 超の securable object が 4 種のライセンスに分類されている</td><td class="src">2</td></tr>
 <tr><td class="no">L-22</td><td class="item">財務レポートのライセンス</td><td class="val">デザイナーは Finance ユーザー、閲覧者は Team Members</td><td class="note">—</td><td class="src">2</td></tr>
+<tr><td class="no">L-23</td><td class="item">フィルター付きレコード所有（プレビュー）</td><td class="val">列の値によるフィルターで行レベルのアクセスを制御</td><td class="note"><strong>所有・共有・割り当てをサポートしない</strong>。フィルターに基づく特権は既存のユーザー／チーム所有・組織所有テーブルにも適用でき、その場合は元の所有モデルを保持</td><td class="src">28</td></tr>
+<tr><td class="no">L-24</td><td class="item">モダン事業部門でのレコード所有</td><td class="val">いずれかの事業部門でそのテーブルの <strong>Read 特権を持つロールが 1 つ</strong>あれば、事業部門をまたいで所有できる</td><td class="note">データの参照・更新に事業部門ごとのロールが必要な点とは別。RecomputeOwnershipAcrossBusinessUnits=true で所有事業部門外のユーザーへも割り当て可能</td><td class="src">28</td></tr>
 </tbody>
 </table>
 </section>
@@ -658,7 +667,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
 </table>
 </section>
 
-<footer>Dynamics 365 パラメータシート ／ 調査基準日 2026年9月20日 ／ 全18区分・438項目</footer>
+<footer>Dynamics 365 パラメータシート（第1.1版）／ 調査基準日 2026年9月29日 ／ 全18区分・447項目</footer>
 </main>
 <script>
 function flt(){

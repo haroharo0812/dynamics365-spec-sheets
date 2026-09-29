@@ -38,7 +38,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
 <body>
 <header>
 <h1>Dynamics 365 パラメータシート（Power Platform 観点編）</h1>
-<p>14区分 ／ 調査基準日 2026年9月20日 ／ 出典番号は別冊「出典一覧表（Power Platform 観点編）」に対応</p>
+<p>第1.1版 ／ 14区分・301項目 ／ 調査基準日 2026年9月29日 ／ 出典番号は別冊「出典一覧表（Power Platform 観点編）」に対応</p>
 </header>
 <main>
 
@@ -184,7 +184,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
 </section>
 
 <section id="E">
-<h2>E. Power Automate 観点（30項目）</h2>
+<h2>E. Power Automate 観点（32項目）</h2>
 <table>
 <thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
 <tbody>
@@ -196,9 +196,9 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
 <tr><td class="no">E-6</td><td class="item">Dynamics 365 Enterprise の 24 時間 PPR（正式）</td><td class="val">40k／ユーザー</td><td class="note">移行期間中は 200k／クラウドフロー</td><td class="src">3, 15</td></tr>
 <tr><td class="no">E-7</td><td class="item">Dynamics 365 Team member の 24 時間 PPR（正式）</td><td class="val">6k／ユーザー</td><td class="note">移行期間中は 10k／クラウドフロー</td><td class="src">3, 15</td></tr>
 <tr><td class="no">E-8</td><td class="item">5 分間の上限</td><td class="val"><strong>100,000 件</strong>（ライセンス非依存）</td><td class="note">Process ライセンスのフローも超えられない</td><td class="src">3, 15</td></tr>
-<tr><td class="no">E-9</td><td class="item">移行期間中のユーザー単位の別枠</td><td class="val"><strong>1 日 1,000,000 フローアクション</strong></td><td class="note">全フロー横断</td><td class="src">3</td></tr>
-<tr><td class="no">E-10</td><td class="item">移行期間中の手動フロー</td><td class="val">一律 Medium プロファイル（100,000 要求／フロー／24 時間）</td><td class="note">移行期間終了後は実行ユーザーの上限を使う</td><td class="src">3</td></tr>
-<tr><td class="no">E-11</td><td class="item">移行期間中のライセンススタッキング</td><td class="val"><strong>サポートされない</strong></td><td class="note">上位のプランが使われる</td><td class="src">3</td></tr>
+<tr><td class="no">E-9</td><td class="item">移行期間中のユーザー単位の別枠</td><td class="val"><span class="unconfirmed">未確認</span></td><td class="note">第1.0版では「1 日 1,000,000 フローアクション（全フロー横断）」と記載していたが、<strong>2026年9月22日更新の出典3および出典15に該当の記述が見当たらない</strong>。移行期間の上限はライセンス別の表（E-13）に置き換わったとみられる（第1.1版）</td><td class="src">3, 15</td></tr>
+<tr><td class="no">E-10</td><td class="item">手動フローの性能プロファイル</td><td class="val">Medium プロファイル</td><td class="note">性能プロファイル（Low／Medium／High／Unlimited）の区分は出典15 側に記載。<strong>出典3 側の移行期間の記述はライセンス別の上限表に置き換わった</strong>（第1.1版で出典を訂正）</td><td class="src">15</td></tr>
+<tr><td class="no">E-11</td><td class="item">ライセンススタッキング（ユーザーの複数ライセンス）</td><td class="val"><strong>サポートされない</strong></td><td class="note">移行期間中も終了後も同じ。フローは実行コンテキストのライセンスの上限に従い、ユーザーの複数プランを合算しない</td><td class="src">3</td></tr>
 <tr><td class="no">E-12</td><td class="item">シードライセンスユーザーの制約</td><td class="val"><strong>アプリのコンテキスト内でのみクラウドフローを使用できる</strong></td><td class="note">移行期間終了時の中断を避けるためライセンス条件内に留まることを推奨</td><td class="src">3</td></tr>
 <tr><td class="no">E-13</td><td class="item">ワークフローあたりのアクション数</td><td class="val">500</td><td class="note">500 未満でも編集時にパフォーマンス問題が生じうる</td><td class="src">15</td></tr>
 <tr><td class="no">E-14</td><td class="item">アクションのネスト深度</td><td class="val">8</td><td class="note">超える場合は子フロー</td><td class="src">15</td></tr>
@@ -218,6 +218,8 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
 <tr><td class="no">E-28</td><td class="item">コンテンツスループット（24 時間・正式）</td><td class="val">Low 200 MB／Medium 2 GB／High 10 GB</td><td class="note">移行期間中は Low 2.5 GB／Medium 20 GB／High 50 GB</td><td class="src">15</td></tr>
 <tr><td class="no">E-29</td><td class="item">カスタムコネクタ</td><td class="val">ユーザーあたり 50。接続あたり 500 要求／分</td><td class="note">実行には Premium または試用ライセンスが必要</td><td class="src">15</td></tr>
 <tr><td class="no">E-30</td><td class="item">デスクトップフロー実行</td><td class="val">PPR を消費しない</td><td class="note">—</td><td class="src">3</td></tr>
+<tr><td class="no">E-31</td><td class="item">移行期間中の上限値（代表）</td><td class="val">Premium 系 200,000／クラウドフロー、Process 系 500,000／ライセンス、Free・Office 365・Team Member 10,000／クラウドフロー</td><td class="note">正式上限はそれぞれ 40,000／ユーザー、250,000／ライセンス、6,000／ユーザー</td><td class="src">3</td></tr>
+<tr><td class="no">E-32</td><td class="item">シードライセンスのフロー実行</td><td class="val">アプリのコンテキスト内で実行する必要がある</td><td class="note">移行期間中は厳密に強制されていないが、終了後は強制される</td><td class="src">3</td></tr>
 </tbody>
 </table>
 </section>
@@ -304,13 +306,13 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
 </section>
 
 <section id="I">
-<h2>I. PPR 配分（22項目）</h2>
+<h2>I. PPR 配分（29項目）</h2>
 <table>
 <thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
 <tbody>
 <tr><td class="no">I-1</td><td class="item">Dynamics 365（Team Member を除く）</td><td class="val">40,000 件／24 時間</td><td class="note">Power Platform の有償ライセンス（per App／per flow／Copilot Studio を除く）も同じ</td><td class="src">3</td></tr>
 <tr><td class="no">I-2</td><td class="item">Dynamics 365 Team Member</td><td class="val">6,000 件／24 時間</td><td class="note">Power Apps per app、従量課金、Microsoft 365 ライセンスも同じ</td><td class="src">3</td></tr>
-<tr><td class="no">I-3</td><td class="item">Power Automate per flow／Copilot Studio</td><td class="val">250,000 件／24 時間</td><td class="note">—</td><td class="src">3</td></tr>
+<tr><td class="no">I-3</td><td class="item">Power Automate per flow／Copilot Studio</td><td class="val">250,000 件／24 時間</td><td class="note"><strong>per flow プランはレガシーとなり後継は Process ライセンス</strong>（I-18〜I-20）</td><td class="src">3</td></tr>
 <tr><td class="no">I-4</td><td class="item">有償 Power Apps Portals ログイン</td><td class="val">200 件／24 時間</td><td class="note">—</td><td class="src">3</td></tr>
 <tr><td class="no">I-5</td><td class="item">複数ライセンス保有時</td><td class="val">合算</td><td class="note">例：Customer Service Enterprise 40,000 ＋ Power Apps per user 40,000 ＝ 80,000</td><td class="src">3</td></tr>
 <tr><td class="no">I-6</td><td class="item">Attach ライセンスの PPR</td><td class="val"><strong>独自の上限を持たない</strong></td><td class="note">Base 側の上限のみが適用される</td><td class="src">3</td></tr>
@@ -324,12 +326,19 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
 <tr><td class="no">I-14</td><td class="item">コネクタ経由の Dataverse 要求</td><td class="val"><strong>1 PPR</strong>（二重計上されない）</td><td class="note">1 アクション＝1 要求</td><td class="src">5, 3</td></tr>
 <tr><td class="no">I-15</td><td class="item">バックグラウンド処理の帰属</td><td class="val">プロセス所有者の上限を使用</td><td class="note">インスタントフローは開始したアカウントの上限</td><td class="src">3</td></tr>
 <tr><td class="no">I-16</td><td class="item">非 Microsoft データ統合ツール</td><td class="val">Power Automate と<strong>同じ上限</strong></td><td class="note">ツールを替えても上限は緩和されない</td><td class="src">3</td></tr>
-<tr><td class="no">I-17</td><td class="item">PPR 容量アドオン</td><td class="val">1 パックあたり 24 時間の上限を 50,000 件引き上げ。複数割り当てで加算</td><td class="note"><strong>移行期間中はユーザー／フローに割り当てできない</strong></td><td class="src">3</td></tr>
-<tr><td class="no">I-18</td><td class="item">Process ライセンスのスタッキング</td><td class="val">1 クラウドフローに複数割り当て可。1 本ごとに 250,000 PPR／日を追加</td><td class="note">フローはソリューション内にある必要がある。<strong>フローグループではスタッキング不可</strong>（1 本を最大 25 フローで共有）</td><td class="src">3, 15</td></tr>
+<tr><td class="no">I-17</td><td class="item">PPR 容量アドオン</td><td class="val">1 パックあたり 24 時間の上限を 50,000 件引き上げ。複数割り当てで加算</td><td class="note"><strong>現時点でユーザーにもクラウドフローにも割り当てできず、移行期間終了後も割り当て可能にする計画は示されていない</strong>（第1.1版で修正）</td><td class="src">3</td></tr>
+<tr><td class="no">I-18</td><td class="item">Process ライセンスのスタッキング</td><td class="val">1 クラウドフローに<strong>最大 10 本</strong>まで割り当て可。1 本ごとに 250,000 PPR／日を追加</td><td class="note">フローはソリューション内にある必要がある</td><td class="src">3, 15</td></tr>
+<tr><td class="no">I-19</td><td class="item">フローグループでの共有</td><td class="val">ソリューション対応のクラウドフローを<strong>最大 25 本</strong>までグループ化し 250,000 件／24 時間を共有</td><td class="note">グループにライセンスをスタックすることはできない</td><td class="src">3</td></tr>
+<tr><td class="no">I-20</td><td class="item">子フローへの継承</td><td class="val"><strong>継承しない</strong></td><td class="note">親子で共有するには双方をフローグループに追加する（第1.1版で修正）</td><td class="src">3</td></tr>
 <tr><td class="no">I-19</td><td class="item">AOS 1 台に必要な PPR</td><td class="val"><strong>650,000 PPR</strong></td><td class="note">統合環境の finance and operations における計算容量</td><td class="src">22</td></tr>
 <tr><td class="no">I-20</td><td class="item">PPR の 2 つの役割</td><td class="val">容量特典（AOS 台数）と 要求スロットリング上限</td><td class="note">関連するが独立した機構</td><td class="src">22</td></tr>
 <tr><td class="no">I-21</td><td class="item">高使用量執行の開始</td><td class="val">PPR 使用状況レポートの一般提供から <strong>6 か月以降</strong></td><td class="note">GA の ETA は公開されていない</td><td class="src">3</td></tr>
 <tr><td class="no">I-22</td><td class="item">使用状況レポートの対象</td><td class="val">現時点で <strong>Power Automate の API 要求のみ</strong></td><td class="note">Dataverse／Copilot Studio／Power Apps は含まれない（プレビュー）</td><td class="src">3</td></tr>
+<tr><td class="no">I-23</td><td class="item">使用状況レポートの置き換え</td><td class="val">ダウンロード形式のレポートは<strong>［ライセンス］＞［Power Automate］＞［使用状況］に置き換えられた</strong></td><td class="note">公式上限を超えるフロー・ユーザーを洗い出し、Process ライセンスやフローグループを割り当てる用途</td><td class="src">3</td></tr>
+<tr><td class="no">I-24</td><td class="item">サービスプリンシパル所有フローの例外</td><td class="val">Process／per flow ライセンス、Process 付きフローグループ、指定ライセンスユーザーのいずれかがあれば<strong>非ライセンスプールを使わない</strong></td><td class="note">指定ライセンスユーザーを設定した場合はそのユーザーのアクション上限を使う</td><td class="src">3</td></tr>
+<tr><td class="no">I-25</td><td class="item">移行期間中の上限の適用先</td><td class="val"><strong>クラウドフロー単位</strong>（Premium 系・シード済み）</td><td class="note">終了後は<strong>ユーザー単位</strong>。Process／per flow は前後ともフロー単位</td><td class="src">3</td></tr>
+<tr><td class="no">I-26</td><td class="item">エージェントフロー・AI ランタイム</td><td class="val">PPR の対象外</td><td class="note">エージェントフローは Copilot Studio 側で計量。エージェントや Work IQ API は Copilot Credits を消費</td><td class="src">3</td></tr>
+<tr><td class="no">I-27</td><td class="item">Cowork で作成したアプリ</td><td class="val">Power Apps Premium の 40,000 件／ユーザー／24 時間に計上</td><td class="note">Power Apps per app、従量課金、Power Apps 機能付き Dynamics 365 ライセンスには含まれない</td><td class="src">3</td></tr>
 </tbody>
 </table>
 </section>
@@ -414,7 +423,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
 </section>
 
 <section id="M">
-<h2>M. セキュリティ・ガバナンス（22項目）</h2>
+<h2>M. セキュリティ・ガバナンス（24項目）</h2>
 <table>
 <thead><tr><th class="no">No.</th><th class="item">項目</th><th class="val">値・仕様</th><th class="note">備考</th><th class="src">出典</th></tr></thead>
 <tbody>
@@ -432,6 +441,8 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
 <tr><td class="no">M-12</td><td class="item">機能をオフに戻した場合</td><td class="val">Owning Business Unit 列を設定・更新できなくなり、<strong>所有者の事業部門と異なる全レコードが所有者の事業部門に更新される</strong></td><td class="note">不可逆な影響</td><td class="src">12</td></tr>
 <tr><td class="no">M-13</td><td class="item">Owning Business Unit の設定権限</td><td class="val">Business Unit テーブルの <strong>Append To 特権（ローカルレベル）</strong></td><td class="note">フォーム（本体とヘッダー）、ビュー、列マッピングで有効化</td><td class="src">12</td></tr>
 <tr><td class="no">M-14</td><td class="item">Entra グループとの推奨構成</td><td class="val">事業部門ごとに Entra セキュリティグループ → Dataverse グループチーム → 事業部門のセキュリティロールを割り当て</td><td class="note">ユーザーとグループチームがルート事業部門にあっても問題ない</td><td class="src">12</td></tr>
+<tr><td class="no">M-15</td><td class="item">フィルター付きレコード所有（プレビュー）</td><td class="val">列の値によるフィルターで行レベルのアクセスを制御</td><td class="note"><strong>所有・共有・割り当てをサポートしない</strong>。既存のユーザー／チーム所有・組織所有テーブルにもフィルター特権を適用でき、その場合は元の所有モデルを保持。事業部門を増やさずに行単位統制を行う選択肢</td><td class="src">12</td></tr>
+<tr><td class="no">M-16</td><td class="item">モダン事業部門でのレコード所有</td><td class="val">いずれかの事業部門でそのテーブルの <strong>Read 特権を持つロールが 1 つ</strong>あれば事業部門をまたいで所有できる</td><td class="note">データの参照・更新に事業部門ごとのロールが必要な点とは別</td><td class="src">12</td></tr>
 <tr><td class="no">M-15</td><td class="item">BYOK の提供終了</td><td class="val"><strong>2026年1月6日</strong></td><td class="note">以降は Microsoft 管理キーに戻る。2025年6月1日以降は本番適用不可</td><td class="src">24</td></tr>
 <tr><td class="no">M-16</td><td class="item">Purview 監査からの変更前後値削除</td><td class="val"><strong>2026年5月</strong></td><td class="note">監視・アラート、異常検知ルール、カスタムコンプライアンスチェックが停止する。Dataverse の監査 API／テーブルから直接取得する方式へ変更が必要</td><td class="src">24</td></tr>
 <tr><td class="no">M-17</td><td class="item">監査テーブルの容量区分</td><td class="val"><strong>Log 容量</strong>に計上</td><td class="note">AuditBase</td><td class="src">6</td></tr>
@@ -473,7 +484,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;padding:22px;}
 </table>
 </section>
 
-<footer>Dynamics 365 パラメータシート（Power Platform 観点編）／ 調査基準日 2026年9月20日 ／ 全14区分・290項目</footer>
+<footer>Dynamics 365 パラメータシート（Power Platform 観点編・第1.1版）／ 調査基準日 2026年9月29日 ／ 全14区分・301項目</footer>
 </main>
 <script>
 function flt(){

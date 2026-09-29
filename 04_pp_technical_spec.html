@@ -40,7 +40,7 @@ a{color:var(--accent);}
 <body>
 <header>
 <h1>Dynamics 365 技術仕様書（Power Platform 観点編）</h1>
-<p>全18章 ／ 調査基準日 2026年9月20日 ／ 出典は別冊「出典一覧表（Power Platform 観点編）」に記載</p>
+<p>第1.1版 ／ 全18章 ／ 調査基準日 2026年9月29日 ／ 出典は別冊「出典一覧表（Power Platform 観点編）」に記載</p>
 </header>
 <main>
 
@@ -71,7 +71,7 @@ a{color:var(--accent);}
 <div class="note">
 <strong>本書の位置づけ</strong><br>
 本書は Dynamics 365 を <strong>Power Platform 側から見た場合の仕様</strong>をまとめた別冊です。Dynamics 365 本体の仕様（アプリ別の機能、ライセンス体系の全体、finance and operations の更新サイクル等）は本編「Dynamics 365 技術仕様書」に記載しています。本書では、Dynamics 365 を導入・拡張するときに Power Platform 側で発生する制約・使用権・容量・統制の論点に絞って整理しています。<br>
-記載値はすべて Microsoft の一次情報を 2026 年 9 月 20 日に取得して確認した内容に限定し、公式に数値の記載がない項目は「<span class="unconfirmed">未確認</span>」と明示しています。
+記載値はすべて Microsoft の一次情報を <strong>2026 年 9 月 29 日時点</strong>で確認した内容に限定し（初版は 2026 年 9 月 20 日取得。第1.1版で出典 3・12 の更新を反映）、公式に数値の記載がない項目は「<span class="unconfirmed">未確認</span>」と明示しています。
 </div>
 
 <section id="p1">
@@ -573,6 +573,7 @@ Power Platform ライセンスガイド本文も「<strong>Dynamics 365 Pro（Pr
 <tr><td>Dataverse</td><td>CRUD、assign、share の全操作。<strong>Dynamics 365 を含む任意のクライアントから、SOAP・REST いずれのエンドポイント経由でも計上</strong>。プラグイン、クラシックワークフロー、CRUD を行うカスタムコントロールによる操作も含む</td></tr>
 </table>
 <p>除外されるのはサインイン、サインアウト、システムメタデータ操作など少数の内部システム操作と、プラットフォーム内部の <code>sdkmessagerequest</code>、<code>solutioncomponentdefinition</code>、<code>ribbonclientmetadatareporting</code> です。<strong>デスクトップフローの実行は PPR を消費しません。</strong></p>
+<p><strong>エージェントフロー（agent flows）は Copilot Studio 側で計量されるため PPR の上限は適用されず、エージェントや Work IQ API といった AI ランタイムの利用も PPR ではなく Copilot Credits を消費します。</strong>なお <strong>Cowork</strong> で作成したアプリの実行は Power Apps Premium に含まれ、発生する PPR はそのライセンスの 40,000 件／ユーザー／24 時間に計上されます（Power Apps per app、従量課金、Power Apps 機能付き Dynamics 365 ライセンスには含まれません）。</p>
 
 <h3>10-3. 設計上の指針</h3>
 <ul>
@@ -580,11 +581,36 @@ Power Platform ライセンスガイド本文も「<strong>Dynamics 365 Pro（Pr
 <li><strong>インスタントフローは開始したアカウントの上限を使う</strong>ため、一般ユーザーに分散される。</li>
 <li><strong>非 Microsoft の ETL ツールを使っても上限は同じ。</strong>Power Automate から Dataverse への要求は二重計上されない（1 アクション＝1 要求）。</li>
 <li>統合処理はサービスプリンシパル（アプリケーションユーザー）で動かすと<strong>非ライセンスプール</strong>を消費する。Dynamics 365 Enterprise では 500,000 ＋ USL×5,000 の枠があるが、<strong>テナント内の全アプリケーションユーザーで共有</strong>される点に注意する。</li>
-<li>Power Automate のフローに <strong>Process ライセンス</strong>を割り当てると、そのフロー・子フロー・関連フローで 250,000 件／24 時間の専用枠を得られる。スタッキングで 1 本ごとに 250,000 件を追加できる（フローはソリューション内にある必要がある）。フローグループでは 1 本の Process ライセンスを最大 25 フローで共有できるが、<strong>スタッキングは不可</strong>。</li>
+<li>Power Automate のフローに <strong>Process ライセンス</strong>を割り当てると、そのフローに 250,000 件／24 時間の専用枠を得られる。<strong>1 フローに最大 10 本までスタック</strong>でき、1 本ごとに 250,000 件を追加できる（フローはソリューション内にある必要がある）。<strong>子フローは親の特典を継承しない</strong>ため、親子で共有したい場合はフローグループに双方を追加する。フローグループでは 1 本の Process ライセンスを<strong>最大 25 本のソリューション対応フロー</strong>で共有できるが、<strong>グループにはスタックできない</strong>。</li>
+<li><strong>サービスプリンシパルが所有するクラウドフローでも、</strong>Process ライセンスまたは per flow ライセンスを持つ場合、Process ライセンス付きのフローグループに属する場合、指定ライセンスユーザーが設定されている場合は<strong>非ライセンスプールを使わない</strong>。</li>
+<li><strong>Power Platform requests アドオンは、現時点でユーザーにもクラウドフローにも割り当てられず、移行期間終了後も割り当て可能にする計画は示されていない。</strong>特定フローのスロットリング対策は Process ライセンスの割り当てで行う。</li>
+<li>per flow プランは<strong>レガシー</strong>となり、後継は Process ライセンス。per flow は 1 フローに 1 本のみでスタック不可・フローグループ不可のため、更新せず Process へ置き換えることが案内されている。</li>
+</ul>
+
+<div class="warn">
+<strong>第1.1版での修正</strong>：第1.0版では「Process ライセンスは<u>そのフロー・子フロー・関連フロー</u>で専用枠を得られる」と記載していましたが、2026 年 9 月 22 日更新の公式ページでは<strong>子フローは親の特典を継承しない</strong>と明記されています。親子フローで共有するにはフローグループへの追加が必要です。
+</div>
+
+<h3>10-3-2. 移行期間（transition period）の上限</h3>
+<p>すべての組織が移行期間にあり、この間は <strong>Premium 系およびシード済みライセンスの上限が「ユーザー単位」ではなく「クラウドフロー単位」で適用されます</strong>。Process／per flow の容量ライセンスは前後とも変わりません。<strong>移行期間の終了後は Premium 系がユーザー単位に切り替わる</strong>ため、設計は正式上限（ユーザー単位）を前提にします。</p>
+<table>
+<tr><th style="width:42%">ライセンス</th><th style="width:29%">正式上限（24 時間）</th><th>移行期間中の上限（24 時間）</th></tr>
+<tr><td>Power Automate Premium／Power Apps Premium</td><td>40,000／ユーザー</td><td>200,000／クラウドフロー</td></tr>
+<tr><td>Power Automate Process／Hosted Process</td><td>250,000／ライセンス</td><td>500,000／ライセンス</td></tr>
+<tr><td>Power Automate per user／per flow（レガシー）</td><td>40,000／ユーザー、250,000／ライセンス</td><td>200,000／クラウドフロー、500,000／ライセンス</td></tr>
+<tr><td>Power Automate Free／Office 365</td><td>6,000／ユーザー</td><td>10,000／クラウドフロー</td></tr>
+<tr><td>Dynamics 365 Enterprise／Professional</td><td>40,000／ユーザー</td><td>200,000／クラウドフロー</td></tr>
+<tr><td>Dynamics 365 Team Member</td><td>6,000／ユーザー</td><td>10,000／クラウドフロー</td></tr>
+</table>
+<ul>
+<li><strong>5 分あたりの上限は 100,000 件</strong>でライセンスに依存しない。24 時間はスライディングウィンドウ。</li>
+<li>移行期間中も終了後も、<strong>ユーザーの複数ライセンスの上限を 1 つのフローに合算することはできない</strong>。</li>
+<li>シード済みライセンスのフローは<strong>アプリのコンテキスト内で実行する必要</strong>があり、移行期間終了後は強制される。</li>
 </ul>
 
 <h3>10-4. 実測とレポート</h3>
 <p>Power Platform 管理センターの［Licensing］＞［Capacity add-ons］＞［Summary］＞［Add-ons］＞［Download reports］から、「Microsoft Power Platform requests」レポートを Licensed User／Non-licensed User／Per Flow Licensed Flows の 3 スコープで CSV 出力できます。ただし<strong>現時点で Power Automate の API 要求のみが対象</strong>で、Dataverse／Copilot Studio／Power Apps の要求は含まれていません（プレビュー）。アドオンレポートは 30 日で期限切れになります。</p>
+<p><strong>このダウンロード形式のレポートは、Power Platform 管理センターの［ライセンス］＞［Power Automate］＞［使用状況］に置き換えられました。</strong>移行期間の終了に備えて、公式上限を超えているフローとユーザーをここで洗い出し、Process ライセンスまたはフローグループを割り当てることが案内されています。</p>
 <p>統合環境の AOS 容量は、Power Platform API の <code>licensing/tenantCapacity</code> 操作（<code>ApiCallCount</code> 容量種別）で取得できます。</p>
 </section>
 
@@ -772,6 +798,20 @@ Power Apps／Power Automate から finance and operations の仮想テーブル�
 <li><strong>Lifecycle Services</strong>（コード／メタデータ／データパッケージ、BPM とタスクガイド、使用状況・診断ログ、サポート要求関連コンテンツを<strong>米国</strong>に保存）</li>
 <li>Azure DevOps（顧客がカスタムコード・メタデータ・データアセットの保存場所を選択する）</li>
 </ul>
+
+<h3>14-7. フィルター付きテーブルレコード所有（プレビュー）</h3>
+<div class="note">
+<strong>プレビュー機能</strong>です。本番利用を想定したものではなく、機能が制限される場合があります。
+</div>
+<p><strong>フィルター付きレコード所有（Filtered table record ownership）</strong>は、<strong>列の値によるフィルター</strong>でレコードへのアクセスを制御する仕組みです（例：City 列が Redmond のレコードだけを許可）。ユーザーはセキュリティロールのフィルターに一致するレコードだけを作成・参照・更新・削除できます。</p>
+<ul>
+<li>フィルター付きレコード所有のテーブルは<strong>レコード所有・共有・割り当てをサポートしません</strong>。アクセスはフィルターに基づく特権だけで決まります。</li>
+<li>テーブル・列・その他のモデルオブジェクトを制限することなく<strong>行レベルの細かなアクセス制御</strong>ができます。事業部門を増やさずに行単位の統制を実現する選択肢として、設計の初期段階で検討する価値があります。</li>
+<li>フィルターに基づく特権は<strong>既存のユーザー／チーム所有テーブルや組織所有テーブルにも適用でき</strong>、その場合は元の所有モデルが保持されます。</li>
+</ul>
+
+<h3>14-8. モダン事業部門におけるレコード所有</h3>
+<p>モダン事業部門では、ユーザーは<strong>事業部門をまたいでレコードを所有できます</strong>。必要なのは<strong>いずれかの事業部門で、そのテーブルの Read 特権を持つセキュリティロールを 1 つ持っていること</strong>だけで、レコードが属する事業部門ごとにセキュリティロールを割り当てる必要はありません（データを<strong>参照・更新</strong>するために事業部門ごとのロールが要る点とは別の話です）。<code>RecomputeOwnershipAcrossBusinessUnits</code> を true にすると、レコード所有者は<strong>そのレコードの所有事業部門の外にいるユーザーへも割り当て</strong>できるようになります。</p>
 </section>
 
 <section id="p15">
@@ -992,7 +1032,7 @@ finance and operations 容量レポートに<strong>反映されていないラ�
 </ol>
 </section>
 
-<footer>Dynamics 365 技術仕様書（Power Platform 観点編）／ 調査基準日 2026年9月20日 ／ 出典は別冊「出典一覧表（Power Platform 観点編）」を参照</footer>
+<footer>Dynamics 365 技術仕様書（Power Platform 観点編・第1.1版）／ 調査基準日 2026年9月29日 ／ 出典は別冊「出典一覧表（Power Platform 観点編）」を参照</footer>
 </main>
 </body>
 </html>
